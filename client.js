@@ -105,14 +105,11 @@ window.__ModuleLoader__.load({
       body:not([data-ds-dark-theme]) #dsh-winter-snow .winter-crystal {
         filter: brightness(.34) saturate(2.4);
       }
-      #dsh-winter-snow .winter-spark,
-      #dsh-winter-snow .winter-falling-flake {
+      #dsh-winter-snow .winter-spark {
         width: var(--winter-size);
         height: var(--winter-size);
         background: currentColor;
         border-radius: 50%;
-      }
-      #dsh-winter-snow .winter-spark {
         opacity: .34;
         box-shadow: 0 0 5px currentColor;
       }
@@ -120,25 +117,22 @@ window.__ModuleLoader__.load({
         border-radius: 0;
         transform: rotate(45deg);
       }
-      #dsh-winter-snow .winter-falling-flake {
+      #dsh-winter-snow .winter-storm {
         display: none;
-        top: 0;
-        opacity: 0;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      body:not([data-ds-dark-theme]) #dsh-winter-snow .winter-storm {
+        filter: brightness(.48) saturate(2);
       }
       @media (prefers-reduced-motion: no-preference) {
-        #dsh-winter-snow[data-mode="animated"] .winter-falling-flake {
+        #dsh-winter-snow[data-mode="animated"] .winter-storm {
           display: block;
-          animation: dsh-winter-fall var(--winter-duration) linear var(--winter-delay) infinite;
         }
       }
       @media (max-width: 640px) {
         #dsh-winter-snow .winter-crystal { scale: .64; }
-      }
-      @keyframes dsh-winter-fall {
-        0% { opacity: 0; transform: translate3d(0, -2rem, 0); }
-        14%, 76% { opacity: var(--winter-opacity); }
-        46% { transform: translate3d(var(--winter-sway), 46vh, 0); }
-        100% { opacity: 0; transform: translate3d(var(--winter-drift), 105vh, 0); }
       }
       .dsh-winter-snow-setting {
         display: flex;
@@ -189,7 +183,7 @@ window.__ModuleLoader__.load({
       }
     `
 
-    function drawCrystal(canvas, size, angle) {
+    function drawCrystal(canvas, size, angle, lineWidth = 0.88) {
       canvas.width = canvas.height = size * 2
       const brush = canvas.getContext('2d')
       if (!brush) return
@@ -197,7 +191,7 @@ window.__ModuleLoader__.load({
       brush.scale(size / 50, size / 50)
       brush.rotate(angle * Math.PI / 180)
       brush.strokeStyle = '#e2f6ff'
-      brush.lineWidth = 0.88
+      brush.lineWidth = lineWidth
       brush.lineCap = 'round'
       brush.lineJoin = 'round'
       for (let arm = 0; arm < 6; arm++) {
@@ -217,6 +211,141 @@ window.__ModuleLoader__.load({
           brush.lineTo(width, -stem - width)
         }
         brush.stroke()
+      }
+    }
+
+    const snowDepths = [
+      { count: 155, minSize: 0.8, maxSize: 2.7, fall: 46, wind: 0.68, opacity: 0.38 },
+      { count: 48, minSize: 4, maxSize: 24, fall: 86, wind: 1.05, opacity: 0.62 },
+      { count: 15, minSize: 25, maxSize: 88, fall: 160, wind: 1.55, opacity: 0.55 },
+    ]
+
+    function createSnowstorm(canvas) {
+      const brush = canvas.getContext('2d')
+      if (!brush) return { setMode() {}, dispose() {} }
+
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const crystal = document.createElement('canvas')
+      const haze = document.createElement('canvas')
+      crystal.width = 0
+      let mode = 'static'
+      let frame = null
+      let previousTime = null
+      let elapsed = 2.5
+      let width = 0
+      let height = 0
+      let flakes = []
+
+      function resize() {
+        if (frame === null) return
+        width = canvas.clientWidth
+        height = canvas.clientHeight
+        if (!width || !height) return
+        // Cap the backing store on large and high-DPI displays.
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(3_500_000 / (width * height)))
+        canvas.width = Math.round(width * ratio)
+        canvas.height = Math.round(height * ratio)
+        brush.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
+
+        const density = Math.min(1.55, Math.max(0.48, width * height / 840_000))
+        flakes = snowDepths.flatMap((depth, layer) => (
+          Array.from({ length: Math.round(depth.count * density) }, (_, index) => ({
+            layer,
+            depth,
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: depth.minSize + Math.random() ** 1.2 * (depth.maxSize - depth.minSize),
+            speed: 0.72 + Math.random() * 0.68,
+            phase: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 1.5,
+            diffuse: layer === 2 && index % 3 === 0,
+          }))
+        ))
+      }
+
+      function drawFrame(time) {
+        const delta = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05)
+        previousTime = time
+        elapsed += delta
+        const gust = (0.5 - 0.5 * Math.cos(elapsed * 0.72)) ** 2
+        const wind = 46 + gust * 160 + Math.sin(elapsed * 0.39) * 22
+        brush.clearRect(0, 0, width, height)
+        brush.fillStyle = '#dcf5ff'
+        brush.strokeStyle = '#dcf5ff'
+
+        for (const flake of flakes) {
+          const { depth, size, speed, phase, layer } = flake
+          const horizontal = wind * depth.wind * speed + Math.sin(elapsed * 1.45 + phase) * (8 + layer * 12)
+          const vertical = depth.fall * speed * (1 + gust * 0.35)
+          flake.x += horizontal * delta
+          flake.y += vertical * delta
+
+          if (flake.x > width + size) flake.x = -size
+          if (flake.y > height + size) {
+            flake.y = -size
+            flake.x = Math.random() * width
+          }
+
+          brush.globalAlpha = depth.opacity * (0.72 + speed * 0.26)
+          if (layer === 0) {
+            const trail = 0.012 + gust * 0.023
+            brush.lineWidth = size * 0.54
+            brush.lineCap = 'round'
+            brush.beginPath()
+            brush.moveTo(flake.x - horizontal * trail, flake.y - vertical * trail)
+            brush.lineTo(flake.x, flake.y)
+            brush.stroke()
+          } else {
+            brush.save()
+            brush.translate(flake.x, flake.y)
+            brush.rotate(phase + elapsed * flake.spin)
+            brush.drawImage(flake.diffuse ? haze : crystal, -size / 2, -size / 2, size, size)
+            brush.restore()
+          }
+        }
+        frame = window.requestAnimationFrame(drawFrame)
+      }
+
+      function syncPlayback() {
+        if (mode === 'animated' && !motion.matches && !document.hidden) {
+          if (frame !== null) return
+          if (!crystal.width) {
+            drawCrystal(crystal, 96, 0, 1.8)
+            haze.width = haze.height = 96
+            const glow = haze.getContext('2d')
+            const gradient = glow.createRadialGradient(48, 48, 2, 48, 48, 48)
+            gradient.addColorStop(0, 'rgb(227 249 255 / .7)')
+            gradient.addColorStop(0.28, 'rgb(214 243 255 / .26)')
+            gradient.addColorStop(1, 'rgb(206 238 255 / 0)')
+            glow.fillStyle = gradient
+            glow.fillRect(0, 0, 96, 96)
+          }
+          frame = window.requestAnimationFrame(drawFrame)
+          resize()
+        } else if (frame !== null) {
+          window.cancelAnimationFrame(frame)
+          frame = null
+          previousTime = null
+          brush.clearRect(0, 0, width, height)
+        }
+      }
+
+      motion.addEventListener('change', syncPlayback)
+      document.addEventListener('visibilitychange', syncPlayback)
+      window.addEventListener('resize', resize)
+
+      return {
+        setMode(value) {
+          mode = value
+          syncPlayback()
+        },
+        dispose() {
+          mode = 'static'
+          syncPlayback()
+          motion.removeEventListener('change', syncPlayback)
+          document.removeEventListener('visibilitychange', syncPlayback)
+          window.removeEventListener('resize', resize)
+        },
       }
     }
 
@@ -245,22 +374,6 @@ window.__ModuleLoader__.load({
         layer.append(spark)
       }
 
-      for (let index = 0; index < 26; index++) {
-        const flake = document.createElement('span')
-        const isLeft = index % 2 === 0
-        const offset = (index * 17) % 25
-        const size = 1.5 + (index % 5) * 0.65
-        flake.className = 'winter-falling-flake'
-        flake.style.left = `${isLeft ? 2 + offset : 98 - offset}%`
-        flake.style.setProperty('--winter-size', `${size}px`)
-        flake.style.setProperty('--winter-opacity', `${0.28 + size * 0.06}`)
-        flake.style.setProperty('--winter-duration', `${17 + (index * 7) % 19}s`)
-        flake.style.setProperty('--winter-delay', `-${1 + (index * 11) % 31}s`)
-        flake.style.setProperty('--winter-sway', isLeft ? '1.5vw' : '-1.5vw')
-        flake.style.setProperty('--winter-drift', isLeft ? '-3vw' : '3vw')
-        layer.append(flake)
-      }
-
       return layer
     }
 
@@ -281,11 +394,18 @@ window.__ModuleLoader__.load({
       const layer = createSnowLayer(mode)
       const sheet = document.createElement('style')
       sheet.textContent = styles
+      const canvas = document.createElement('canvas')
+      canvas.className = 'winter-storm'
+      layer.prepend(canvas)
+      let storm
 
       ctx.effect(() => {
         document.head.append(sheet)
         document.body.append(layer)
+        storm = createSnowstorm(canvas)
+        storm.setMode(mode)
         return () => {
+          storm.dispose()
           layer.remove()
           sheet.remove()
         }
@@ -300,6 +420,7 @@ window.__ModuleLoader__.load({
         if ((value !== 'static' && value !== 'animated') || value === mode) return
         mode = value
         layer.dataset.mode = value
+        storm.setMode(value)
         try {
           window.localStorage.setItem(storageKey, value)
         } catch {
