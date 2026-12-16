@@ -1,7 +1,7 @@
 {
   "name": "dsh-winter-theme-plugin",
-  "version": "0.2.0",
-  "description": "冰雪主题 · Winter palettes with static or falling snow for DeepSeek Harness",
+  "version": "0.3.0",
+  "description": "冰雪主题 · Frost and aurora palettes for DeepSeek Harness",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
