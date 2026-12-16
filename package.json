@@ -1,7 +1,7 @@
 {
   "name": "dsh-winter-theme-plugin",
-  "version": "0.1.0",
-  "description": "冰雪主题 · Light and dark winter palettes for DeepSeek Harness",
+  "version": "0.2.0",
+  "description": "冰雪主题 · Winter palettes with static or falling snow for DeepSeek Harness",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
@@ -24,7 +24,11 @@
     },
     "client": {
       "platform": "web",
-      "inject": ["@deepseek-ai/dsh-client-ui-theme"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
   }
 }
