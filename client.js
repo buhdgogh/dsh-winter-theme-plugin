@@ -6,15 +6,32 @@ window.__ModuleLoader__.load({
     const inject = ['theme', 'slots', 'locale']
     const storageKey = `${name}:snow-mode`
     const hintKey = `${name}:snowman-hinted`
+    const hatStorageKey = `${name}:snowman-hat`
+    const scarfStorageKey = `${name}:snowman-scarf`
+    const eggWelcomeKey = `${name}:egg-welcomed`
     const settingsSlot = 'settings.general.item'
     const messages = {
       zh: {
         title: '雪花效果',
         static: '静态雪花',
         animated: '动态飘雪',
-        hint: '点击对话区左下角的雪人可以打雪仗。',
+        hint: '点击对话区左下角的雪人可以打雪仗，也能给他换帽子围巾。',
         hello: '点我打雪仗！',
         snowmanLabel: '和雪人打雪仗',
+        wardrobe: '雪人换装',
+        changeHat: '换个帽子',
+        changeScarf: '换个围巾',
+        hat: '帽子',
+        scarf: '围巾',
+        hatOn: '新帽子，好看吗？',
+        hatOff: '帽子收起来咯。',
+        earmuffs: '耳朵不冷啦～',
+        scarfRed: '红围巾最衬雪。',
+        scarfMoss: '松绿色，很有冬天的味道。',
+        scarfBlue: '冰蓝色，像雪一样。',
+        welcome: '欢迎回来，先来场雪仗？',
+        guest: '企鹅朋友来串门啦！',
+        star: '快看，流星！',
         quip1: '别戳我，好痒～',
         quip2: '接住这个雪球！',
         quip3: '呼——好冷！',
@@ -26,9 +43,23 @@ window.__ModuleLoader__.load({
         title: 'Snow effects',
         static: 'Static snow',
         animated: 'Falling snow',
-        hint: 'Click the snowman at the bottom left of the conversation for a snowball fight.',
+        hint: 'Click the snowman for a snowball fight, a hat or a scarf.',
         hello: 'Poke me for a snowball fight!',
         snowmanLabel: 'Play snowballs with the snowman',
+        wardrobe: 'Snowman wardrobe',
+        changeHat: 'Change the hat',
+        changeScarf: 'Change the scarf',
+        hat: 'Hat',
+        scarf: 'Scarf',
+        hatOn: 'How is my new hat?',
+        hatOff: 'Hat tucked away.',
+        earmuffs: 'My ears are warm now!',
+        scarfRed: 'Red suits the snow.',
+        scarfMoss: 'Moss green smells like winter.',
+        scarfBlue: 'Ice blue, just like the snow.',
+        welcome: 'Welcome back. Snowball fight?',
+        guest: 'A penguin friend dropped by!',
+        star: 'Look, a shooting star!',
         quip1: 'Hey, that tickles!',
         quip2: 'Catch this one!',
         quip3: 'Brrr, so cold!',
@@ -96,7 +127,6 @@ window.__ModuleLoader__.load({
       'circle at 41% 25%, var(--winter-coal) 1px, transparent 1.5px',
       'circle at 59% 25%, var(--winter-coal) 1px, transparent 1.5px',
       'ellipse 12% 4% at 57% 34%, #e17b53 75%, transparent',
-      'ellipse 32% 7% at 50% 46%, var(--winter-red) 86%, transparent',
       'circle at 50% 67%, var(--winter-coal) 1px, transparent 1.5px',
       'circle at 50% 78%, var(--winter-coal) 1px, transparent 1.5px',
       'circle at 50% 28%, var(--winter-snowman) 8px, var(--winter-snowman-edge) 10px, transparent 10.5px',
@@ -117,6 +147,8 @@ window.__ModuleLoader__.load({
         --winter-snowman-edge: #8fb3cc;
         --winter-splat: #9cc4e0;
         --winter-splat-soft: #f7fdff;
+        --winter-star-trail: #a8d3ee;
+        --winter-star-glow: rgb(120 180 220 / .85);
         --winter-coal: #374e63;
         --winter-red: #b82136;
         --winter-red-bright: #d54355;
@@ -146,6 +178,8 @@ window.__ModuleLoader__.load({
         --winter-snowman-edge: #7695ac;
         --winter-splat: #a9cfe8;
         --winter-splat-soft: #f2fbff;
+        --winter-star-trail: #d8f2ff;
+        --winter-star-glow: rgb(188 231 255 / .9);
         --winter-coal: #172c42;
         --winter-red-bright: #fb8798;
         --winter-red-focus: #ffacb8;
@@ -374,11 +408,17 @@ window.__ModuleLoader__.load({
         contain: layout style;
       }
       #dsh-winter-snowman-layer[hidden] { display: none; }
-      .winter-snowman {
-        --winter-snowman-scale: 1.2;
+      .winter-snowman-stage {
         position: absolute;
         width: 32px;
         height: 48px;
+      }
+      .winter-snowman {
+        --winter-snowman-scale: 1.2;
+        --winter-scarf-a: #c3263d;
+        --winter-scarf-b: #8f1730;
+        position: absolute;
+        inset: 0;
         background: ${snowmanArt};
         background-repeat: no-repeat;
         background-size: 100% 100%;
@@ -401,12 +441,278 @@ window.__ModuleLoader__.load({
         position: absolute;
         inset: -14px -16px -8px -16px;
       }
-      .winter-snowman:hover {
+      .winter-snowman[data-scarf="moss"] { --winter-scarf-a: #4f8f7b; --winter-scarf-b: #2e6656; }
+      .winter-snowman[data-scarf="blue"] { --winter-scarf-a: #5787b8; --winter-scarf-b: #2f5a86; }
+      .winter-snowman-stage:hover .winter-snowman,
+      .winter-snowman-stage:focus-within .winter-snowman {
         transform: scale(calc(var(--winter-snowman-scale) * 1.07)) translateY(-1px);
         filter: drop-shadow(0 4px 5px rgb(22 52 80 / .2)) drop-shadow(0 0 5px rgb(198 232 255 / .9));
       }
-      body[data-ds-dark-theme] .winter-snowman:hover {
+      body[data-ds-dark-theme] .winter-snowman-stage:hover .winter-snowman,
+      body[data-ds-dark-theme] .winter-snowman-stage:focus-within .winter-snowman {
         filter: drop-shadow(0 4px 6px rgb(0 0 0 / .45)) drop-shadow(0 0 6px rgb(126 208 255 / .5));
+      }
+      .winter-snowman-scarf {
+        position: absolute;
+        left: 50%;
+        top: 45.5%;
+        width: 21px;
+        height: 7px;
+        transform: translate(-50%, -50%) rotate(-3deg);
+        border-radius: 4px;
+        background:
+          repeating-linear-gradient(90deg, transparent 0 3px, rgb(255 255 255 / .14) 3px 4px),
+          linear-gradient(155deg, var(--winter-scarf-a), var(--winter-scarf-b));
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 1px 2px rgb(30 60 90 / .18);
+      }
+      .winter-snowman-scarf::after {
+        content: "";
+        position: absolute;
+        right: -1px;
+        top: 4px;
+        width: 5px;
+        height: 12px;
+        border-radius: 0 2px 3px 3px;
+        background: linear-gradient(180deg, var(--winter-scarf-a), var(--winter-scarf-b));
+        transform: rotate(9deg);
+        transform-origin: top right;
+      }
+      .winter-snowman-beanie,
+      .winter-snowman-earmuffs {
+        display: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .winter-snowman[data-hat="beanie"] .winter-snowman-beanie { display: block; }
+      .winter-snowman[data-hat="earmuffs"] .winter-snowman-earmuffs { display: block; }
+      .winter-snowman-beanie {
+        top: 0;
+        width: 20px;
+        height: 10px;
+        border-radius: 11px 11px 4px 4px;
+        background:
+          repeating-linear-gradient(90deg, transparent 0 3px, rgb(255 255 255 / .16) 3px 4px),
+          linear-gradient(160deg, #e05263, #a91f36);
+        box-shadow: 0 1px 2px rgb(30 60 90 / .28);
+      }
+      .winter-snowman-beanie::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -3.5px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fff, #dfeaf3 70%, #c4d4e2);
+        transform: translateX(-50%);
+        box-shadow: 0 0 2px rgb(30 60 90 / .25);
+      }
+      .winter-snowman-beanie::after {
+        content: "";
+        position: absolute;
+        left: -1px;
+        right: -1px;
+        bottom: 0;
+        height: 2.2px;
+        border-radius: 2px;
+        background: #fff4f0;
+        box-shadow: inset 0 -1px 0 rgb(190 205 220 / .5);
+      }
+      .winter-snowman-earmuffs {
+        top: 2px;
+        width: 20px;
+        height: 12px;
+        background:
+          radial-gradient(circle at 2px 9px, #c0394f 0 3.4px, transparent 4px),
+          radial-gradient(circle at 18px 9px, #c0394f 0 3.4px, transparent 4px);
+      }
+      .winter-snowman-earmuffs::before {
+        content: "";
+        position: absolute;
+        left: 1px;
+        right: 1px;
+        top: 0;
+        height: 10px;
+        border: 1.4px solid #c0394f;
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        clip-path: inset(0 0 44% 0);
+      }
+      .winter-snowman-wardrobe {
+        position: absolute;
+        left: calc(100% + 7px);
+        top: 1px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        padding: 3px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 9px;
+        background: var(--dsw-alias-bg-layer-2);
+        box-shadow: 0 6px 16px rgb(12 32 56 / .2);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(2px);
+        transition: opacity .16s ease-out, transform .16s ease-out;
+        pointer-events: none;
+      }
+      .winter-snowman-stage:hover .winter-snowman-wardrobe,
+      .winter-snowman-stage:focus-within .winter-snowman-wardrobe,
+      .winter-snowman-stage[data-open] .winter-snowman-wardrobe {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .winter-snowman-stage[data-egg] .winter-snowman-wardrobe {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .winter-wardrobe-button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        height: 21px;
+        padding: 0 6px 0 3px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: 11px;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .winter-wardrobe-button:hover { background: var(--dsw-alias-interactive-bg-hover); }
+      .winter-wardrobe-button:focus-visible {
+        outline: 2px solid var(--dsw-alias-state-business-primary);
+        outline-offset: 1px;
+      }
+      .winter-icon-hat {
+        position: relative;
+        width: 11px;
+        height: 8px;
+        border-radius: 6px 6px 2px 2px;
+        background: linear-gradient(160deg, #e05061, #a91f36);
+        box-shadow: inset 0 -2px 0 #fff4ee;
+      }
+      .winter-icon-hat::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #fff;
+        transform: translateX(-50%);
+        box-shadow: 0 0 0 1px #e6eff7;
+      }
+      .winter-icon-scarf {
+        width: 11px;
+        height: 9px;
+        border-radius: 2px;
+        background: repeating-linear-gradient(135deg,
+          var(--winter-icon-scarf-a, #b82136) 0 2px, var(--winter-icon-scarf-b, #fff4f1) 2px 4px);
+        transform: rotate(12deg);
+      }
+      .winter-penguin-hole {
+        position: absolute;
+        width: 22px;
+        height: 30px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .winter-penguin {
+        position: absolute;
+        left: 1px;
+        bottom: 0;
+        width: 20px;
+        height: 28px;
+        border-radius: 11px 11px 9px 9px;
+        background: radial-gradient(ellipse at 45% 30%, #33465e, #131f30 72%);
+        box-shadow: inset -2px -2px 3px rgb(0 0 0 / .25), 0 2px 4px rgb(10 30 50 / .25);
+      }
+      .winter-penguin::before {
+        content: "";
+        position: absolute;
+        left: 3.5px;
+        top: 7px;
+        width: 13px;
+        height: 19px;
+        border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+        background: linear-gradient(#f7fdff, #dcebf5);
+      }
+      .winter-penguin::after {
+        content: "";
+        position: absolute;
+        left: 1.5px;
+        top: 10px;
+        width: 5px;
+        height: 4px;
+        background: #e8a13c;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+      .winter-penguin-eye {
+        position: absolute;
+        top: 9px;
+        width: 2.2px;
+        height: 2.2px;
+        border-radius: 50%;
+        background: #1d3149;
+      }
+      .winter-penguin-eye-left { left: 7px; }
+      .winter-penguin-eye-right { left: 12px; }
+      .winter-penguin-foot {
+        position: absolute;
+        bottom: -1px;
+        width: 5px;
+        height: 2px;
+        border-radius: 50%;
+        background: #e8a13c;
+      }
+      .winter-penguin-foot-left { left: 3px; }
+      .winter-penguin-foot-right { left: 12px; }
+      .winter-penguin-flipper {
+        position: absolute;
+        left: 15px;
+        top: 12px;
+        width: 3px;
+        height: 7px;
+        border-radius: 2px;
+        background: #2b3f58;
+        transform-origin: top center;
+      }
+      body[data-ds-dark-theme] .winter-penguin {
+        background: radial-gradient(ellipse at 45% 30%, #3d5674, #1a2c44 72%);
+        box-shadow: inset -2px -2px 3px rgb(0 0 0 / .2), 0 0 0 1px rgb(130 180 215 / .3),
+          0 2px 4px rgb(10 30 50 / .3);
+      }
+      .winter-star {
+        position: absolute;
+        width: 110px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, var(--winter-star-trail) 40%, #fff);
+        transform: rotate(26deg);
+        transform-origin: right center;
+        filter: drop-shadow(0 0 5px var(--winter-star-glow));
+        pointer-events: none;
+      }
+      .winter-star::after {
+        content: "";
+        position: absolute;
+        right: -2px;
+        top: -2px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 8px #cfefff;
       }
       .winter-bubble {
         position: absolute;
@@ -473,8 +779,13 @@ window.__ModuleLoader__.load({
         .winter-snowman { --winter-snowman-scale: 1.02; }
         .winter-bubble { font-size: 12px; }
       }
+      @media (hover: none) {
+        .winter-snowman-wardrobe { gap: 2px; padding: 4px; }
+        .winter-wardrobe-button { height: 32px; gap: 7px; font-size: 12px; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .winter-snowman { transition: none; }
+        .winter-snowman-wardrobe { transition: none; }
       }
       .dsh-winter-snow-setting {
         display: flex;
@@ -733,30 +1044,91 @@ window.__ModuleLoader__.load({
     }
 
     const quips = ['quip1', 'quip2', 'quip3', 'quip4', 'quip5']
+    const hats = ['none', 'beanie', 'earmuffs']
+    const scarves = ['red', 'moss', 'blue']
+    const scarfSwatches = {
+      red: ['#b82136', '#fff4f1'],
+      moss: ['#3f7d6a', '#e7f2ee'],
+      blue: ['#3f6d9b', '#e6f0fa'],
+    }
+    const hatLines = { none: 'hatOff', beanie: 'hatOn', earmuffs: 'earmuffs' }
+    const scarfLines = { red: 'scarfRed', moss: 'scarfMoss', blue: 'scarfBlue' }
+
+    function readOutfit(key, length) {
+      try {
+        const value = Number.parseInt(window.localStorage.getItem(key) ?? '', 10)
+        return value >= 0 && value < length ? value : 0
+      } catch {
+        return 0
+      }
+    }
 
     /*
      * The snowman reacts to pointer input: it hops, says a line, and lobs a
-     * snowball that bursts on the landscape. Everything lives in one fixed
-     * layer positioned from the conversation surface, so the host layout is
-     * never touched.
+     * snowball that bursts on the landscape. A small wardrobe dresses it with
+     * hats and scarves, and each fresh conversation gets a passing guest.
+     * Everything lives in one fixed layer positioned from the conversation
+     * surface, so the host layout is never touched.
      */
     function createSnowmanPlay(translate) {
       const layer = document.createElement('div')
       layer.id = 'dsh-winter-snowman-layer'
       layer.hidden = true
+      const stageEl = document.createElement('div')
+      stageEl.className = 'winter-snowman-stage'
       const figure = document.createElement('div')
       figure.className = 'winter-snowman'
       figure.setAttribute('role', 'button')
       figure.tabIndex = 0
+      const scarfNode = document.createElement('div')
+      scarfNode.className = 'winter-snowman-scarf'
+      const beanie = document.createElement('div')
+      beanie.className = 'winter-snowman-beanie'
+      const earmuffs = document.createElement('div')
+      earmuffs.className = 'winter-snowman-earmuffs'
+      figure.append(scarfNode, beanie, earmuffs)
+
+      function icon(className) {
+        const node = document.createElement('span')
+        node.className = className
+        node.setAttribute('aria-hidden', 'true')
+        return node
+      }
+      const wardrobe = document.createElement('div')
+      wardrobe.className = 'winter-snowman-wardrobe'
+      wardrobe.setAttribute('role', 'group')
+      const hatButton = document.createElement('button')
+      hatButton.type = 'button'
+      hatButton.className = 'winter-wardrobe-button'
+      const hatText = document.createElement('span')
+      hatText.className = 'winter-wardrobe-text'
+      hatButton.append(icon('winter-icon-hat'), hatText)
+      const scarfButton = document.createElement('button')
+      scarfButton.type = 'button'
+      scarfButton.className = 'winter-wardrobe-button'
+      const scarfText = document.createElement('span')
+      scarfText.className = 'winter-wardrobe-text'
+      scarfButton.append(icon('winter-icon-scarf'), scarfText)
+      wardrobe.append(hatButton, scarfButton)
+
       const bubble = document.createElement('div')
       bubble.className = 'winter-bubble'
       bubble.setAttribute('aria-hidden', 'true')
-      layer.append(figure, bubble)
+      stageEl.append(figure, wardrobe)
+      layer.append(stageEl, bubble)
       document.body.append(layer)
+
+      let hatIndex = readOutfit(hatStorageKey, hats.length)
+      let scarfIndex = readOutfit(scarfStorageKey, scarves.length)
+      figure.dataset.hat = hats[hatIndex]
+      figure.dataset.scarf = scarves[scarfIndex]
+      paintScarfIcon()
 
       const animations = new Set()
       const timers = new Set()
+      const eggNodes = new Set()
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const coarsePointer = window.matchMedia('(hover: none)')
       let stage = null
       let stageView = null
       let scheduled = false
@@ -764,9 +1136,13 @@ window.__ModuleLoader__.load({
       let bubbleAnimation = null
       let hintTimer = 0
       let hintShown = false
+      let wardrobeTimer = 0
       let combo = 0
       let lastPoke = 0
       let quip = Math.floor(Math.random() * quips.length)
+      let knownStage = null
+      let lastEggAt = Number.NEGATIVE_INFINITY
+      let welcomeChecked = false
 
       function play(animation) {
         animations.add(animation)
@@ -795,6 +1171,87 @@ window.__ModuleLoader__.load({
       function refreshLabel() {
         const label = translate('snowmanLabel')
         if (figure.getAttribute('aria-label') !== label) figure.setAttribute('aria-label', label)
+        const group = translate('wardrobe')
+        if (wardrobe.getAttribute('aria-label') !== group) wardrobe.setAttribute('aria-label', group)
+        const hatLabel = translate('changeHat')
+        if (hatButton.getAttribute('aria-label') !== hatLabel) hatButton.setAttribute('aria-label', hatLabel)
+        const scarfLabel = translate('changeScarf')
+        if (scarfButton.getAttribute('aria-label') !== scarfLabel) scarfButton.setAttribute('aria-label', scarfLabel)
+        const hatWord = translate('hat')
+        if (hatText.textContent !== hatWord) hatText.textContent = hatWord
+        const scarfWord = translate('scarf')
+        if (scarfText.textContent !== scarfWord) scarfText.textContent = scarfWord
+      }
+
+      function paintScarfIcon() {
+        const [primary, secondary] = scarfSwatches[scarves[scarfIndex]]
+        scarfButton.style.setProperty('--winter-icon-scarf-a', primary)
+        scarfButton.style.setProperty('--winter-icon-scarf-b', secondary)
+      }
+
+      function pop(node) {
+        if (!node || node.offsetParent === null) return
+        play(node.animate([
+          { scale: '.35', opacity: 0 },
+          { scale: '1.1', opacity: 1, offset: 0.62 },
+          { scale: '1', opacity: 1 },
+        ], { duration: 340, easing: 'cubic-bezier(.2,.9,.3,1.3)' }))
+      }
+
+      function openWardrobe(duration = 3600) {
+        stageEl.dataset.open = ''
+        clearTimeout(wardrobeTimer)
+        wardrobeTimer = window.setTimeout(() => {
+          delete stageEl.dataset.open
+        }, duration)
+      }
+
+      function holdWardrobe() {
+        openWardrobe(coarsePointer.matches ? 6000 : 3600)
+      }
+
+      function dressHat(event) {
+        hatIndex = (hatIndex + 1) % hats.length
+        const hat = hats[hatIndex]
+        figure.dataset.hat = hat
+        try {
+          window.localStorage.setItem(hatStorageKey, String(hatIndex))
+        } catch {
+          // The current view still wears the hat when storage is unavailable.
+        }
+        if (!motion.matches) {
+          if (hat === 'beanie') pop(beanie)
+          if (hat === 'earmuffs') pop(earmuffs)
+          play(figure.animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '0deg' }], {
+            duration: 320,
+            easing: 'ease-in-out',
+          }))
+        }
+        speak(hatLines[hat], 2400)
+        holdWardrobe()
+        if (event?.detail > 0) event.currentTarget.blur()
+      }
+
+      function dressScarf(event) {
+        scarfIndex = (scarfIndex + 1) % scarves.length
+        const scarf = scarves[scarfIndex]
+        figure.dataset.scarf = scarf
+        try {
+          window.localStorage.setItem(scarfStorageKey, String(scarfIndex))
+        } catch {
+          // The current view still changes the scarf when storage is unavailable.
+        }
+        if (!motion.matches) {
+          play(scarfNode.animate([
+            { rotate: '-9deg' },
+            { rotate: '8deg', offset: 0.55 },
+            { rotate: '0deg' },
+          ], { duration: 420, easing: 'ease-in-out' }))
+        }
+        paintScarfIcon()
+        speak(scarfLines[scarf], 2400)
+        holdWardrobe()
+        if (event?.detail > 0) event.currentTarget.blur()
       }
 
       function findStage() {
@@ -816,13 +1273,15 @@ window.__ModuleLoader__.load({
         if (!scene) {
           layer.hidden = true
           stage = null
+          clearEggs()
           return null
         }
         stage = scene.host
+        noteStage(stage)
         const left = scene.rect.left + scene.rect.width * 0.07
         const bottom = scene.rect.bottom - scene.ground - 17
-        figure.style.left = `${left}px`
-        figure.style.top = `${bottom - 48}px`
+        stageEl.style.left = `${left}px`
+        stageEl.style.top = `${bottom - 48}px`
         layer.hidden = false
         placeBubble()
         scheduleHint()
@@ -837,21 +1296,27 @@ window.__ModuleLoader__.load({
         } catch {
           return
         }
-        hintTimer = window.setTimeout(() => {
-          if (!stage) return
-          speak('hello', 5200)
-          try {
-            window.localStorage.setItem(hintKey, '1')
-          } catch {
-            // The hint still plays when storage is unavailable.
-          }
-        }, 1800)
+        hintTimer = window.setTimeout(showHint, 1800)
+      }
+
+      function showHint() {
+        if (!stage) return
+        if (layer.dataset.egg) {
+          hintTimer = window.setTimeout(showHint, 2800)
+          return
+        }
+        speak('hello', 5200)
+        try {
+          window.localStorage.setItem(hintKey, '1')
+        } catch {
+          // The hint still plays when storage is unavailable.
+        }
       }
 
       function placeBubble() {
         if (!bubble.hasAttribute('data-visible') || !stage) return
-        const left = Number.parseFloat(figure.style.left) || 0
-        const top = Number.parseFloat(figure.style.top) || 0
+        const left = Number.parseFloat(stageEl.style.left) || 0
+        const top = Number.parseFloat(stageEl.style.top) || 0
         bubble.style.bottom = `${window.innerHeight - top + 8}px`
         const width = bubble.offsetWidth
         bubble.style.left = `${Math.max(12, Math.min(left + 6, window.innerWidth - width - 12))}px`
@@ -986,9 +1451,184 @@ window.__ModuleLoader__.load({
         ]
       }
 
+      function eggNode(className, style) {
+        const node = transient(className, style)
+        eggNodes.add(node)
+        return node
+      }
+
+      function clearEggs() {
+        for (const node of eggNodes) {
+          node.getAnimations().forEach(animation => animation.cancel())
+          for (const child of node.querySelectorAll('*')) {
+            child.getAnimations().forEach(animation => animation.cancel())
+          }
+          node.remove()
+        }
+        eggNodes.clear()
+        delete layer.dataset.egg
+        delete stageEl.dataset.egg
+      }
+
+      // A fresh conversation gets a small guest: a penguin peeking over the
+      // snowbank, or a shooting star across the aurora.
+      function noteStage(host) {
+        const phase = host.dataset.phase ?? ''
+        if (host === knownStage) return
+        const seen = knownStage !== null
+        knownStage = host
+        clearEggs()
+        if (phase === 'hero') {
+          if (seen) maybeEgg()
+          noteWelcome()
+        }
+      }
+
+      function maybeEgg() {
+        if (document.visibilityState !== 'visible') return false
+        if (document.querySelector('[class$="_mask"]')) return false
+        const now = performance.now()
+        if (now - lastEggAt < 18000) return false
+        lastEggAt = now
+        if (motion.matches) {
+          speak('welcome', 4200)
+          return true
+        }
+        if (Math.random() < 0.68) runPenguin()
+        else runStar()
+        return true
+      }
+
+      // Once per browser session, landing on a fresh conversation greets the user.
+      function noteWelcome() {
+        if (welcomeChecked || document.visibilityState !== 'visible') return
+        if (document.querySelector('[class$="_mask"]')) return
+        welcomeChecked = true
+        try {
+          if (window.sessionStorage.getItem(eggWelcomeKey) === '1') return
+        } catch {
+          return
+        }
+        if (!maybeEgg()) return
+        try {
+          window.sessionStorage.setItem(eggWelcomeKey, '1')
+        } catch {
+          // The greeting is still fine when storage is unavailable.
+        }
+      }
+
+      function runPenguin() {
+        const scene = findStage()
+        if (!scene) return
+        layer.dataset.egg = 'penguin'
+        stageEl.dataset.egg = 'penguin'
+        const x = scene.rect.left + scene.rect.width * 0.07 + 52
+        const surface = scene.rect.bottom - scene.ground - 10
+        const hole = eggNode('winter-penguin-hole', {
+          left: `${x}px`,
+          top: `${surface - 30}px`,
+        })
+        const penguin = document.createElement('span')
+        penguin.className = 'winter-penguin'
+        for (const part of [
+          'winter-penguin-eye winter-penguin-eye-left',
+          'winter-penguin-eye winter-penguin-eye-right',
+          'winter-penguin-foot winter-penguin-foot-left',
+          'winter-penguin-foot winter-penguin-foot-right',
+          'winter-penguin-flipper',
+        ]) {
+          const node = document.createElement('span')
+          node.className = part
+          penguin.append(node)
+        }
+        hole.append(penguin)
+        play(penguin.animate([
+          { translate: '0 30px', opacity: 0 },
+          { translate: '0 0px', opacity: 1 },
+        ], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1.2)' }))
+        dust(x + 11, surface, 5, 18)
+
+        later(() => {
+          if (!hole.isConnected) return
+          play(penguin.animate([
+            { rotate: '0deg' },
+            { rotate: '-10deg', offset: 0.3 },
+            { rotate: '8deg', offset: 0.65 },
+            { rotate: '0deg' },
+          ], { duration: 620, easing: 'ease-in-out', iterations: 2 }))
+          const flipper = penguin.querySelector('.winter-penguin-flipper')
+          if (flipper) {
+            play(flipper.animate([
+              { rotate: '0deg' },
+              { rotate: '-32deg', offset: 0.4 },
+              { rotate: '0deg' },
+            ], { duration: 620, easing: 'ease-in-out', iterations: 2 }))
+          }
+          play(figure.animate([
+            { translate: '0 0' },
+            { translate: '0 -7px', offset: 0.4 },
+            { translate: '0 0' },
+          ], { duration: 520, easing: 'ease-out' }))
+          speak('guest', 2200)
+        }, 620)
+
+        later(() => {
+          if (!hole.isConnected) return
+          const drop = play(penguin.animate([
+            { translate: '0 0', opacity: 1 },
+            { translate: '0 30px', opacity: 0 },
+          ], { duration: 440, easing: 'cubic-bezier(.4,0,.7,.2)' }))
+          drop.addEventListener('finish', () => {
+            eggNodes.delete(hole)
+            hole.remove()
+            if (eggNodes.size === 0) {
+              delete layer.dataset.egg
+              delete stageEl.dataset.egg
+            }
+          })
+          dust(x + 11, surface, 4, 16)
+        }, 2260)
+      }
+
+      function runStar() {
+        const scene = findStage()
+        if (!scene) return
+        layer.dataset.egg = 'star'
+        stageEl.dataset.egg = 'star'
+        const startX = scene.rect.left + scene.rect.width * (0.5 + Math.random() * 0.2)
+        const startY = scene.rect.top + scene.rect.height * (0.08 + Math.random() * 0.06)
+        const travelX = scene.rect.width * (0.3 + Math.random() * 0.12)
+        const travelY = scene.rect.height * (0.2 + Math.random() * 0.08)
+        const node = eggNode('winter-star', { left: `${startX}px`, top: `${startY}px` })
+        const flight = play(node.animate([
+          { translate: `${-travelX * 0.1}px ${-travelY * 0.1}px`, opacity: 0, scale: '.7' },
+          { translate: '0 0', opacity: 1, offset: 0.15 },
+          { translate: `${travelX}px ${travelY}px`, opacity: 0.9, offset: 0.8 },
+          { translate: `${travelX * 1.12}px ${travelY * 1.12}px`, opacity: 0, scale: '.9' },
+        ], { duration: 2300, easing: 'cubic-bezier(.35,.05,.55,.95)' }))
+        flight.addEventListener('finish', () => {
+          eggNodes.delete(node)
+          node.remove()
+          if (eggNodes.size === 0) {
+            delete layer.dataset.egg
+            delete stageEl.dataset.egg
+          }
+        })
+        later(() => {
+          if (!node.isConnected) return
+          play(figure.animate([
+            { rotate: '0deg' },
+            { rotate: '-5deg', offset: 0.4 },
+            { rotate: '0deg' },
+          ], { duration: 1200, easing: 'ease-in-out' }))
+          speak('star', 2800)
+        }, 240)
+      }
+
       function poke() {
         const scene = layout()
         if (!scene) return
+        holdWardrobe()
         const now = performance.now()
         combo = now - lastPoke < 1300 ? combo + 1 : 1
         lastPoke = now
@@ -1056,11 +1696,13 @@ window.__ModuleLoader__.load({
         if (document.visibilityState !== 'visible') return
         scheduleLayout()
         scheduleHint()
+        if (stage && stage.dataset.phase === 'hero') noteWelcome()
       }
 
       const watcher = new MutationObserver(records => {
-        if (!stage || !stage.isConnected) return requestConnect()
-        if (records.some(record => record.type === 'attributes')) scheduleLayout()
+        if (!stage || !stage.isConnected) requestConnect()
+        else if (records.some(record => record.type === 'attributes')) scheduleLayout()
+        if (!welcomeChecked && stage?.dataset.phase === 'hero') noteWelcome()
       })
       watcher.observe(document.body, {
         childList: true,
@@ -1070,6 +1712,14 @@ window.__ModuleLoader__.load({
       })
 
       figure.addEventListener('click', poke)
+      hatButton.addEventListener('click', dressHat)
+      scarfButton.addEventListener('click', dressScarf)
+      function onTouchPointerDown(event) {
+        if (event.pointerType === 'touch') openWardrobe()
+      }
+      figure.addEventListener('pointerdown', onTouchPointerDown)
+      hatButton.addEventListener('pointerdown', onTouchPointerDown)
+      scarfButton.addEventListener('pointerdown', onTouchPointerDown)
       function onKeyDown(event) {
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
@@ -1084,6 +1734,8 @@ window.__ModuleLoader__.load({
         dispose() {
           clearTimeout(bubbleTimer)
           clearTimeout(hintTimer)
+          clearTimeout(wardrobeTimer)
+          clearEggs()
           for (const timer of timers) clearTimeout(timer)
           timers.clear()
           for (const animation of [...animations]) animation.cancel()
@@ -1093,7 +1745,12 @@ window.__ModuleLoader__.load({
           window.removeEventListener('resize', scheduleLayout)
           document.removeEventListener('visibilitychange', onVisibility)
           figure.removeEventListener('click', poke)
+          figure.removeEventListener('pointerdown', onTouchPointerDown)
+          hatButton.removeEventListener('pointerdown', onTouchPointerDown)
+          scarfButton.removeEventListener('pointerdown', onTouchPointerDown)
           figure.removeEventListener('keydown', onKeyDown)
+          hatButton.removeEventListener('click', dressHat)
+          scarfButton.removeEventListener('click', dressScarf)
           layer.remove()
         },
       }
