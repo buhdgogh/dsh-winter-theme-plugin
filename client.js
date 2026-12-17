@@ -5,10 +5,37 @@ window.__ModuleLoader__.load({
     const name = 'dsh-winter-theme-plugin'
     const inject = ['theme', 'slots', 'locale']
     const storageKey = `${name}:snow-mode`
+    const hintKey = `${name}:snowman-hinted`
     const settingsSlot = 'settings.general.item'
     const messages = {
-      zh: { title: '雪花效果', static: '静态雪花', animated: '动态飘雪' },
-      en: { title: 'Snow effects', static: 'Static snow', animated: 'Falling snow' },
+      zh: {
+        title: '雪花效果',
+        static: '静态雪花',
+        animated: '动态飘雪',
+        hint: '点击对话区左下角的雪人可以打雪仗。',
+        hello: '点我打雪仗！',
+        snowmanLabel: '和雪人打雪仗',
+        quip1: '别戳我，好痒～',
+        quip2: '接住这个雪球！',
+        quip3: '呼——好冷！',
+        quip4: '帽子要掉啦！',
+        quip5: '雪球存货还多着呢！',
+        sneeze: '阿嚏——！',
+      },
+      en: {
+        title: 'Snow effects',
+        static: 'Static snow',
+        animated: 'Falling snow',
+        hint: 'Click the snowman at the bottom left of the conversation for a snowball fight.',
+        hello: 'Poke me for a snowball fight!',
+        snowmanLabel: 'Play snowballs with the snowman',
+        quip1: 'Hey, that tickles!',
+        quip2: 'Catch this one!',
+        quip3: 'Brrr, so cold!',
+        quip4: 'My hat is slipping!',
+        quip5: 'Plenty more snowballs where that came from!',
+        sneeze: 'Achoo!',
+      },
     }
 
     // Each pair follows the color scheme resolved by DSH.
@@ -64,7 +91,8 @@ window.__ModuleLoader__.load({
         right ${right}% bottom calc(var(--winter-ground, 0px) + ${bottom + rise * scale}px)
         / ${width * scale}px ${height * scale}px no-repeat
     `)).join(',')
-    const snowman = [
+    // The figure is a real element on top of the landscape, so pointer input can reach it.
+    const snowmanArt = [
       'circle at 41% 25%, var(--winter-coal) 1px, transparent 1.5px',
       'circle at 59% 25%, var(--winter-coal) 1px, transparent 1.5px',
       'ellipse 12% 4% at 57% 34%, #e17b53 75%, transparent',
@@ -73,10 +101,7 @@ window.__ModuleLoader__.load({
       'circle at 50% 78%, var(--winter-coal) 1px, transparent 1.5px',
       'circle at 50% 28%, var(--winter-snowman) 8px, var(--winter-snowman-edge) 10px, transparent 10.5px',
       'circle at 50% 71%, var(--winter-snowman) 12px, var(--winter-snowman-edge) 14px, transparent 14.5px',
-    ].map(gradient => `
-      radial-gradient(${gradient}) left 7% bottom calc(var(--winter-ground, 0px) + 17px)
-      / 32px 48px no-repeat
-    `).join(',')
+    ].map(gradient => `radial-gradient(${gradient})`).join(',')
 
     const styles = `
       body {
@@ -89,7 +114,9 @@ window.__ModuleLoader__.load({
         --winter-pine: #83afa9;
         --winter-pine-snow: #bdd9d7;
         --winter-snowman: #fcfdff;
-        --winter-snowman-edge: #b8cfdf;
+        --winter-snowman-edge: #8fb3cc;
+        --winter-splat: #9cc4e0;
+        --winter-splat-soft: #f7fdff;
         --winter-coal: #374e63;
         --winter-red: #b82136;
         --winter-red-bright: #d54355;
@@ -117,6 +144,8 @@ window.__ModuleLoader__.load({
         --winter-pine-snow: #57858e;
         --winter-snowman: #dcebf5;
         --winter-snowman-edge: #7695ac;
+        --winter-splat: #a9cfe8;
+        --winter-splat-soft: #f2fbff;
         --winter-coal: #172c42;
         --winter-red-bright: #fb8798;
         --winter-red-focus: #ffacb8;
@@ -144,7 +173,7 @@ window.__ModuleLoader__.load({
             left bottom / 52% clamp(76px, 17vh, 168px) no-repeat,
           radial-gradient(ellipse at 92% 3%, var(--winter-sky), transparent 57%),
           radial-gradient(ellipse at 7% 58%, var(--winter-violet-sky), transparent 58%);
-        background: ${snowman}, var(--winter-landscape) var(--dsw-alias-bg-base);
+        background: var(--winter-landscape) var(--dsw-alias-bg-base);
       }
       body [class$="_centerCol"] [class$="_root"][data-phase="active"]:has([data-composer-card]) {
         --winter-ground: 105px;
@@ -332,7 +361,120 @@ window.__ModuleLoader__.load({
       }
       @media (forced-colors: active) {
         #dsh-winter-snow { display: none; }
+        #dsh-winter-snowman-layer { display: none; }
         body [data-composer-card]::before { display: none; }
+      }
+      /* The snowman is a DOM figure so pointer input can reach it. */
+      #dsh-winter-snowman-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        overflow: hidden;
+        pointer-events: none;
+        contain: layout style;
+      }
+      #dsh-winter-snowman-layer[hidden] { display: none; }
+      .winter-snowman {
+        --winter-snowman-scale: 1.2;
+        position: absolute;
+        width: 32px;
+        height: 48px;
+        background: ${snowmanArt};
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        transform: scale(var(--winter-snowman-scale));
+        transform-origin: 50% 100%;
+        filter: drop-shadow(0 2px 2px rgb(22 52 80 / .16));
+        cursor: pointer;
+        pointer-events: auto;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform .18s cubic-bezier(.2,.8,.3,1.2), filter .18s ease-out;
+      }
+      .winter-snowman:focus-visible {
+        outline: 2px solid var(--dsw-alias-state-business-primary);
+        outline-offset: 3px;
+        border-radius: 8px;
+      }
+      .winter-snowman::before {
+        content: "";
+        position: absolute;
+        inset: -14px -16px -8px -16px;
+      }
+      .winter-snowman:hover {
+        transform: scale(calc(var(--winter-snowman-scale) * 1.07)) translateY(-1px);
+        filter: drop-shadow(0 4px 5px rgb(22 52 80 / .2)) drop-shadow(0 0 5px rgb(198 232 255 / .9));
+      }
+      body[data-ds-dark-theme] .winter-snowman:hover {
+        filter: drop-shadow(0 4px 6px rgb(0 0 0 / .45)) drop-shadow(0 0 6px rgb(126 208 255 / .5));
+      }
+      .winter-bubble {
+        position: absolute;
+        --winter-bubble-border: var(--dsw-alias-border-l1);
+        max-width: min(210px, calc(100vw - 24px));
+        padding: 7px 11px;
+        border: 1px solid var(--winter-bubble-border);
+        border-radius: 12px 12px 12px 4px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-primary);
+        font-size: 12.5px;
+        line-height: 1.45;
+        box-shadow: 0 8px 20px rgb(12 32 56 / .18);
+        visibility: hidden;
+        pointer-events: none;
+        transform-origin: 12px 100%;
+      }
+      body[data-ds-dark-theme] .winter-bubble {
+        --winter-bubble-border: var(--dsw-alias-border-l2);
+        box-shadow: 0 10px 24px rgb(0 0 0 / .5);
+      }
+      .winter-bubble[data-visible] { visibility: visible; }
+      .winter-bubble::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: 10px;
+        inset-block-end: -5px;
+        width: 9px;
+        height: 9px;
+        border-inline-end: 1px solid var(--winter-bubble-border);
+        border-block-end: 1px solid var(--winter-bubble-border);
+        background: var(--dsw-alias-bg-layer-2);
+        transform: rotate(45deg);
+      }
+      .winter-snowball {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 28%, #fff, #e2f1fb 52%, #9fc4dd 96%);
+        box-shadow: 0 1px 4px rgb(18 48 76 / .4), 0 0 0 1px rgb(148 188 214 / .5);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .winter-dust {
+        position: absolute;
+        width: var(--winter-dust-size, 5px);
+        height: var(--winter-dust-size, 5px);
+        border-radius: 50%;
+        background: #d5ecfb;
+        box-shadow: 0 0 5px rgb(160 210 240 / .9);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .winter-splat {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        filter: blur(.2px);
+        pointer-events: none;
+      }
+      body[data-ds-dark-theme] .winter-dust {
+        background: #e4f5ff;
+        box-shadow: 0 0 4px rgb(160 220 255 / .7);
+      }
+      @media (max-width: 640px) {
+        .winter-snowman { --winter-snowman-scale: 1.02; }
+        .winter-bubble { font-size: 12px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .winter-snowman { transition: none; }
       }
       .dsh-winter-snow-setting {
         display: flex;
@@ -346,6 +488,13 @@ window.__ModuleLoader__.load({
         background: var(--winter-red-glow);
         font-weight: 500;
         color: var(--dsw-alias-label-primary);
+      }
+      .dsh-winter-snow-hint {
+        flex-basis: 100%;
+        margin-block-start: -2px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: .85em;
+        font-weight: 400;
       }
       .dsh-winter-snow-options {
         display: inline-flex;
@@ -583,6 +732,373 @@ window.__ModuleLoader__.load({
       return layer
     }
 
+    const quips = ['quip1', 'quip2', 'quip3', 'quip4', 'quip5']
+
+    /*
+     * The snowman reacts to pointer input: it hops, says a line, and lobs a
+     * snowball that bursts on the landscape. Everything lives in one fixed
+     * layer positioned from the conversation surface, so the host layout is
+     * never touched.
+     */
+    function createSnowmanPlay(translate) {
+      const layer = document.createElement('div')
+      layer.id = 'dsh-winter-snowman-layer'
+      layer.hidden = true
+      const figure = document.createElement('div')
+      figure.className = 'winter-snowman'
+      figure.setAttribute('role', 'button')
+      figure.tabIndex = 0
+      const bubble = document.createElement('div')
+      bubble.className = 'winter-bubble'
+      bubble.setAttribute('aria-hidden', 'true')
+      layer.append(figure, bubble)
+      document.body.append(layer)
+
+      const animations = new Set()
+      const timers = new Set()
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      let stage = null
+      let stageView = null
+      let scheduled = false
+      let bubbleTimer = 0
+      let bubbleAnimation = null
+      let hintTimer = 0
+      let hintShown = false
+      let combo = 0
+      let lastPoke = 0
+      let quip = Math.floor(Math.random() * quips.length)
+
+      function play(animation) {
+        animations.add(animation)
+        const settle = () => animations.delete(animation)
+        animation.addEventListener('finish', settle)
+        animation.addEventListener('cancel', settle)
+        return animation
+      }
+
+      function transient(className, style) {
+        const node = document.createElement('span')
+        node.className = className
+        Object.assign(node.style, style)
+        layer.append(node)
+        return node
+      }
+
+      function later(callback, delay) {
+        const timer = window.setTimeout(() => {
+          timers.delete(timer)
+          callback()
+        }, delay)
+        timers.add(timer)
+      }
+
+      function refreshLabel() {
+        const label = translate('snowmanLabel')
+        if (figure.getAttribute('aria-label') !== label) figure.setAttribute('aria-label', label)
+      }
+
+      function findStage() {
+        const host = document.querySelector(
+          '[class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card])',
+        )
+        if (!host) return null
+        const rect = host.getBoundingClientRect()
+        if (rect.width < 220 || rect.height < 240) return null
+        return {
+          host,
+          rect,
+          ground: Number.parseFloat(getComputedStyle(host).getPropertyValue('--winter-ground')) || 0,
+        }
+      }
+
+      function layout() {
+        const scene = findStage()
+        if (!scene) {
+          layer.hidden = true
+          stage = null
+          return null
+        }
+        stage = scene.host
+        const left = scene.rect.left + scene.rect.width * 0.07
+        const bottom = scene.rect.bottom - scene.ground - 17
+        figure.style.left = `${left}px`
+        figure.style.top = `${bottom - 48}px`
+        layer.hidden = false
+        placeBubble()
+        scheduleHint()
+        return { ...scene, left, bottom }
+      }
+
+      function scheduleHint() {
+        if (hintShown || document.visibilityState !== 'visible') return
+        hintShown = true
+        try {
+          if (window.localStorage.getItem(hintKey)) return
+        } catch {
+          return
+        }
+        hintTimer = window.setTimeout(() => {
+          if (!stage) return
+          speak('hello', 5200)
+          try {
+            window.localStorage.setItem(hintKey, '1')
+          } catch {
+            // The hint still plays when storage is unavailable.
+          }
+        }, 1800)
+      }
+
+      function placeBubble() {
+        if (!bubble.hasAttribute('data-visible') || !stage) return
+        const left = Number.parseFloat(figure.style.left) || 0
+        const top = Number.parseFloat(figure.style.top) || 0
+        bubble.style.bottom = `${window.innerHeight - top + 8}px`
+        const width = bubble.offsetWidth
+        bubble.style.left = `${Math.max(12, Math.min(left + 6, window.innerWidth - width - 12))}px`
+      }
+
+      function speak(key, duration = 2800) {
+        if (!stage) return
+        refreshLabel()
+        bubble.textContent = translate(key)
+        bubble.dataset.line = key
+        bubble.dataset.visible = ''
+        bubbleAnimation?.cancel()
+        const calm = motion.matches
+        placeBubble()
+        bubbleAnimation = bubble.animate(calm
+          ? [{ opacity: 1 }]
+          : [{ opacity: 0, scale: '.94' }, { opacity: 1, scale: '1' }],
+        { duration: calm ? 1 : 180, easing: 'cubic-bezier(.2,.9,.3,1.15)' })
+
+        clearTimeout(bubbleTimer)
+        bubbleTimer = window.setTimeout(() => {
+          const fade = bubble.animate([
+            { opacity: 1, scale: '1' },
+            { opacity: 0, scale: '.96' },
+          ], { duration: calm ? 1 : 220, easing: 'ease-out', fill: 'forwards' })
+          bubbleAnimation = fade
+          fade.addEventListener('finish', () => {
+            if (bubbleAnimation !== fade) return
+            delete bubble.dataset.visible
+            fade.cancel()
+            bubbleAnimation = null
+          })
+        }, duration)
+      }
+
+      function dust(x, y, count, spread) {
+        for (let index = 0; index < count; index++) {
+          const node = transient('winter-dust', {
+            left: `${x + (Math.random() - 0.5) * spread}px`,
+            top: `${y - Math.random() * 6}px`,
+          })
+          node.style.setProperty('--winter-dust-size', `${3 + Math.random() * 4}px`)
+          const drift = (Math.random() - 0.35) * spread * 1.6
+          const rise = -8 - Math.random() * 24
+          const animation = play(node.animate([
+            { translate: '0 0', opacity: 0, scale: '.6' },
+            { translate: `${drift * 0.35}px ${rise * 0.5}px`, opacity: 0.9, scale: '1', offset: 0.22 },
+            { translate: `${drift}px ${rise}px`, opacity: 0, scale: '.55' },
+          ], { duration: 560 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }))
+          animation.addEventListener('finish', () => node.remove())
+          animation.addEventListener('cancel', () => node.remove())
+        }
+      }
+
+      function splat(x, y) {
+        const size = 22 + Math.random() * 18
+        const node = transient('winter-splat', {
+          left: `${x}px`,
+          top: `${y}px`,
+          width: `${size}px`,
+          height: `${size * 0.84}px`,
+        })
+        node.style.backgroundImage = [
+          'radial-gradient(circle at 50% 52%, var(--winter-splat-soft) 0 30%, transparent 32%)',
+          'radial-gradient(circle at 24% 40%, var(--winter-splat-soft) 0 17%, transparent 19%)',
+          'radial-gradient(circle at 76% 36%, var(--winter-splat-soft) 0 14%, transparent 16%)',
+          'radial-gradient(circle at 34% 76%, var(--winter-splat-soft) 0 13%, transparent 15%)',
+          'radial-gradient(circle at 72% 74%, var(--winter-splat-soft) 0 11%, transparent 13%)',
+          'radial-gradient(circle at 50% 52%, var(--winter-splat) 0 38%, transparent 40%)',
+          'radial-gradient(circle at 24% 40%, var(--winter-splat) 0 22%, transparent 24%)',
+          'radial-gradient(circle at 76% 36%, var(--winter-splat) 0 18%, transparent 20%)',
+          'radial-gradient(circle at 34% 76%, var(--winter-splat) 0 17%, transparent 19%)',
+          'radial-gradient(circle at 72% 74%, var(--winter-splat) 0 14%, transparent 16%)',
+          'radial-gradient(circle at 88% 62%, var(--winter-splat) 0 8%, transparent 10%)',
+        ].join(',')
+        const animation = play(node.animate([
+          { opacity: 0, scale: '.35' },
+          { opacity: 0.88, scale: '1', offset: 0.12 },
+          { opacity: 0.82, scale: '1', offset: 0.6 },
+          { opacity: 0, scale: '1.05' },
+        ], { duration: 1800, easing: 'ease-out' }))
+        animation.addEventListener('finish', () => node.remove())
+        animation.addEventListener('cancel', () => node.remove())
+        dust(x, y, 7, size * 0.7)
+      }
+
+      function launch() {
+        const scene = layout()
+        if (!scene) return
+        const startX = scene.left + 19
+        const startY = scene.bottom - 30
+        const [endX, endY] = pickTarget(scene)
+        const lift = 50 + Math.random() * 80
+        const node = transient('winter-snowball', { left: `${startX}px`, top: `${startY}px` })
+        node.style.width = node.style.height = `${8 + Math.random() * 3}px`
+        const steps = 10
+        const distance = Math.hypot(endX - startX, endY - startY)
+        const frames = Array.from({ length: steps + 1 }, (_, step) => {
+          const progress = step / steps
+          return {
+            offset: progress,
+            translate: `${(endX - startX) * progress}px ${(endY - startY) * progress
+              - Math.sin(Math.PI * progress) * lift}px`,
+            rotate: `${progress * 220}deg`,
+            scale: `${1 + progress * 0.1}`,
+          }
+        })
+        const flight = play(node.animate(frames, {
+          duration: 520 + Math.min(280, distance * 0.55),
+          easing: 'linear',
+        }))
+        flight.addEventListener('finish', () => {
+          node.remove()
+          splat(endX, endY)
+        })
+        flight.addEventListener('cancel', () => node.remove())
+      }
+
+      // Keep the splat off the composer card so it only lands on the landscape.
+      function pickTarget(scene) {
+        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+        const margin = 26
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const x = scene.rect.left + scene.rect.width * (0.42 + Math.random() * 0.5)
+          const y = scene.rect.bottom - scene.ground - (30 + Math.random() * 80)
+          if (!card || x < card.left - margin || x > card.right + margin
+            || y < card.top - margin || y > card.bottom + margin) return [x, y]
+        }
+        return [
+          scene.rect.left + scene.rect.width * 0.72,
+          scene.rect.bottom - scene.ground - 90,
+        ]
+      }
+
+      function poke() {
+        const scene = layout()
+        if (!scene) return
+        const now = performance.now()
+        combo = now - lastPoke < 1300 ? combo + 1 : 1
+        lastPoke = now
+        const calm = motion.matches
+        if (!calm) {
+          play(figure.animate([
+            { translate: '0 0', scale: '1 1', offset: 0 },
+            { translate: '0 2px', scale: '1.07 .91', offset: 0.16 },
+            { translate: '0 -11px', scale: '.94 1.08', offset: 0.44 },
+            { translate: '0 0', scale: '1.04 .95', offset: 0.74 },
+            { translate: '0 0', scale: '1 1', offset: 1 },
+          ], { duration: 640, easing: 'ease-out' }))
+          dust(scene.left + 16, scene.bottom, 6, 26)
+        }
+        if (combo >= 4) {
+          combo = 0
+          speak('sneeze')
+          if (calm) return
+          dust(scene.left + 16, scene.bottom, 12, 46)
+          launch()
+          later(launch, 90)
+          later(launch, 190)
+          return
+        }
+        speak(quips[quip])
+        quip = (quip + 1 + Math.floor(Math.random() * (quips.length - 1))) % quips.length
+        if (!calm) launch()
+      }
+
+      function scheduleLayout() {
+        if (scheduled) return
+        scheduled = true
+        window.requestAnimationFrame(() => {
+          scheduled = false
+          layout()
+        })
+      }
+
+      let reconnecting = false
+      function requestConnect() {
+        if (reconnecting) return
+        reconnecting = true
+        window.requestAnimationFrame(() => {
+          reconnecting = false
+          connect()
+        })
+      }
+
+      function connect() {
+        refreshLabel()
+        const scene = findStage()
+        stageView?.disconnect()
+        stageView = null
+        stage = scene?.host ?? null
+        if (!stage) {
+          layer.hidden = true
+          return
+        }
+        stageView = new ResizeObserver(scheduleLayout)
+        stageView.observe(stage)
+        layout()
+      }
+
+      function onVisibility() {
+        if (document.visibilityState !== 'visible') return
+        scheduleLayout()
+        scheduleHint()
+      }
+
+      const watcher = new MutationObserver(records => {
+        if (!stage || !stage.isConnected) return requestConnect()
+        if (records.some(record => record.type === 'attributes')) scheduleLayout()
+      })
+      watcher.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-phase'],
+      })
+
+      figure.addEventListener('click', poke)
+      function onKeyDown(event) {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        poke()
+      }
+      figure.addEventListener('keydown', onKeyDown)
+      window.addEventListener('resize', scheduleLayout)
+      document.addEventListener('visibilitychange', onVisibility)
+      connect()
+
+      return {
+        dispose() {
+          clearTimeout(bubbleTimer)
+          clearTimeout(hintTimer)
+          for (const timer of timers) clearTimeout(timer)
+          timers.clear()
+          for (const animation of [...animations]) animation.cancel()
+          animations.clear()
+          watcher.disconnect()
+          stageView?.disconnect()
+          window.removeEventListener('resize', scheduleLayout)
+          document.removeEventListener('visibilitychange', onVisibility)
+          figure.removeEventListener('click', poke)
+          figure.removeEventListener('keydown', onKeyDown)
+          layer.remove()
+        },
+      }
+    }
+
     function readMode() {
       try {
         return window.localStorage.getItem(storageKey) === 'animated' ? 'animated' : 'static'
@@ -593,6 +1109,7 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       ctx.effect(() => ctx.theme.overrideTokens(name, overrides), 'winter theme palette')
+      ctx.effect(() => ctx.locale.register(name, messages), 'winter theme translations')
       if (typeof document === 'undefined') return
 
       let mode = readMode()
@@ -604,13 +1121,16 @@ window.__ModuleLoader__.load({
       canvas.className = 'winter-storm'
       layer.prepend(canvas)
       let storm
+      let playground
 
       ctx.effect(() => {
         document.head.append(sheet)
         document.body.append(layer)
         storm = createSnowstorm(canvas)
         storm.setMode(mode)
+        playground = createSnowmanPlay(key => ctx.locale.bind(name)(key))
         return () => {
+          playground.dispose()
           storm.dispose()
           layer.remove()
           sheet.remove()
@@ -652,10 +1172,10 @@ window.__ModuleLoader__.load({
           }, value === 'static'
             ? createElement('span', { className: 'winter-hat', 'aria-hidden': 'true' })
             : createElement('span', { 'aria-hidden': 'true' }, '✧'), t(value)))),
+          createElement('span', { className: 'dsh-winter-snow-hint' }, t('hint')),
         )
       }
 
-      ctx.effect(() => ctx.locale.register(name, messages), 'winter settings translations')
       ctx.slots.inject(settingsSlot, () => ctx.slots.register({
         name: settingsSlot,
         id: 'winter-snow-mode',
