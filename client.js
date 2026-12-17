@@ -1,10 +1,11 @@
 window.__ModuleLoader__.load({
   id: 'dsh-winter-theme-plugin',
   factory(require) {
-    const { createElement, useSyncExternalStore } = require('react')
+    const { createElement, useRef, useSyncExternalStore } = require('react')
     const name = 'dsh-winter-theme-plugin'
     const inject = ['theme', 'slots', 'locale']
     const storageKey = `${name}:snow-mode`
+    const photoKey = `${name}:background`
     const hintKey = `${name}:snowman-hinted`
     const hatStorageKey = `${name}:snowman-hat`
     const scarfStorageKey = `${name}:snowman-scarf`
@@ -15,6 +16,15 @@ window.__ModuleLoader__.load({
         title: '雪花效果',
         static: '静态雪花',
         animated: '动态飘雪',
+        background: '背景图片',
+        choosePhoto: '选择图片',
+        replacePhoto: '换一张',
+        clearPhoto: '还原默认背景',
+        photoReading: '正在读取…',
+        photoFailed: '这张图片读不出来，换 JPG、PNG 或 WebP 试试。',
+        photoTooLarge: '这张图片太大了，换一张小一点的呢。',
+        photoUnsaved: '图片换好了，只是浏览器不让保存，下次打开会回到默认背景。',
+        photoReady: '换好背景啦，下雪也照旧。',
         hint: '拖动雪人、点空白雪地打靶，长按雪人还能摸摸头。',
         hello: '拖我到处走，点雪地打靶！',
         dragTip: '拖动我，点雪地打靶',
@@ -52,6 +62,15 @@ window.__ModuleLoader__.load({
         title: 'Snow effects',
         static: 'Static snow',
         animated: 'Falling snow',
+        background: 'Background image',
+        choosePhoto: 'Choose image',
+        replacePhoto: 'Replace',
+        clearPhoto: 'Use the default scene',
+        photoReading: 'Reading…',
+        photoFailed: 'That image could not be read. Try JPG, PNG, or WebP.',
+        photoTooLarge: 'That image is too large. Try a smaller one.',
+        photoUnsaved: 'The picture is applied, but this browser will not keep it after a reload.',
+        photoReady: 'Background updated, and the snow still falls.',
         hint: 'Drag the snowman, click the open snow to aim, or hold him for a pat.',
         hello: 'Drag me around, then click the snow to aim!',
         dragTip: 'Drag me, then click the snow to aim',
@@ -151,6 +170,41 @@ window.__ModuleLoader__.load({
       'circle at 50% 71%, var(--winter-snowman) 12px, var(--winter-snowman-edge) 14px, transparent 14.5px',
     ].map(gradient => `radial-gradient(${gradient})`).join(',')
 
+    // The snow line under the figure is shared by the painted scene and a photo.
+    const snowLine = [
+      pineGrove,
+      `radial-gradient(ellipse 24% 18px at 86% calc(100% - var(--winter-ground, 0px) - 25px),
+        var(--winter-snowcap), transparent)`,
+      `radial-gradient(ellipse 92% 16% at 90% 108%,
+        var(--winter-snowbank) 96%, transparent 100%)`,
+      `radial-gradient(ellipse 62% 11% at 7% 104%,
+        var(--winter-snowcap) 96%, transparent 100%)`,
+    ].join(',')
+    // Two painted ridges only belong to the drawn sky, so a photo drops them.
+    const ridges = [
+      `conic-gradient(from 132deg at 60% 0%,
+        var(--winter-snowcap) 0 38deg, var(--winter-snowbank) 38deg 96deg, transparent 97deg)
+        right 0 bottom clamp(84px, 20vh, 191px) / 56% clamp(24px, 5vh, 44px) no-repeat`,
+      `conic-gradient(from 132deg at 60% 0%,
+        var(--winter-mountain) 0 38deg, var(--winter-mountain-shade) 38deg 96deg, transparent 97deg)
+        right bottom / 56% clamp(108px, 25vh, 235px) no-repeat`,
+      `conic-gradient(from 130deg at 38% 0%,
+        var(--winter-snowcap) 0 54deg, var(--winter-mountain) 54deg 100deg, transparent 101deg)
+        left bottom / 52% clamp(76px, 17vh, 168px) no-repeat`,
+    ].join(',')
+    const skyWash = [
+      'radial-gradient(ellipse at 92% 3%, var(--winter-sky), transparent 57%)',
+      'radial-gradient(ellipse at 7% 58%, var(--winter-violet-sky), transparent 58%)',
+    ].join(',')
+    const landscape = `${snowLine},${ridges},${skyWash}`
+    // A chosen picture takes the sky's place; a light veil keeps labels readable
+    // and the snow line still runs under the snowman.
+    const photoLandscape = [
+      snowLine,
+      'var(--winter-photo-veil)',
+      'var(--winter-photo, linear-gradient(transparent, transparent)) center / cover no-repeat',
+    ].join(',')
+
     const styles = `
       body {
         --winter-sky: #e5f2fa;
@@ -233,27 +287,44 @@ window.__ModuleLoader__.load({
         --winter-glass-chip-hover: rgb(255 255 255 / .18);
         --winter-glass-chip-edge: rgb(180 224 255 / .2);
       }
+      /* A photo background reuses the theme's snow line, softened so the picture
+         still shows through it, with a veil for label contrast. */
+      body[data-winter-photo] {
+        --winter-photo-veil: linear-gradient(180deg,
+          rgb(246 249 253 / .1), rgb(246 249 253 / .34) 72%, rgb(246 249 253 / .46));
+        --winter-snowcap: rgb(242 248 253 / .95);
+        --winter-snowbank: rgb(232 243 251 / .9);
+        --winter-pine: rgb(131 175 169 / .92);
+        --winter-pine-snow: rgb(189 217 215 / .9);
+      }
+      body[data-ds-dark-theme][data-winter-photo] {
+        --winter-photo-veil: linear-gradient(180deg,
+          rgb(9 14 26 / .32), rgb(9 14 26 / .56) 72%, rgb(9 14 26 / .64));
+        --winter-snowcap: rgb(42 75 101 / .95);
+        --winter-snowbank: rgb(23 42 66 / .9);
+        --winter-pine: rgb(59 107 112 / .92);
+        --winter-pine-snow: rgb(87 133 142 / .9);
+      }
+      /* The host fades the composer seat into a flat colour; over a picture that
+         reads as an opaque band, so it fades into a soft bed instead. */
+      body[data-winter-photo] [class$="_centerCol"] [class$="_composerSeat"] {
+        background-image: linear-gradient(180deg,
+          rgb(246 249 253 / 0), rgb(246 249 253 / .55) 40%, rgb(246 249 253 / .86));
+      }
+      body[data-ds-dark-theme][data-winter-photo] [class$="_centerCol"] [class$="_composerSeat"] {
+        background-image: linear-gradient(180deg,
+          rgb(9 14 26 / 0), rgb(9 14 26 / .58) 40%, rgb(9 14 26 / .88));
+      }
 
       /* Use DSH's layout marker and CSS module names without their build hashes. */
       body :has(> [data-shell-overlay]) > [class$="_centerCol"],
       body [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
-        --winter-landscape:
-          ${pineGrove},
-          radial-gradient(ellipse 24% 18px at 86% calc(100% - var(--winter-ground, 0px) - 25px),
-            var(--winter-snowcap), transparent),
-          radial-gradient(ellipse 92% 16% at 90% 108%, var(--winter-snowbank) 96%, transparent 100%),
-          radial-gradient(ellipse 62% 11% at 7% 104%, var(--winter-snowcap) 96%, transparent 100%),
-          conic-gradient(from 132deg at 60% 0%,
-            var(--winter-snowcap) 0 38deg, var(--winter-snowbank) 38deg 96deg, transparent 97deg)
-            right 0 bottom clamp(84px, 20vh, 191px) / 56% clamp(24px, 5vh, 44px) no-repeat,
-          conic-gradient(from 132deg at 60% 0%,
-            var(--winter-mountain) 0 38deg, var(--winter-mountain-shade) 38deg 96deg, transparent 97deg)
-            right bottom / 56% clamp(108px, 25vh, 235px) no-repeat,
-          conic-gradient(from 130deg at 38% 0%,
-            var(--winter-snowcap) 0 54deg, var(--winter-mountain) 54deg 100deg, transparent 101deg)
-            left bottom / 52% clamp(76px, 17vh, 168px) no-repeat,
-          radial-gradient(ellipse at 92% 3%, var(--winter-sky), transparent 57%),
-          radial-gradient(ellipse at 7% 58%, var(--winter-violet-sky), transparent 58%);
+        --winter-landscape: ${landscape};
+        background: var(--winter-landscape) var(--dsw-alias-bg-base);
+      }
+      body[data-winter-photo] :has(> [data-shell-overlay]) > [class$="_centerCol"],
+      body[data-winter-photo] [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
+        --winter-landscape: ${photoLandscape};
         background: var(--winter-landscape) var(--dsw-alias-bg-base);
       }
       body [class$="_centerCol"] [class$="_root"][data-phase="active"]:has([data-composer-card]) {
@@ -1128,6 +1199,66 @@ window.__ModuleLoader__.load({
       }
       .dsh-winter-snow-options button span {
         color: var(--dsw-alias-state-business-primary);
+      }
+      /* Background image controls: one hidden file input behind a plain button. */
+      .dsh-winter-bg-row {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        flex-basis: 100%;
+        gap: 4px 8px;
+      }
+      .dsh-winter-bg-label {
+        color: var(--dsw-alias-label-secondary);
+        font-size: .85em;
+        font-weight: 500;
+      }
+      .dsh-winter-bg-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 9px;
+        background: var(--dsw-alias-bg-module-platform);
+      }
+      .dsh-winter-bg-actions button {
+        border: 1px solid transparent;
+        border-radius: 7px;
+        padding: 4px 9px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: .88em;
+        cursor: pointer;
+      }
+      .dsh-winter-bg-actions button:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .dsh-winter-bg-actions button:focus-visible {
+        outline: 2px solid var(--dsw-alias-state-business-primary);
+        outline-offset: 2px;
+      }
+      .dsh-winter-bg-actions button[disabled] {
+        opacity: .55;
+        cursor: default;
+      }
+      .dsh-winter-bg-input { display: none; }
+      .dsh-winter-bg-thumb {
+        width: 34px;
+        height: 22px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 5px;
+        object-fit: cover;
+        box-shadow: 0 1px 2px rgb(10 27 48 / .18);
+      }
+      .dsh-winter-bg-note {
+        flex-basis: 100%;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: .82em;
+      }
+      .dsh-winter-bg-note[data-tone="error"] {
+        color: var(--winter-red-bright);
       }
     `
 
@@ -2660,12 +2791,88 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // The picture is stored as a downscaled data URL, so it survives reloads
+    // without depending on a file the user might move later.
+    const photoAttempts = [[1920, 0.86], [1600, 0.8], [1280, 0.74], [1024, 0.68], [820, 0.6]]
+    const photoChars = 3200000
+
+    function readPhoto() {
+      try {
+        return window.localStorage.getItem(photoKey) ?? ''
+      } catch {
+        return ''
+      }
+    }
+
+    function writePhoto(value) {
+      try {
+        if (value) window.localStorage.setItem(photoKey, value)
+        else window.localStorage.removeItem(photoKey)
+        return true
+      } catch {
+        return false
+      }
+    }
+
+    function drawPhoto(source, side, quality) {
+      const scale = Math.min(1, side / Math.max(source.width, source.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(source.width * scale))
+      canvas.height = Math.max(1, Math.round(source.height * scale))
+      const brush = canvas.getContext('2d')
+      if (!brush) return ''
+      brush.imageSmoothingEnabled = true
+      brush.imageSmoothingQuality = 'high'
+      brush.drawImage(source, 0, 0, canvas.width, canvas.height)
+      // WebP keeps a photo small enough for storage; JPEG is the fallback.
+      const webp = canvas.toDataURL('image/webp', quality)
+      return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', quality)
+    }
+
+    function decodePhoto(file) {
+      if (typeof createImageBitmap === 'function') return createImageBitmap(file)
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file)
+        const image = new Image()
+        image.onload = () => {
+          URL.revokeObjectURL(url)
+          resolve(image)
+        }
+        image.onerror = () => {
+          URL.revokeObjectURL(url)
+          reject(Error('decode'))
+        }
+        image.src = url
+      })
+    }
+
+    async function encodePhoto(file) {
+      const source = await decodePhoto(file)
+      let smallest = ''
+      try {
+        for (const [side, quality] of photoAttempts) {
+          const data = drawPhoto(source, side, quality)
+          if (!data) throw Error('encode')
+          smallest = data
+          if (data.length <= photoChars) return data
+        }
+      } finally {
+        if (typeof source.close === 'function') source.close()
+      }
+      if (!smallest || smallest.length > photoChars) throw Error('large')
+      return smallest
+    }
+
     function apply(ctx) {
       ctx.effect(() => ctx.theme.overrideTokens(name, overrides), 'winter theme palette')
       ctx.effect(() => ctx.locale.register(name, messages), 'winter theme translations')
       if (typeof document === 'undefined') return
 
       let mode = readMode()
+      let photo = readPhoto()
+      let photoBusy = false
+      let photoNote = ''
+      let revision = 0
       const subscribers = new Set()
       const layer = createSnowLayer(mode)
       const sheet = document.createElement('style')
@@ -2679,6 +2886,7 @@ window.__ModuleLoader__.load({
       ctx.effect(() => {
         document.head.append(sheet)
         document.body.append(layer)
+        paintPhoto()
         storm = createSnowstorm(canvas)
         storm.setMode(mode)
         playground = createSnowmanPlay(key => ctx.locale.bind(name)(key))
@@ -2687,12 +2895,59 @@ window.__ModuleLoader__.load({
           storm.dispose()
           layer.remove()
           sheet.remove()
+          delete document.body?.dataset.winterPhoto
+          document.body?.style.removeProperty('--winter-photo')
         }
       }, 'winter snow decoration')
 
       function subscribe(listener) {
         subscribers.add(listener)
         return () => subscribers.delete(listener)
+      }
+
+      function notify() {
+        revision += 1
+        for (const listener of subscribers) listener()
+      }
+
+      // The scene reads the picture from a custom property on the body.
+      function paintPhoto() {
+        const root = document.body
+        if (!root) return
+        if (photo) {
+          root.dataset.winterPhoto = ''
+          root.style.setProperty('--winter-photo', `url("${photo}")`)
+        } else {
+          delete root.dataset.winterPhoto
+          root.style.removeProperty('--winter-photo')
+        }
+      }
+
+      async function choosePhoto(file) {
+        if (!file || photoBusy) return
+        photoBusy = true
+        photoNote = ''
+        notify()
+        try {
+          if (file.type && !file.type.startsWith('image/')) throw Error('type')
+          const data = await encodePhoto(file)
+          photo = data
+          if (!writePhoto(data)) photoNote = 'photoUnsaved'
+        } catch (error) {
+          photoNote = error.message === 'large' ? 'photoTooLarge' : 'photoFailed'
+        } finally {
+          photoBusy = false
+          paintPhoto()
+          notify()
+        }
+      }
+
+      function clearPhoto() {
+        photo = ''
+        photoNote = ''
+        writePhoto('')
+        paintPhoto()
+        notify()
       }
 
       function setMode(value) {
@@ -2705,29 +2960,69 @@ window.__ModuleLoader__.load({
         } catch {
           // The current view can still change modes when storage is unavailable.
         }
-        for (const listener of subscribers) listener()
+        notify()
       }
 
-      function SnowSetting({ t }) {
-        const activeMode = useSyncExternalStore(subscribe, () => mode)
-        const options = ['static', 'animated']
-        return createElement('div', { className: 'dsh-winter-snow-setting' },
-          createElement('span', null, t('title')),
-          createElement('div', {
-            className: 'dsh-winter-snow-options',
-            role: 'group',
-            'aria-label': t('title'),
-          }, options.map(value => createElement('button', {
-            key: value,
-            type: 'button',
-            'aria-pressed': activeMode === value,
-            onClick: () => setMode(value),
-          }, value === 'static'
-            ? createElement('span', { className: 'winter-hat', 'aria-hidden': 'true' })
-            : createElement('span', { 'aria-hidden': 'true' }, '✧'), t(value)))),
-          createElement('span', { className: 'dsh-winter-snow-hint' }, t('hint')),
-        )
-      }
+    function SnowSetting({ t }) {
+      const activeMode = useSyncExternalStore(subscribe, () => mode)
+      useSyncExternalStore(subscribe, () => revision)
+      const fileInput = useRef(null)
+      const options = ['static', 'animated']
+      const note = photoBusy ? t('photoReading') : photoNote ? t(photoNote) : ''
+      return createElement('div', { className: 'dsh-winter-snow-setting' },
+        createElement('span', null, t('title')),
+        createElement('div', {
+          className: 'dsh-winter-snow-options',
+          role: 'group',
+          'aria-label': t('title'),
+        }, options.map(value => createElement('button', {
+          key: value,
+          type: 'button',
+          'aria-pressed': activeMode === value,
+          onClick: () => setMode(value),
+        }, value === 'static'
+          ? createElement('span', { className: 'winter-hat', 'aria-hidden': 'true' })
+          : createElement('span', { 'aria-hidden': 'true' }, '✧'), t(value)))),
+        createElement('div', { className: 'dsh-winter-bg-row' },
+          createElement('span', { className: 'dsh-winter-bg-label' }, t('background')),
+          createElement('div', { className: 'dsh-winter-bg-actions' },
+            createElement('button', {
+              type: 'button',
+              disabled: photoBusy,
+              onClick: () => fileInput.current?.click(),
+            }, t(photo ? 'replacePhoto' : 'choosePhoto')),
+            photo && createElement('button', {
+              type: 'button',
+              disabled: photoBusy,
+              onClick: clearPhoto,
+            }, t('clearPhoto'))),
+          photo && createElement('img', {
+            className: 'dsh-winter-bg-thumb',
+            src: photo,
+            alt: '',
+            'aria-hidden': 'true',
+          }),
+          createElement('input', {
+            ref: fileInput,
+            type: 'file',
+            accept: 'image/*',
+            className: 'dsh-winter-bg-input',
+            tabIndex: -1,
+            'aria-hidden': 'true',
+            onChange: event => {
+              const file = event.currentTarget.files?.[0]
+              event.currentTarget.value = ''
+              void choosePhoto(file)
+            },
+          }),
+          note && createElement('span', {
+            className: 'dsh-winter-bg-note',
+            'data-tone': photoBusy || photoNote === 'photoUnsaved' ? 'info' : 'error',
+            role: 'status',
+          }, note)),
+        createElement('span', { className: 'dsh-winter-snow-hint' }, t('hint')),
+      )
+    }
 
       ctx.slots.inject(settingsSlot, () => ctx.slots.register({
         name: settingsSlot,
