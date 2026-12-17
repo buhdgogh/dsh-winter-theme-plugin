@@ -12,6 +12,10 @@ DeepSeek Harness 的冰雪主题。浅色采用雪原晨光配色，深色在墨
 
 ![深色冰雪主题，墨蓝夜空中有极光和冰晶](./assets/screenshots/winter-dark.png)
 
+### 动态飘雪
+
+![动态飘雪演示，大小不一的雪花随风掠过极光、雪山和玻璃输入框](./assets/screenshots/winter-snowfall.gif)
+
 ## 安装
 
 插件支持 DSH `0.2.1-rc.2` 起的 0.2 系列，以及 `0.3.0-rc.1` 起的 0.3 系列，包含 `0.3.0-rc.3`。在仓库目录运行：
