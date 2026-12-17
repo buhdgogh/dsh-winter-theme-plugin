@@ -54,6 +54,113 @@ window.__ModuleLoader__.load({
     ]
 
     const styles = `
+      body {
+        --winter-sky: #e5f2fa;
+        --winter-violet-sky: #eef0fb;
+        --winter-mountain: #d3e5f2;
+        --winter-mountain-shade: #c3dbea;
+        --winter-snowcap: #f2f8fd;
+        --winter-snowbank: #e8f3fb;
+        --winter-ice: #a0cae5;
+        --winter-knit: #28778c;
+        --winter-knit-shade: #205469;
+        --winter-knit-stripe: #c0f0ed;
+        --winter-hat:
+          radial-gradient(circle closest-side, var(--winter-knit-stripe) 86%, transparent) 50% 4% / 29% 29%,
+          radial-gradient(ellipse 50% 48% at center, var(--winter-knit-stripe) 88%, transparent) 50% 91% / 96% 27%,
+          radial-gradient(ellipse 49% 94% at 50% 100%, var(--winter-knit) 94%, transparent) 50% 53% / 83% 67%;
+      }
+      body[data-ds-dark-theme] {
+        --winter-sky: #12283f;
+        --winter-violet-sky: #1c2240;
+        --winter-mountain: #1b3550;
+        --winter-mountain-shade: #162c46;
+        --winter-snowcap: #2a4b65;
+        --winter-snowbank: #172a42;
+        --winter-ice: #4d819e;
+        --winter-knit: #398a9f;
+        --winter-knit-shade: #245a74;
+        --winter-knit-stripe: #b9ebeb;
+      }
+
+      /* Use DSH's layout marker and CSS module names without their build hashes. */
+      body :has(> [data-shell-overlay]) > [class$="_centerCol"],
+      body [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
+        background-image:
+          radial-gradient(ellipse 92% 16% at 90% 108%, var(--winter-snowbank) 96%, transparent 100%),
+          radial-gradient(ellipse 62% 11% at 7% 104%, var(--winter-snowcap) 96%, transparent 100%),
+          conic-gradient(from 132deg at 60% 0%,
+            var(--winter-snowcap) 0 38deg, var(--winter-snowbank) 38deg 96deg, transparent 97deg),
+          conic-gradient(from 132deg at 60% 0%,
+            var(--winter-mountain) 0 38deg, var(--winter-mountain-shade) 38deg 96deg, transparent 97deg),
+          conic-gradient(from 130deg at 38% 0%,
+            var(--winter-snowcap) 0 54deg, var(--winter-mountain) 54deg 100deg, transparent 101deg),
+          radial-gradient(ellipse at 92% 3%, var(--winter-sky), transparent 57%),
+          radial-gradient(ellipse at 7% 58%, var(--winter-violet-sky), transparent 58%);
+        background-position:
+          center, center, right 0 bottom clamp(84px, 20vh, 191px),
+          right bottom, left bottom, center, center;
+        background-size:
+          auto, auto, 56% clamp(24px, 5vh, 44px),
+          56% clamp(108px, 25vh, 235px), 52% clamp(76px, 17vh, 168px), auto, auto;
+        background-repeat: no-repeat;
+      }
+
+      body [data-composer-card] {
+        background-image: linear-gradient(172deg,
+          color-mix(in srgb, var(--winter-ice) 20%, transparent), transparent 42px);
+        border-block-start: 1px solid var(--winter-ice);
+      }
+      body [data-composer-card]:focus-within {
+        border-block-start-color: var(--dsw-alias-state-business-primary);
+      }
+      body [data-composer-card]::before {
+        content: "";
+        position: absolute;
+        inset-block-start: -10px;
+        inset-inline-end: 14px;
+        width: 63px;
+        height: 23px;
+        pointer-events: none;
+        transform: rotate(-5deg);
+        clip-path: polygon(0 18%, 5% 5%, 80% 5%, 89% 13%, 95% 50%,
+          100% 85%, 96% 91%, 94% 85%, 90% 95%, 87% 88%, 83% 98%,
+          77% 53%, 74% 59%, 72% 91%, 68% 87%, 65% 94%, 60% 88%,
+          65% 50%, 6% 51%, 0 38%);
+        background:
+          repeating-linear-gradient(112deg, rgb(255 255 255 / .12) 0 1px, transparent 1px 3px),
+          repeating-linear-gradient(90deg, transparent 0 12px,
+            var(--winter-knit-stripe) 12px 14px, transparent 14px 16px,
+            var(--winter-knit-stripe) 16px 17px, transparent 17px 23px),
+          linear-gradient(var(--winter-knit), var(--winter-knit-shade));
+      }
+
+      body :has(> [data-shell-overlay]):not([data-sidebar-collapsed])
+        > [class$="_sidebarCol"] button[class$="_newSession"]::before,
+      .dsh-winter-snow-options .winter-hat {
+        background: var(--winter-hat);
+        background-repeat: no-repeat;
+        transform: rotate(-16deg);
+      }
+      body :has(> [data-shell-overlay]):not([data-sidebar-collapsed])
+        > [class$="_sidebarCol"] button[class$="_newSession"]::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 8px;
+        inset-block-start: 5px;
+        width: 23px;
+        height: 24px;
+        pointer-events: none;
+      }
+      .dsh-winter-snow-options .winter-hat {
+        width: 15px;
+        height: 15px;
+      }
+      body [class$="_userStack"] > [class$="_bubble"] {
+        background-image: linear-gradient(175deg,
+          color-mix(in srgb, var(--winter-ice) 45%, transparent), transparent 24px);
+      }
+
       #dsh-winter-snow {
         --winter-crystal-opacity: .30;
         --winter-air: #5e8fbd;
@@ -133,6 +240,11 @@ window.__ModuleLoader__.load({
       }
       @media (max-width: 640px) {
         #dsh-winter-snow .winter-crystal { scale: .64; }
+        body [data-composer-card]::before { scale: .8; transform-origin: top right; }
+      }
+      @media (forced-colors: active) {
+        #dsh-winter-snow { display: none; }
+        body [data-composer-card]::before { display: none; }
       }
       .dsh-winter-snow-setting {
         display: flex;
@@ -431,19 +543,21 @@ window.__ModuleLoader__.load({
 
       function SnowSetting({ t }) {
         const activeMode = useSyncExternalStore(subscribe, () => mode)
-        const options = [['static', '❄︎'], ['animated', '✧']]
+        const options = ['static', 'animated']
         return createElement('div', { className: 'dsh-winter-snow-setting' },
           createElement('span', null, t('title')),
           createElement('div', {
             className: 'dsh-winter-snow-options',
             role: 'group',
             'aria-label': t('title'),
-          }, options.map(([value, symbol]) => createElement('button', {
+          }, options.map(value => createElement('button', {
             key: value,
             type: 'button',
             'aria-pressed': activeMode === value,
             onClick: () => setMode(value),
-          }, createElement('span', { 'aria-hidden': 'true' }, symbol), t(value)))),
+          }, value === 'static'
+            ? createElement('span', { className: 'winter-hat', 'aria-hidden': 'true' })
+            : createElement('span', { 'aria-hidden': 'true' }, '✧'), t(value)))),
         )
       }
 
