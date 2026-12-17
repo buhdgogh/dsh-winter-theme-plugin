@@ -15,12 +15,21 @@ window.__ModuleLoader__.load({
         title: '雪花效果',
         static: '静态雪花',
         animated: '动态飘雪',
-        hint: '点击对话区左下角的雪人可以打雪仗，也能给他换帽子围巾。',
-        hello: '点我打雪仗！',
+        hint: '拖动雪人、点空白雪地打靶，长按雪人还能摸摸头。',
+        hello: '拖我到处走，点雪地打靶！',
+        dragTip: '拖动我，点雪地打靶',
         snowmanLabel: '和雪人打雪仗',
         wardrobe: '雪人换装',
         changeHat: '换个帽子',
         changeScarf: '换个围巾',
+        reset: '回位',
+        resetHome: '回到老地方啦。',
+        pet: '嘿嘿，好暖和～',
+        hit1: '正中靶心！',
+        hit2: '又中了！',
+        hit3: '手气真好！',
+        miss: '偏了一点点～',
+        milestone: '已经十次啦，神射手！',
         hat: '帽子',
         scarf: '围巾',
         hatOn: '新帽子，好看吗？',
@@ -43,12 +52,21 @@ window.__ModuleLoader__.load({
         title: 'Snow effects',
         static: 'Static snow',
         animated: 'Falling snow',
-        hint: 'Click the snowman for a snowball fight, a hat or a scarf.',
-        hello: 'Poke me for a snowball fight!',
+        hint: 'Drag the snowman, click the open snow to aim, or hold him for a pat.',
+        hello: 'Drag me around, then click the snow to aim!',
+        dragTip: 'Drag me, then click the snow to aim',
         snowmanLabel: 'Play snowballs with the snowman',
         wardrobe: 'Snowman wardrobe',
         changeHat: 'Change the hat',
         changeScarf: 'Change the scarf',
+        reset: 'Reset',
+        resetHome: 'Back to my corner.',
+        pet: 'Hehe, so warm!',
+        hit1: 'Bullseye!',
+        hit2: 'Hit it again!',
+        hit3: 'You are on fire!',
+        miss: 'Just a little off~',
+        milestone: 'Ten hits, what a sharpshooter!',
         hat: 'Hat',
         scarf: 'Scarf',
         hatOn: 'How is my new hat?',
@@ -512,7 +530,9 @@ window.__ModuleLoader__.load({
       #dsh-winter-snowman-layer {
         position: fixed;
         inset: 0;
-        z-index: 3;
+        /* Above the composer seat (z 9) so the snowman survives a running
+           conversation, but below the host menus and dialogs. */
+        z-index: 10;
         overflow: hidden;
         pointer-events: none;
         contain: layout style;
@@ -522,6 +542,7 @@ window.__ModuleLoader__.load({
         position: absolute;
         width: 32px;
         height: 48px;
+        z-index: 5;
       }
       .winter-snowman {
         --winter-snowman-scale: 1.2;
@@ -535,9 +556,11 @@ window.__ModuleLoader__.load({
         transform: scale(var(--winter-snowman-scale));
         transform-origin: 50% 100%;
         filter: drop-shadow(0 2px 2px rgb(22 52 80 / .16));
-        cursor: pointer;
+        cursor: grab;
         pointer-events: auto;
-        touch-action: manipulation;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
         transition: transform .18s cubic-bezier(.2,.8,.3,1.2), filter .18s ease-out;
       }
@@ -561,6 +584,19 @@ window.__ModuleLoader__.load({
       body[data-ds-dark-theme] .winter-snowman-stage:hover .winter-snowman,
       body[data-ds-dark-theme] .winter-snowman-stage:focus-within .winter-snowman {
         filter: drop-shadow(0 4px 6px rgb(0 0 0 / .45)) drop-shadow(0 0 6px rgb(126 208 255 / .5));
+      }
+      /* Picked up: the figure lifts off the snow and leans with the drag. */
+      .winter-snowman-stage[data-dragging] .winter-snowman {
+        cursor: grabbing;
+        transform: scale(calc(var(--winter-snowman-scale) * 1.14))
+          translateY(-4px) rotate(var(--winter-drag-tilt, 0deg));
+        filter: drop-shadow(0 10px 9px rgb(22 52 80 / .26))
+          drop-shadow(0 0 9px rgb(210 242 255 / .95));
+        transition: filter .18s ease-out;
+      }
+      body[data-ds-dark-theme] .winter-snowman-stage[data-dragging] .winter-snowman {
+        filter: drop-shadow(0 10px 10px rgb(0 0 0 / .5))
+          drop-shadow(0 0 10px rgb(126 208 255 / .6));
       }
       .winter-snowman-scarf {
         position: absolute;
@@ -652,7 +688,7 @@ window.__ModuleLoader__.load({
       .winter-snowman-wardrobe {
         position: absolute;
         left: calc(100% + 7px);
-        top: 1px;
+        bottom: 2px;
         display: flex;
         flex-direction: column;
         gap: 1px;
@@ -676,6 +712,17 @@ window.__ModuleLoader__.load({
         pointer-events: auto;
       }
       .winter-snowman-stage[data-egg] .winter-snowman-wardrobe {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      /* Near the right edge the wardrobe opens towards the snow instead. */
+      .winter-snowman-stage[data-flip] .winter-snowman-wardrobe {
+        left: auto;
+        right: calc(100% + 7px);
+      }
+      /* A dragged figure keeps the wardrobe out of the way, whatever else opens it. */
+      #dsh-winter-snowman-layer .winter-snowman-stage[data-dragging] .winter-snowman-wardrobe {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -826,6 +873,7 @@ window.__ModuleLoader__.load({
       }
       .winter-bubble {
         position: absolute;
+        z-index: 6;
         --winter-bubble-border: var(--dsw-alias-border-l1);
         max-width: min(210px, calc(100vw - 24px));
         padding: 7px 11px;
@@ -859,6 +907,7 @@ window.__ModuleLoader__.load({
       }
       .winter-snowball {
         position: absolute;
+        z-index: 3;
         border-radius: 50%;
         background: radial-gradient(circle at 34% 28%, #fff, #e2f1fb 52%, #9fc4dd 96%);
         box-shadow: 0 1px 4px rgb(18 48 76 / .4), 0 0 0 1px rgb(148 188 214 / .5);
@@ -867,6 +916,7 @@ window.__ModuleLoader__.load({
       }
       .winter-dust {
         position: absolute;
+        z-index: 3;
         width: var(--winter-dust-size, 5px);
         height: var(--winter-dust-size, 5px);
         border-radius: 50%;
@@ -877,9 +927,129 @@ window.__ModuleLoader__.load({
       }
       .winter-splat {
         position: absolute;
+        z-index: 3;
         transform: translate(-50%, -50%);
         filter: blur(.2px);
         pointer-events: none;
+      }
+      /* The open snow doubles as a range: a bullseye target is planted in the
+         snowbank, snowballs fly at the click point, and the figure keeps score. */
+      .winter-target {
+        position: absolute;
+        z-index: 2;
+        width: 38px;
+        height: 36px;
+        transform: translate(-50%, -50%);
+        transform-origin: 50% 92%;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 2px rgb(24 56 84 / .18));
+        --winter-target-red: #c22a41;
+      }
+      body[data-ds-dark-theme] .winter-target {
+        --winter-target-red: #ef5d72;
+        filter: drop-shadow(0 2px 3px rgb(0 0 0 / .4)) drop-shadow(0 0 5px rgb(150 210 245 / .28));
+      }
+      .winter-target::before {
+        content: "";
+        position: absolute;
+        left: 1px;
+        right: 1px;
+        bottom: 0;
+        height: 13px;
+        border-radius: 50% 50% 44% 44% / 72% 72% 40% 40%;
+        background: radial-gradient(ellipse at 40% 18%, #fff, var(--winter-snowman) 62%,
+          var(--winter-snowman-edge) 100%);
+        box-shadow: 0 1px 2px rgb(24 56 84 / .16);
+      }
+      .winter-target::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 5px;
+        width: 2px;
+        height: 14px;
+        margin-left: -1px;
+        border-radius: 1px;
+        background: linear-gradient(180deg, #c1915f, #8a6144);
+      }
+      .winter-target-face {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        top: 0;
+        width: 22px;
+        height: 22px;
+        margin-left: -11px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 50% 50%,
+            var(--winter-target-red) 0 3.6px, #fbfdff 3.8px 6.7px,
+            var(--winter-target-red) 6.9px 9.1px, #fbfdff 9.3px 10.6px);
+        box-shadow: inset 0 0 0 1px rgb(116 150 178 / .45), 0 1px 2px rgb(28 58 88 / .22);
+      }
+      .winter-burst {
+        position: absolute;
+        z-index: 3;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        border: 2px solid rgb(240 250 255 / .9);
+        box-shadow: 0 0 10px rgb(170 220 250 / .8);
+        pointer-events: none;
+      }
+      .winter-score-pop {
+        position: absolute;
+        z-index: 4;
+        transform: translate(-50%, -50%);
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--winter-red);
+        color: #fff6f7;
+        font-size: 11px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.6;
+        white-space: nowrap;
+        box-shadow: 0 4px 10px rgb(60 20 30 / .3), inset 0 1px 0 rgb(255 255 255 / .35);
+        pointer-events: none;
+      }
+      .winter-heart {
+        position: absolute;
+        z-index: 4;
+        transform: translate(-50%, -50%);
+        color: #ef8ba8;
+        font-size: 11px;
+        line-height: 1;
+        text-shadow: 0 0 5px rgb(255 196 214 / .9);
+        pointer-events: none;
+      }
+      body[data-ds-dark-theme] .winter-heart {
+        color: #ff9fb8;
+        text-shadow: 0 0 6px rgb(255 140 170 / .7);
+      }
+      .winter-dent {
+        position: absolute;
+        z-index: 1;
+        width: 34px;
+        height: 9px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgb(120 160 190 / .38), rgb(120 160 190 / 0) 72%);
+        box-shadow: inset 0 2px 3px rgb(80 120 155 / .28);
+        pointer-events: none;
+      }
+      body[data-ds-dark-theme] .winter-dent {
+        background: radial-gradient(ellipse, rgb(180 220 250 / .22), rgb(180 220 250 / 0) 72%);
+        box-shadow: inset 0 2px 3px rgb(10 30 50 / .4);
+      }
+      .winter-icon-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 11px;
+        height: 11px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 12px;
+        line-height: 1;
       }
       body[data-ds-dark-theme] .winter-dust {
         background: #e4f5ff;
@@ -888,6 +1058,7 @@ window.__ModuleLoader__.load({
       @media (max-width: 640px) {
         .winter-snowman { --winter-snowman-scale: 1.02; }
         .winter-bubble { font-size: 12px; }
+        .winter-target { scale: .92; }
       }
       @media (hover: none) {
         .winter-snowman-wardrobe { gap: 2px; padding: 4px; }
@@ -896,6 +1067,7 @@ window.__ModuleLoader__.load({
       @media (prefers-reduced-motion: reduce) {
         .winter-snowman { transition: none; }
         .winter-snowman-wardrobe { transition: none; }
+      .winter-snowman-stage[data-dragging] .winter-snowman { transition: none; }
       }
       .dsh-winter-snow-setting {
         display: flex;
@@ -1163,6 +1335,16 @@ window.__ModuleLoader__.load({
     }
     const hatLines = { none: 'hatOff', beanie: 'hatOn', earmuffs: 'earmuffs' }
     const scarfLines = { red: 'scarfRed', moss: 'scarfMoss', blue: 'scarfBlue' }
+    const hitLines = ['hit1', 'hit2', 'hit3']
+    const restHeight = 17
+    const homeDock = { fx: 0.07, fy: restHeight }
+    const dockKey = `${name}:snowman-dock`
+    const hitsKey = `${name}:snowman-hits`
+    const targetRadius = 27
+
+    function clamp(value, min, max) {
+      return value < min ? min : value > max ? max : value
+    }
 
     function readOutfit(key, length) {
       try {
@@ -1173,12 +1355,36 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // The snowman remembers where it was dropped, as a share of the surface.
+    function readDock() {
+      try {
+        const raw = JSON.parse(window.localStorage.getItem(dockKey) ?? 'null')
+        if (raw && Number.isFinite(raw.fx) && Number.isFinite(raw.fy)) {
+          return { fx: raw.fx, fy: raw.fy }
+        }
+      } catch {
+        // A fresh corner is fine when storage is blocked.
+      }
+      return { ...homeDock }
+    }
+
+    function readHits() {
+      try {
+        const value = Number.parseInt(window.localStorage.getItem(hitsKey) ?? '', 10)
+        return Number.isFinite(value) && value > 0 ? value : 0
+      } catch {
+        return 0
+      }
+    }
+
     /*
-     * The snowman reacts to pointer input: it hops, says a line, and lobs a
-     * snowball that bursts on the landscape. A small wardrobe dresses it with
-     * hats and scarves, and each fresh conversation gets a passing guest.
-     * Everything lives in one fixed layer positioned from the conversation
-     * surface, so the host layout is never touched.
+     * The snowman is a small neighbour on the conversation surface. It can be
+     * picked up and dropped anywhere, petted with a long press, dressed with
+     * hats and scarves, and it runs a tiny snowball range: a bullseye is planted
+     * in the snowbank, a click on the open snow lobs a snowball at that point,
+     * and hits are counted while the figure cheers. Everything lives in one
+     * fixed layer positioned from the conversation surface, so the host layout
+     * is never touched.
      */
     function createSnowmanPlay(translate) {
       const layer = document.createElement('div')
@@ -1219,7 +1425,15 @@ window.__ModuleLoader__.load({
       const scarfText = document.createElement('span')
       scarfText.className = 'winter-wardrobe-text'
       scarfButton.append(icon('winter-icon-scarf'), scarfText)
-      wardrobe.append(hatButton, scarfButton)
+      const resetButton = document.createElement('button')
+      resetButton.type = 'button'
+      resetButton.className = 'winter-wardrobe-button'
+      const resetIcon = icon('winter-icon-reset')
+      resetIcon.textContent = '⟲'
+      const resetText = document.createElement('span')
+      resetText.className = 'winter-wardrobe-text'
+      resetButton.append(resetIcon, resetText)
+      wardrobe.append(hatButton, scarfButton, resetButton)
 
       const bubble = document.createElement('div')
       bubble.className = 'winter-bubble'
@@ -1240,6 +1454,7 @@ window.__ModuleLoader__.load({
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
       const coarsePointer = window.matchMedia('(hover: none)')
       let stage = null
+      let surface = null
       let stageView = null
       let scheduled = false
       let bubbleTimer = 0
@@ -1247,12 +1462,24 @@ window.__ModuleLoader__.load({
       let hintTimer = 0
       let hintShown = false
       let wardrobeTimer = 0
-      let combo = 0
+      let pokeCombo = 0
       let lastPoke = 0
       let quip = Math.floor(Math.random() * quips.length)
       let knownStage = null
       let lastEggAt = Number.NEGATIVE_INFINITY
       let welcomeChecked = false
+      let dock = readDock()
+      let hits = readHits()
+      let streak = 0
+      let lastHitAt = Number.NEGATIVE_INFINITY
+      let lastMissLine = Number.NEGATIVE_INFINITY
+      let target = null
+      let targetPending = false
+      let drag = null
+      let longPressTimer = 0
+      let lastTrail = 0
+      let suppressClick = 0
+      let suppressAim = 0
 
       function play(animation) {
         animations.add(animation)
@@ -1281,16 +1508,21 @@ window.__ModuleLoader__.load({
       function refreshLabel() {
         const label = translate('snowmanLabel')
         if (figure.getAttribute('aria-label') !== label) figure.setAttribute('aria-label', label)
+        const tip = translate('dragTip')
+        if (figure.getAttribute('title') !== tip) figure.setAttribute('title', tip)
         const group = translate('wardrobe')
         if (wardrobe.getAttribute('aria-label') !== group) wardrobe.setAttribute('aria-label', group)
         const hatLabel = translate('changeHat')
         if (hatButton.getAttribute('aria-label') !== hatLabel) hatButton.setAttribute('aria-label', hatLabel)
         const scarfLabel = translate('changeScarf')
         if (scarfButton.getAttribute('aria-label') !== scarfLabel) scarfButton.setAttribute('aria-label', scarfLabel)
+        const resetLabel = translate('reset')
+        if (resetButton.getAttribute('aria-label') !== resetLabel) resetButton.setAttribute('aria-label', resetLabel)
         const hatWord = translate('hat')
         if (hatText.textContent !== hatWord) hatText.textContent = hatWord
         const scarfWord = translate('scarf')
         if (scarfText.textContent !== scarfWord) scarfText.textContent = scarfWord
+        if (resetText.textContent !== resetLabel) resetText.textContent = resetLabel
       }
 
       function paintScarfIcon() {
@@ -1378,24 +1610,188 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // The stage bottom sits on the snow line; fy counts pixels above it.
+      function maxRise(rect, ground) {
+        return Math.max(8, rect.height - ground - 88)
+      }
+
+      function paint() {
+        if (!surface) return null
+        const { rect, ground } = surface
+        const left = rect.left + rect.width * dock.fx
+        const bottom = rect.bottom - ground - dock.fy
+        stageEl.style.left = `${left}px`
+        stageEl.style.top = `${bottom - 48}px`
+        const flip = left + 39 + wardrobe.offsetWidth > window.innerWidth - 8
+        if (flip !== stageEl.hasAttribute('data-flip')) {
+          if (flip) stageEl.dataset.flip = ''
+          else delete stageEl.dataset.flip
+        }
+        return { left, bottom }
+      }
+
+      // Keep the whole figure on the surface; fy is measured above the snow line.
+      function placeDock(fx, fy, rect = surface?.rect, ground = surface?.ground ?? 0) {
+        if (!rect) return
+        const left = clamp(rect.left + rect.width * fx, rect.left + 6, rect.right - 44)
+        dock.fx = (left - rect.left) / rect.width
+        dock.fy = clamp(fy, 4, maxRise(rect, ground))
+      }
+
+      function applyDock(fx, fy) {
+        if (!surface) return
+        placeDock(fx, fy)
+        paint()
+        placeBubble()
+      }
+
+      function saveDock() {
+        try {
+          window.localStorage.setItem(dockKey, JSON.stringify({
+            fx: Math.round(dock.fx * 10000) / 10000,
+            fy: Math.round(dock.fy),
+          }))
+        } catch {
+          // The drop still holds for this view when storage is unavailable.
+        }
+      }
+
+      // The clickable figure centre and its feet, in viewport coordinates.
+      function figurePoint() {
+        if (!surface) return null
+        const { rect, ground } = surface
+        return {
+          x: rect.left + rect.width * dock.fx + 16,
+          feetX: rect.left + rect.width * dock.fx + 16,
+          feetY: rect.bottom - ground - dock.fy,
+          y: rect.bottom - ground - dock.fy - 26,
+        }
+      }
+
       function layout() {
         const scene = findStage()
         if (!scene) {
           layer.hidden = true
           stage = null
+          surface = null
+          clearTarget()
           clearEggs()
           return null
         }
         stage = scene.host
+        surface = scene
         noteStage(stage)
-        const left = scene.rect.left + scene.rect.width * 0.07
-        const bottom = scene.rect.bottom - scene.ground - 17
-        stageEl.style.left = `${left}px`
-        stageEl.style.top = `${bottom - 48}px`
+        placeDock(dock.fx, dock.fy, scene.rect, scene.ground)
+        const painted = paint()
         layer.hidden = false
+        syncTarget(scene)
+        if (!target && !targetPending && targetRoom(scene.rect)) scheduleTarget(900)
         placeBubble()
         scheduleHint()
-        return { ...scene, left, bottom }
+        return { ...scene, left: painted.left, bottom: painted.bottom }
+      }
+
+      function targetRoom(rect) {
+        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+        const pad = 36
+        const leftSpan = (card ? card.left : rect.right) - pad - (rect.left + pad)
+        const rightSpan = rect.right - pad - ((card ? card.right : rect.left) + pad)
+        return leftSpan > 44 || rightSpan > 44
+      }
+
+      function sideRanges(rect) {
+        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+        const pad = 36
+        const ranges = []
+        const leftMin = rect.left + pad
+        const leftMax = (card ? card.left : rect.right) - pad
+        if (leftMax - leftMin > 44) ranges.push({ side: 'left', min: leftMin, max: leftMax })
+        const rightMin = (card ? card.right : rect.left) + pad
+        const rightMax = rect.right - pad
+        if (rightMax - rightMin > 44) ranges.push({ side: 'right', min: rightMin, max: rightMax })
+        return ranges
+      }
+
+      function pickTargetSpot(scene, prefer) {
+        const ranges = sideRanges(scene.rect)
+        if (!ranges.length) return null
+        const y = scene.rect.bottom - scene.ground - 30
+        if (y < scene.rect.top + 70) return null
+        const point = figurePoint()
+        // Plant the bullseye opposite the snowman when both banks are free.
+        const away = dock.fx < 0.5 ? 'right' : 'left'
+        const range = ranges.find(entry => entry.side === prefer)
+          ?? ranges.find(entry => entry.side === away)
+          ?? ranges[0]
+        let spot = null
+        let bestGap = -1
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const x = range.min + Math.random() * (range.max - range.min)
+          const gap = point ? Math.abs(x - point.x) : Number.POSITIVE_INFINITY
+          if (gap > bestGap) {
+            bestGap = gap
+            spot = { x, y, side: range.side }
+          }
+        }
+        return spot
+      }
+
+      // Keep a target where it is while the surface resizes; only move it when
+      // its side of the snowbank disappears.
+      function syncTarget(scene) {
+        if (!target) return
+        const ranges = sideRanges(scene.rect)
+        const range = ranges.find(entry => entry.side === target.side) ?? ranges[0]
+        if (!range) {
+          clearTarget()
+          return
+        }
+        const y = scene.rect.bottom - scene.ground - 30
+        const x = clamp(target.x, range.min, range.max)
+        if (x === target.x && y === target.y && range.side === target.side) return
+        target.x = x
+        target.y = y
+        target.side = range.side
+        target.node.style.left = `${x}px`
+        target.node.style.top = `${y}px`
+      }
+
+      function ensureTarget() {
+        targetPending = false
+        if (target || !surface || layer.hidden) return
+        if (document.visibilityState !== 'visible') return
+        const spot = pickTargetSpot(surface)
+        if (!spot) return
+        const node = transient('winter-target', { left: `${spot.x}px`, top: `${spot.y}px` })
+        node.setAttribute('aria-hidden', 'true')
+        const face = document.createElement('span')
+        face.className = 'winter-target-face'
+        node.append(face)
+        target = { node, x: spot.x, y: spot.y, side: spot.side }
+        if (!motion.matches) {
+          play(node.animate([
+            { opacity: 0, translate: '0 10px', scale: '.35' },
+            { opacity: 1, translate: '0 0', scale: '1.12', offset: 0.62 },
+            { opacity: 1, translate: '0 0', scale: '1' },
+          ], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.3)' }))
+        }
+      }
+
+      function scheduleTarget(delay = 900) {
+        if (targetPending) return
+        targetPending = true
+        later(() => {
+          targetPending = false
+          ensureTarget()
+        }, delay)
+      }
+
+      function clearTarget() {
+        if (!target) return
+        const node = target.node
+        target = null
+        node.getAnimations().forEach(animation => animation.cancel())
+        node.remove()
       }
 
       function scheduleHint() {
@@ -1427,7 +1823,10 @@ window.__ModuleLoader__.load({
         if (!bubble.hasAttribute('data-visible') || !stage) return
         const left = Number.parseFloat(stageEl.style.left) || 0
         const top = Number.parseFloat(stageEl.style.top) || 0
-        bubble.style.bottom = `${window.innerHeight - top + 8}px`
+        // The wardrobe card stands taller than the figure, so the bubble clears it
+        // whether the card is showing, hovered open, or still hidden.
+        const anchor = Math.min(top, wardrobe.getBoundingClientRect().top)
+        bubble.style.bottom = `${clamp(window.innerHeight - anchor + 8, 72, window.innerHeight - 56)}px`
         const width = bubble.offsetWidth
         bubble.style.left = `${Math.max(12, Math.min(left + 6, window.innerWidth - width - 12))}px`
       }
@@ -1513,12 +1912,93 @@ window.__ModuleLoader__.load({
         dust(x, y, 7, size * 0.7)
       }
 
-      function launch() {
+      function burst(x, y) {
+        for (let ring = 0; ring < 2; ring++) {
+          const node = transient('winter-burst', {
+            left: `${x}px`,
+            top: `${y}px`,
+            width: `${24 + ring * 16}px`,
+            height: `${24 + ring * 16}px`,
+          })
+          const animation = play(node.animate([
+            { opacity: 0, scale: '.3' },
+            { opacity: 0.85, scale: '1.15', offset: 0.25 },
+            { opacity: 0, scale: '1.9' },
+          ], { duration: 460 + ring * 160, delay: ring * 70, easing: 'ease-out' }))
+          animation.addEventListener('finish', () => node.remove())
+          animation.addEventListener('cancel', () => node.remove())
+        }
+        dust(x, y, 12, 40)
+      }
+
+      function floatScore(x, y) {
+        const node = transient('winter-score-pop', { left: `${x}px`, top: `${y - 34}px` })
+        node.textContent = streak >= 2 ? `+1  ×${streak}` : '+1'
+        if (motion.matches) {
+          later(() => node.remove(), 1100)
+          return
+        }
+        const animation = play(node.animate([
+          { opacity: 0, translate: '0 8px', scale: '.7' },
+          { opacity: 1, translate: '0 -2px', scale: '1.05', offset: 0.22 },
+          { opacity: 1, translate: '0 -18px', scale: '1', offset: 0.72 },
+          { opacity: 0, translate: '0 -40px', scale: '.92' },
+        ], { duration: 1250, easing: 'cubic-bezier(.2,.8,.3,1)' }))
+        animation.addEventListener('finish', () => node.remove())
+        animation.addEventListener('cancel', () => node.remove())
+      }
+
+      function dent(x, y) {
+        const node = transient('winter-dent', { left: `${x}px`, top: `${y}px` })
+        const animation = play(node.animate([
+          { opacity: 0, scale: '.4' },
+          { opacity: 1, scale: '1', offset: 0.18 },
+          { opacity: 1, scale: '1.02', offset: 0.62 },
+          { opacity: 0, scale: '1.06' },
+        ], { duration: 2600, easing: 'ease-out' }))
+        animation.addEventListener('finish', () => node.remove())
+        animation.addEventListener('cancel', () => node.remove())
+      }
+
+      function heartBurst(x, y) {
+        for (let index = 0; index < 3; index++) {
+          const node = transient('winter-heart', {
+            left: `${x + (Math.random() - 0.5) * 18}px`,
+            top: `${y - 30}px`,
+          })
+          node.textContent = '♥'
+          const animation = play(node.animate([
+            { opacity: 0, translate: '0 6px', scale: '.5' },
+            { opacity: 1, translate: `0 ${-10 - index * 4}px`, scale: '1.05', offset: 0.3 },
+            { opacity: 0, translate: `${(Math.random() - 0.5) * 18}px -46px`, scale: '.9' },
+          ], { duration: 900 + index * 140, delay: index * 90, easing: 'cubic-bezier(.2,.7,.3,1)' }))
+          animation.addEventListener('finish', () => node.remove())
+          animation.addEventListener('cancel', () => node.remove())
+        }
+      }
+
+      // Keep random throws off the composer card so they land on open snow.
+      function pickTarget(scene) {
+        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+        const margin = 26
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const x = scene.rect.left + scene.rect.width * (0.42 + Math.random() * 0.5)
+          const y = scene.rect.bottom - scene.ground - (30 + Math.random() * 80)
+          if (!card || x < card.left - margin || x > card.right + margin
+            || y < card.top - margin || y > card.bottom + margin) return [x, y]
+        }
+        return [
+          scene.rect.left + scene.rect.width * 0.72,
+          scene.rect.bottom - scene.ground - 90,
+        ]
+      }
+
+      function launch(point, onLand) {
         const scene = layout()
         if (!scene) return
         const startX = scene.left + 19
         const startY = scene.bottom - 30
-        const [endX, endY] = pickTarget(scene)
+        const [endX, endY] = point ?? pickTarget(scene)
         const lift = 50 + Math.random() * 80
         const node = transient('winter-snowball', { left: `${startX}px`, top: `${startY}px` })
         node.style.width = node.style.height = `${8 + Math.random() * 3}px`
@@ -1541,24 +2021,315 @@ window.__ModuleLoader__.load({
         flight.addEventListener('finish', () => {
           node.remove()
           splat(endX, endY)
+          onLand?.(endX, endY)
         })
         flight.addEventListener('cancel', () => node.remove())
       }
 
-      // Keep the splat off the composer card so it only lands on the landscape.
-      function pickTarget(scene) {
-        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
-        const margin = 26
-        for (let attempt = 0; attempt < 8; attempt++) {
-          const x = scene.rect.left + scene.rect.width * (0.42 + Math.random() * 0.5)
-          const y = scene.rect.bottom - scene.ground - (30 + Math.random() * 80)
-          if (!card || x < card.left - margin || x > card.right + margin
-            || y < card.top - margin || y > card.bottom + margin) return [x, y]
+      function aimAt(x, y) {
+        const scene = layout()
+        if (!scene) return
+        if (motion.matches) {
+          // Calm mode keeps the game, but the hit feedback arrives at once.
+          if (target && Math.hypot(target.x - x, target.y - y) <= targetRadius) hitTarget()
+          else missShot()
+          return
         }
-        return [
-          scene.rect.left + scene.rect.width * 0.72,
-          scene.rect.bottom - scene.ground - 90,
-        ]
+        launch([x, y], (endX, endY) => {
+          if (target && Math.hypot(target.x - endX, target.y - endY) <= targetRadius) {
+            hitTarget()
+          } else {
+            missShot()
+          }
+        })
+      }
+
+      function hitTarget() {
+        if (!target) return false
+        const spot = { x: target.x, y: target.y }
+        const node = target.node
+        target = null
+        hits += 1
+        const now = performance.now()
+        streak = now - lastHitAt < 3000 ? streak + 1 : 1
+        lastHitAt = now
+        later(() => {
+          if (performance.now() - lastHitAt > 3000) streak = 0
+        }, 3100)
+        try {
+          window.localStorage.setItem(hitsKey, String(hits))
+        } catch {
+          // The count lasts for this view when storage is unavailable.
+        }
+        const calm = motion.matches
+        if (calm) {
+          node.remove()
+        } else {
+          play(node.animate([
+            { rotate: '0deg', translate: '0 0', opacity: 1 },
+            { rotate: '-10deg', translate: '0 -2px', opacity: 1, offset: 0.28 },
+            { rotate: '62deg', translate: '0 6px', opacity: 0.85 },
+          ], { duration: 520, easing: 'cubic-bezier(.3,.1,.6,1)' }))
+          later(() => node.remove(), 560)
+        }
+        if (!calm) burst(spot.x, spot.y)
+        floatScore(spot.x, spot.y)
+        const milestone = hits % 10 === 0
+        const line = milestone ? 'milestone' : hitLines[Math.min(hitLines.length - 1, streak - 1)]
+        speak(line, 2400)
+        scheduleTarget(1000 + Math.random() * 800)
+        return true
+      }
+
+      function missShot() {
+        streak = 0
+        const now = performance.now()
+        if (now - lastMissLine < 4200) return
+        lastMissLine = now
+        if (Math.random() < 0.6) speak('miss', 1900)
+      }
+
+      function settleSnowman() {
+        const point = figurePoint()
+        saveDock()
+        const calm = motion.matches
+        if (point && !calm) {
+          dust(point.feetX, point.feetY, 6, 26)
+          dent(point.feetX, point.feetY)
+          play(figure.animate([
+            { translate: '0 -2px', scale: '1 1.02' },
+            { translate: '0 1px', scale: '1.04 .96', offset: 0.5 },
+            { translate: '0 0', scale: '1 1' },
+          ], { duration: 420, easing: 'ease-out' }))
+        }
+        if (target && point && Math.hypot(target.x - point.x, target.y - point.y) < 48) {
+          hitTarget()
+        }
+      }
+
+      function glide(state) {
+        const ground = surface?.ground ?? 0
+        const fall = Math.max(0, dock.fy - restHeight)
+        if (motion.matches) {
+          // Calm mode drops the figure without an animation.
+          placeDock(dock.fx, restHeight, state.rect, ground)
+          paint()
+          placeBubble()
+          settleSnowman()
+          return
+        }
+        const glideX = clamp(state.vx * 72, -100, 100)
+        if (Math.hypot(glideX, fall) < 14) {
+          settleSnowman()
+          return
+        }
+        const targetFx = dock.fx + glideX / state.rect.width
+        const dropping = fall > 20
+        // A drop falls back onto the snow; a slide just coasts to a stop.
+        const duration = dropping ? Math.min(520, 210 + fall * 0.7) : 280
+        let finished = false
+        const finish = () => {
+          if (finished) return
+          finished = true
+          placeDock(targetFx, restHeight, state.rect, ground)
+          paint()
+          placeBubble()
+          settleSnowman()
+        }
+        const animation = play(stageEl.animate([
+          { translate: '0 0' },
+          { translate: `${glideX}px ${fall}px` },
+        ], {
+          duration,
+          easing: dropping ? 'cubic-bezier(.45,0,.8,1)' : 'cubic-bezier(.16,.7,.3,1)',
+        }))
+        animation.addEventListener('finish', finish)
+        animation.addEventListener('cancel', finish)
+      }
+
+      function pet() {
+        const point = figurePoint()
+        speak('pet', 2400)
+        if (!point || motion.matches) return
+        play(figure.animate([
+          { rotate: '0deg' },
+          { rotate: '-3deg', offset: 0.25 },
+          { rotate: '3deg', offset: 0.55 },
+          { rotate: '-2deg', offset: 0.8 },
+          { rotate: '0deg' },
+        ], { duration: 760, easing: 'ease-in-out' }))
+        heartBurst(point.x, point.y)
+      }
+
+      function resetHome(event) {
+        dock = { ...homeDock }
+        placeDock(dock.fx, dock.fy)
+        paint()
+        placeBubble()
+        saveDock()
+        holdWardrobe()
+        speak('resetHome', 2200)
+        const point = figurePoint()
+        if (point && !motion.matches) {
+          dust(point.feetX, point.feetY, 7, 26)
+          dent(point.feetX, point.feetY)
+          play(figure.animate([
+            { translate: '0 -8px', opacity: 0.4 },
+            { translate: '0 0', opacity: 1 },
+          ], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.2)' }))
+        }
+        if (event?.detail > 0) event.currentTarget.blur()
+      }
+
+      function onPointerDown(event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return
+        if (event.target instanceof Element && event.target.closest('.winter-wardrobe-button')) return
+        const scene = layout()
+        if (!scene) return
+        drag = {
+          id: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          origin: { fx: dock.fx, fy: dock.fy },
+          rect: scene.rect,
+          moved: false,
+          petted: false,
+          lastX: event.clientX,
+          lastY: event.clientY,
+          lastTime: performance.now(),
+          vx: 0,
+          vy: 0,
+        }
+        try {
+          figure.setPointerCapture(event.pointerId)
+        } catch {
+          // Capture is an optimisation; the pointerup listener still ends the drop.
+        }
+        clearTimeout(longPressTimer)
+        longPressTimer = window.setTimeout(() => {
+          longPressTimer = 0
+          if (!drag || drag.moved) return
+          drag.petted = true
+          suppressClick = performance.now() + 400
+          pet()
+        }, 620)
+      }
+
+      function onPointerMove(event) {
+        if (!drag || event.pointerId !== drag.id) return
+        const dx = event.clientX - drag.startX
+        const dy = event.clientY - drag.startY
+        if (!drag.moved) {
+          const threshold = event.pointerType === 'touch' ? 9 : 4
+          if (Math.hypot(dx, dy) < threshold) return
+          drag.moved = true
+          clearTimeout(longPressTimer)
+          longPressTimer = 0
+          if (drag.petted) return
+          stageEl.dataset.dragging = ''
+          figure.dataset.dragging = ''
+        }
+        if (drag.petted) return
+        if (event.cancelable) event.preventDefault()
+        const now = performance.now()
+        const elapsed = Math.max(8, now - drag.lastTime)
+        drag.vx = (event.clientX - drag.lastX) / elapsed
+        drag.vy = (event.clientY - drag.lastY) / elapsed
+        drag.lastX = event.clientX
+        drag.lastY = event.clientY
+        drag.lastTime = now
+        applyDock(drag.origin.fx + dx / drag.rect.width, drag.origin.fy - dy)
+        figure.style.setProperty('--winter-drag-tilt', `${clamp(drag.vx * 22, -8, 8)}deg`)
+        if (!motion.matches && now - lastTrail > 60) {
+          lastTrail = now
+          const point = figurePoint()
+          if (point) dust(point.feetX, point.feetY, 2, 18)
+        }
+      }
+
+      function onPointerUp(event) {
+        if (!drag || event.pointerId !== drag.id) return
+        clearTimeout(longPressTimer)
+        longPressTimer = 0
+        const state = drag
+        drag = null
+        try {
+          figure.releasePointerCapture(event.pointerId)
+        } catch {
+          // The capture is already gone when the pointer left the window.
+        }
+        delete stageEl.dataset.dragging
+        delete figure.dataset.dragging
+        figure.style.removeProperty('--winter-drag-tilt')
+        if (state.petted) {
+          // A pat owns the gesture: release it without a follow-up poke or throw.
+          suppressClick = performance.now() + 400
+          suppressAim = performance.now() + 320
+          saveDock()
+          return
+        }
+        if (!state.moved) return
+        suppressClick = performance.now() + 400
+        suppressAim = performance.now() + 320
+        glide(state)
+      }
+
+      function onKeyDown(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          poke()
+          return
+        }
+        if (event.key === 'Home') {
+          event.preventDefault()
+          resetHome()
+          return
+        }
+        const moves = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowUp: [0, 1],
+          ArrowDown: [0, -1],
+        }
+        const move = moves[event.key]
+        if (!move || !surface || layer.hidden) return
+        event.preventDefault()
+        const step = event.shiftKey ? 30 : 10
+        applyDock(dock.fx + (move[0] * step) / surface.rect.width, dock.fy + move[1] * step)
+        saveDock()
+      }
+
+      // A click on open snow is an aimed throw. Text, controls, popups and the
+      // composer keep their own behaviour, and the host click is never consumed.
+      function onSnowClick(event) {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+        if (!surface || layer.hidden) return
+        if (performance.now() < suppressAim) return
+        const element = event.target
+        if (!(element instanceof Element)) return
+        if (element.closest([
+          'button', 'a', 'input', 'textarea', 'select', 'label', 'summary',
+          '[contenteditable]:not([contenteditable="false"])',
+          '[role="menuitem"]', '[role="menu"]', '[role="listbox"]',
+          '[role="dialog"]', '[role="alertdialog"]',
+          '[class$="_mask"]', '[class*="_dialog"]',
+          '[data-composer-card]', '.winter-snowman-stage', '.winter-bubble',
+          '.dsh-winter-snow-setting',
+        ].join(','))) return
+        const selection = window.getSelection?.()
+        if (selection && selection.type === 'Range' && selection.toString().trim()) return
+        const rect = surface.rect
+        if (event.clientX < rect.left || event.clientX > rect.right) return
+        if (event.clientY < rect.top + 48 || event.clientY > rect.bottom) return
+        // Leave the scrollbar gutter to the host.
+        if (event.clientX > rect.right - 16) return
+        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+        if (card) {
+          const beside = event.clientX < card.left - 8 || event.clientX > card.right + 8
+          const below = event.clientY > card.bottom + 6
+          if (!beside && !below) return
+        }
+        aimAt(event.clientX, event.clientY)
       }
 
       function eggNode(className, style) {
@@ -1633,10 +2404,10 @@ window.__ModuleLoader__.load({
         layer.dataset.egg = 'penguin'
         stageEl.dataset.egg = 'penguin'
         const x = scene.rect.left + scene.rect.width * 0.07 + 52
-        const surface = scene.rect.bottom - scene.ground - 10
+        const surfaceY = scene.rect.bottom - scene.ground - 10
         const hole = eggNode('winter-penguin-hole', {
           left: `${x}px`,
-          top: `${surface - 30}px`,
+          top: `${surfaceY - 30}px`,
         })
         const penguin = document.createElement('span')
         penguin.className = 'winter-penguin'
@@ -1656,7 +2427,7 @@ window.__ModuleLoader__.load({
           { translate: '0 30px', opacity: 0 },
           { translate: '0 0px', opacity: 1 },
         ], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1.2)' }))
-        dust(x + 11, surface, 5, 18)
+        dust(x + 11, surfaceY, 5, 18)
 
         later(() => {
           if (!hole.isConnected) return
@@ -1696,7 +2467,7 @@ window.__ModuleLoader__.load({
               delete stageEl.dataset.egg
             }
           })
-          dust(x + 11, surface, 4, 16)
+          dust(x + 11, surfaceY, 4, 16)
         }, 2260)
       }
 
@@ -1736,11 +2507,12 @@ window.__ModuleLoader__.load({
       }
 
       function poke() {
+        if (performance.now() < suppressClick) return
         const scene = layout()
         if (!scene) return
         holdWardrobe()
         const now = performance.now()
-        combo = now - lastPoke < 1300 ? combo + 1 : 1
+        pokeCombo = now - lastPoke < 1300 ? pokeCombo + 1 : 1
         lastPoke = now
         const calm = motion.matches
         if (!calm) {
@@ -1753,14 +2525,14 @@ window.__ModuleLoader__.load({
           ], { duration: 640, easing: 'ease-out' }))
           dust(scene.left + 16, scene.bottom, 6, 26)
         }
-        if (combo >= 4) {
-          combo = 0
+        if (pokeCombo >= 4) {
+          pokeCombo = 0
           speak('sneeze')
           if (calm) return
           dust(scene.left + 16, scene.bottom, 12, 46)
           launch()
-          later(launch, 90)
-          later(launch, 190)
+          later(() => launch(), 90)
+          later(() => launch(), 190)
           return
         }
         speak(quips[quip])
@@ -1793,8 +2565,11 @@ window.__ModuleLoader__.load({
         stageView?.disconnect()
         stageView = null
         stage = scene?.host ?? null
-        if (!stage) {
+        if (!scene) {
           layer.hidden = true
+          surface = null
+          clearTarget()
+          clearEggs()
           return
         }
         stageView = new ResizeObserver(scheduleLayout)
@@ -1807,6 +2582,7 @@ window.__ModuleLoader__.load({
         scheduleLayout()
         scheduleHint()
         if (stage && stage.dataset.phase === 'hero') noteWelcome()
+        if (!target) scheduleTarget(1200)
       }
 
       const watcher = new MutationObserver(records => {
@@ -1821,21 +2597,23 @@ window.__ModuleLoader__.load({
         attributeFilter: ['data-phase'],
       })
 
-      figure.addEventListener('click', poke)
-      hatButton.addEventListener('click', dressHat)
-      scarfButton.addEventListener('click', dressScarf)
       function onTouchPointerDown(event) {
         if (event.pointerType === 'touch') openWardrobe()
       }
-      figure.addEventListener('pointerdown', onTouchPointerDown)
+
+      figure.addEventListener('click', poke)
+      figure.addEventListener('pointerdown', onPointerDown)
+      figure.addEventListener('pointermove', onPointerMove)
+      figure.addEventListener('pointerup', onPointerUp)
+      figure.addEventListener('pointercancel', onPointerUp)
+      figure.addEventListener('keydown', onKeyDown)
+      hatButton.addEventListener('click', dressHat)
+      scarfButton.addEventListener('click', dressScarf)
+      resetButton.addEventListener('click', resetHome)
       hatButton.addEventListener('pointerdown', onTouchPointerDown)
       scarfButton.addEventListener('pointerdown', onTouchPointerDown)
-      function onKeyDown(event) {
-        if (event.key !== 'Enter' && event.key !== ' ') return
-        event.preventDefault()
-        poke()
-      }
-      figure.addEventListener('keydown', onKeyDown)
+      resetButton.addEventListener('pointerdown', onTouchPointerDown)
+      document.addEventListener('click', onSnowClick, true)
       window.addEventListener('resize', scheduleLayout)
       document.addEventListener('visibilitychange', onVisibility)
       connect()
@@ -1845,7 +2623,9 @@ window.__ModuleLoader__.load({
           clearTimeout(bubbleTimer)
           clearTimeout(hintTimer)
           clearTimeout(wardrobeTimer)
+          clearTimeout(longPressTimer)
           clearEggs()
+          clearTarget()
           for (const timer of timers) clearTimeout(timer)
           timers.clear()
           for (const animation of [...animations]) animation.cancel()
@@ -1854,13 +2634,19 @@ window.__ModuleLoader__.load({
           stageView?.disconnect()
           window.removeEventListener('resize', scheduleLayout)
           document.removeEventListener('visibilitychange', onVisibility)
+          document.removeEventListener('click', onSnowClick, true)
           figure.removeEventListener('click', poke)
-          figure.removeEventListener('pointerdown', onTouchPointerDown)
+          figure.removeEventListener('pointerdown', onPointerDown)
+          figure.removeEventListener('pointermove', onPointerMove)
+          figure.removeEventListener('pointerup', onPointerUp)
+          figure.removeEventListener('pointercancel', onPointerUp)
+          figure.removeEventListener('keydown', onKeyDown)
           hatButton.removeEventListener('pointerdown', onTouchPointerDown)
           scarfButton.removeEventListener('pointerdown', onTouchPointerDown)
-          figure.removeEventListener('keydown', onKeyDown)
+          resetButton.removeEventListener('pointerdown', onTouchPointerDown)
           hatButton.removeEventListener('click', dressHat)
           scarfButton.removeEventListener('click', dressScarf)
+          resetButton.removeEventListener('click', resetHome)
           layer.remove()
         },
       }
