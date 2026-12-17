@@ -207,7 +207,7 @@ window.__ModuleLoader__.load({
         width: 15px;
         height: 15px;
       }
-      body [class$="_userStack"] > [class$="_bubble"] {
+      body [class$="_userStack"] > :is([class$="_bubble"], [data-message-bubble]) {
         background-color: #982039;
         background-image: linear-gradient(154deg, #b52d46, #831b33 85%);
         color: #fff6f7;
@@ -225,7 +225,8 @@ window.__ModuleLoader__.load({
         background-repeat: no-repeat;
       }
       body [class$="_root"][data-phase] > [class$="_header"],
-      body [data-plugin-page-header] {
+      body [data-plugin-page-header],
+      body [data-plugin-panel] :is([class$="_pageHead"], [class$="_detailTop"])[data-window-drag] {
         background-image: var(--winter-candy-stripe), var(--winter-red-glow);
         background-position: left 20px bottom, center;
         background-size: 72px 3px, 100% 100%;

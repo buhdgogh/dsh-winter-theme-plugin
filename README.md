@@ -4,14 +4,16 @@ DeepSeek Harness 的冰雪主题。浅色采用雪原晨光配色，深色在墨
 
 ## 安装
 
-当前插件包面向 DSH `0.2.1-rc.2`。在仓库目录运行：
+插件支持 DSH `0.2.1-rc.2` 起的 0.2 系列，以及 `0.3.0-rc.1` 起的 0.3 系列，包含 `0.3.0-rc.3`。在仓库目录运行：
 
 ```sh
 npm pack
-dsh plugin --profile web add ./dsh-winter-theme-plugin-0.4.0.tgz
+dsh plugin --profile web add ./dsh-winter-theme-plugin-0.4.1.tgz
 ```
 
 桌面版可在「插件」页安装生成的本地 `.tgz`，或者在 DSH 命令可用时，将安装命令里的 `web` 改成 `desktop`。安装包无需额外的构建步骤。
+
+从 0.4.0 升级时，请在原来的 DSH 配置中安装 0.4.1 安装包。如果旧版仍显示宿主版本不兼容，可在「插件」页移除旧版后再安装新版。
 
 ## 使用
 
