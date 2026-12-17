@@ -197,13 +197,16 @@ window.__ModuleLoader__.load({
       'radial-gradient(ellipse at 7% 58%, var(--winter-violet-sky), transparent 58%)',
     ].join(',')
     const landscape = `${snowLine},${ridges},${skyWash}`
-    // A chosen picture takes the sky's place; a light veil keeps labels readable
-    // and the snow line still runs under the snowman.
-    const photoLandscape = [
-      snowLine,
+    // A chosen picture becomes the wallpaper of the whole window: one continuous
+    // sheet behind both columns, with a light veil so labels stay readable. The
+    // snow line keeps running under the snowman, on top of that sheet.
+    const photoScene = [
       'var(--winter-photo-veil)',
       'var(--winter-photo, linear-gradient(transparent, transparent)) center / cover no-repeat',
     ].join(',')
+    // The frame that holds both columns: painting it covers the whole window
+    // without repeating the picture once per column.
+    const photoFrame = 'body[data-winter-photo] :has(> [class$="_sidebarCol"]):has(> [class$="_centerCol"])'
 
     const styles = `
       body {
@@ -292,6 +295,9 @@ window.__ModuleLoader__.load({
       body[data-winter-photo] {
         --winter-photo-veil: linear-gradient(180deg,
           rgb(246 249 253 / .1), rgb(246 249 253 / .34) 72%, rgb(246 249 253 / .46));
+        --winter-sidebar-frost: linear-gradient(180deg,
+          rgb(246 249 253 / .5), rgb(246 249 253 / .42) 52%, rgb(246 249 253 / .34));
+        --winter-sidebar-edge: rgb(255 255 255 / .62);
         --winter-snowcap: rgb(242 248 253 / .95);
         --winter-snowbank: rgb(232 243 251 / .9);
         --winter-pine: rgb(131 175 169 / .92);
@@ -300,6 +306,9 @@ window.__ModuleLoader__.load({
       body[data-ds-dark-theme][data-winter-photo] {
         --winter-photo-veil: linear-gradient(180deg,
           rgb(9 14 26 / .32), rgb(9 14 26 / .56) 72%, rgb(9 14 26 / .64));
+        --winter-sidebar-frost: linear-gradient(180deg,
+          rgb(9 14 26 / .42), rgb(9 14 26 / .34) 52%, rgb(9 14 26 / .26));
+        --winter-sidebar-edge: rgb(180 224 255 / .22);
         --winter-snowcap: rgb(42 75 101 / .95);
         --winter-snowbank: rgb(23 42 66 / .9);
         --winter-pine: rgb(59 107 112 / .92);
@@ -322,10 +331,28 @@ window.__ModuleLoader__.load({
         --winter-landscape: ${landscape};
         background: var(--winter-landscape) var(--dsw-alias-bg-base);
       }
-      body[data-winter-photo] :has(> [data-shell-overlay]) > [class$="_centerCol"],
+      /* The picture is the wallpaper of the whole window: the frame around both
+         columns carries one continuous sheet, and the columns go see-through so
+         the sidebar and the conversation share the same view. */
+      ${photoFrame} {
+        background: ${photoScene} var(--dsw-alias-bg-base);
+      }
+      ${photoFrame} > [class$="_centerCol"],
       body[data-winter-photo] [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
-        --winter-landscape: ${photoLandscape};
-        background: var(--winter-landscape) var(--dsw-alias-bg-base);
+        --winter-landscape: ${snowLine};
+        background: var(--winter-landscape) transparent;
+      }
+      /* The sidebar floats over the picture on a pane of frost, so its labels
+         keep their contrast while the scene still reads through. */
+      ${photoFrame} > [class$="_sidebarCol"] {
+        background: var(--winter-sidebar-frost);
+        border-inline-end-color: var(--winter-sidebar-edge);
+      }
+      ${photoFrame} > [class$="_sidebarCol"] > [data-plugin] > [class*="_root"] {
+        background: transparent;
+      }
+      ${photoFrame} > [class$="_sidebarCol"] [class$="_scrollFade"] {
+        background-image: none;
       }
       body [class$="_centerCol"] [class$="_root"][data-phase="active"]:has([data-composer-card]) {
         --winter-ground: 105px;
@@ -351,6 +378,13 @@ window.__ModuleLoader__.load({
           inset 0 -1px 0 var(--winter-glass-inner),
           inset 0 -30px 40px -30px var(--winter-glass-shade),
           0 22px 44px -26px var(--winter-glass-shadow);
+      }
+      /* Scrolling replaces every pixel behind the card, so the frost would be
+         refilled on each scroll frame. A shorter blur keeps the glass look while
+         it moves and costs a fraction of the work; the full frost returns as soon
+         as the page rests. */
+      body[data-winter-scroll] [data-composer-card] {
+        --winter-glass-blur: 7px;
       }
       /* The drifting light sits under the text, so it never washes out a word. */
       body [data-composer-card]::after {
@@ -561,9 +595,10 @@ window.__ModuleLoader__.load({
         width: 100%;
         height: 100%;
       }
-      body:not([data-ds-dark-theme]) #dsh-winter-snow .winter-storm {
-        filter: brightness(.48) saturate(2);
-      }
+      /* No CSS filter here on purpose: the canvas is repainted every frame, and a
+         filter would be re-run for all of them (and again for every scroll
+         frame), which cost most of the frame budget on integrated graphics. The
+         light theme's tint is baked into the colours in createSnowstorm. */
       @media (prefers-reduced-motion: no-preference) {
         #dsh-winter-snow[data-mode="animated"] .winter-storm {
           display: block;
@@ -1262,14 +1297,32 @@ window.__ModuleLoader__.load({
       }
     `
 
-    function drawCrystal(canvas, size, angle, lineWidth = 0.88) {
+    // The light theme tints the falling snow to a muted blue grey. It used to do
+    // that with a CSS filter on the whole canvas, but a filtered layer has to be
+    // re-filtered for every painted frame, which is what made a long conversation
+    // stutter while it scrolled. The tint is baked into the colours instead:
+    // these are the sRGB numbers the old `brightness(.48) saturate(2)` produced.
+    function stormInk([r, g, b], dark) {
+      if (dark) return [r, g, b]
+      const sr = r * 0.48
+      const sg = g * 0.48
+      const sb = b * 0.48
+      const clamp = value => Math.max(0, Math.min(255, Math.round(value)))
+      return [
+        clamp(1.787 * sr - 0.715 * sg - 0.072 * sb),
+        clamp(-0.213 * sr + 1.285 * sg - 0.072 * sb),
+        clamp(-0.213 * sr - 0.715 * sg + 1.928 * sb),
+      ]
+    }
+
+    function drawCrystal(canvas, size, angle, lineWidth = 0.88, ink = '#e2f6ff') {
       canvas.width = canvas.height = size * 2
       const brush = canvas.getContext('2d')
       if (!brush) return
       brush.translate(size, size)
       brush.scale(size / 50, size / 50)
       brush.rotate(angle * Math.PI / 180)
-      brush.strokeStyle = '#e2f6ff'
+      brush.strokeStyle = ink
       brush.lineWidth = lineWidth
       brush.lineCap = 'round'
       brush.lineJoin = 'round'
@@ -1314,6 +1367,37 @@ window.__ModuleLoader__.load({
       let width = 0
       let height = 0
       let flakes = []
+      let skip = 0
+      let dark = document.body.hasAttribute('data-ds-dark-theme')
+      const ink = { line: '#dcf5ff', crystal: '#e2f6ff', haze: [] }
+
+      function pickInk() {
+        const next = document.body.hasAttribute('data-ds-dark-theme')
+        if (next === dark && ink.haze.length) return
+        dark = next
+        const rgb = (values, alpha) => (alpha === undefined
+          ? `rgb(${values.join(' ')})`
+          : `rgb(${values.join(' ')} / ${alpha})`)
+        ink.line = rgb(stormInk([0xdc, 0xf5, 0xff], dark))
+        ink.crystal = rgb(stormInk([0xe2, 0xf6, 0xff], dark))
+        ink.haze = [
+          [0, rgb(stormInk([227, 249, 255], dark), '.7')],
+          [0.28, rgb(stormInk([214, 243, 255], dark), '.26')],
+          [1, rgb(stormInk([206, 238, 255], dark), '0')],
+        ]
+        crystal.width = 0
+      }
+
+      function buildSprites() {
+        if (crystal.width) return
+        drawCrystal(crystal, 96, 0, 1.8, ink.crystal)
+        haze.width = haze.height = 96
+        const glow = haze.getContext('2d')
+        const gradient = glow.createRadialGradient(48, 48, 2, 48, 48, 48)
+        for (const [offset, color] of ink.haze) gradient.addColorStop(offset, color)
+        glow.fillStyle = gradient
+        glow.fillRect(0, 0, 96, 96)
+      }
 
       function resize() {
         if (frame === null) return
@@ -1343,14 +1427,26 @@ window.__ModuleLoader__.load({
       }
 
       function drawFrame(time) {
+        if (document.body.hasAttribute('data-ds-dark-theme') !== dark) {
+          pickInk()
+          buildSprites()
+        }
+        // While the page scrolls, repaint the snow at a third of the rate: the
+        // backdrop of the glass card only has to be re-blurred when this layer
+        // changes, and the flakes still move at the same speed (the step is
+        // derived from the elapsed time, not from the frame count).
+        if (document.body.hasAttribute('data-winter-scroll') && skip++ % 3 !== 0) {
+          frame = window.requestAnimationFrame(drawFrame)
+          return
+        }
         const delta = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05)
         previousTime = time
         elapsed += delta
         const gust = (0.5 - 0.5 * Math.cos(elapsed * 0.72)) ** 2
         const wind = 46 + gust * 160 + Math.sin(elapsed * 0.39) * 22
         brush.clearRect(0, 0, width, height)
-        brush.fillStyle = '#dcf5ff'
-        brush.strokeStyle = '#dcf5ff'
+        brush.fillStyle = ink.line
+        brush.strokeStyle = ink.line
 
         for (const flake of flakes) {
           const { depth, size, speed, phase, layer } = flake
@@ -1388,17 +1484,8 @@ window.__ModuleLoader__.load({
       function syncPlayback() {
         if (mode === 'animated' && !motion.matches && !document.hidden) {
           if (frame !== null) return
-          if (!crystal.width) {
-            drawCrystal(crystal, 96, 0, 1.8)
-            haze.width = haze.height = 96
-            const glow = haze.getContext('2d')
-            const gradient = glow.createRadialGradient(48, 48, 2, 48, 48, 48)
-            gradient.addColorStop(0, 'rgb(227 249 255 / .7)')
-            gradient.addColorStop(0.28, 'rgb(214 243 255 / .26)')
-            gradient.addColorStop(1, 'rgb(206 238 255 / 0)')
-            glow.fillStyle = gradient
-            glow.fillRect(0, 0, 96, 96)
-          }
+          pickInk()
+          buildSprites()
           frame = window.requestAnimationFrame(drawFrame)
           resize()
         } else if (frame !== null) {
@@ -2732,6 +2819,20 @@ window.__ModuleLoader__.load({
         if (event.pointerType === 'touch') openWardrobe()
       }
 
+      // Any scroller in the page (the transcript, a panel, the sidebar) marks the
+      // body while it moves, so the glass and the snow can take the cheaper path
+      // for those frames and go back to full quality as soon as it rests.
+      let scrollingTimer = 0
+      function onScroll() {
+        if (!document.body.hasAttribute('data-winter-scroll')) {
+          document.body.setAttribute('data-winter-scroll', '')
+        }
+        clearTimeout(scrollingTimer)
+        scrollingTimer = setTimeout(() => {
+          document.body.removeAttribute('data-winter-scroll')
+        }, 180)
+      }
+
       figure.addEventListener('click', poke)
       figure.addEventListener('pointerdown', onPointerDown)
       figure.addEventListener('pointermove', onPointerMove)
@@ -2745,6 +2846,7 @@ window.__ModuleLoader__.load({
       scarfButton.addEventListener('pointerdown', onTouchPointerDown)
       resetButton.addEventListener('pointerdown', onTouchPointerDown)
       document.addEventListener('click', onSnowClick, true)
+      document.addEventListener('scroll', onScroll, { capture: true, passive: true })
       window.addEventListener('resize', scheduleLayout)
       document.addEventListener('visibilitychange', onVisibility)
       connect()
@@ -2763,6 +2865,9 @@ window.__ModuleLoader__.load({
           animations.clear()
           watcher.disconnect()
           stageView?.disconnect()
+          clearTimeout(scrollingTimer)
+          document.body.removeAttribute('data-winter-scroll')
+          document.removeEventListener('scroll', onScroll, { capture: true })
           window.removeEventListener('resize', scheduleLayout)
           document.removeEventListener('visibilitychange', onVisibility)
           document.removeEventListener('click', onSnowClick, true)

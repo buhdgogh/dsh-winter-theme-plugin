@@ -1,6 +1,6 @@
 {
   "name": "dsh-winter-theme-plugin",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "冰雪主题 · Frost and aurora palettes for DeepSeek Harness",
   "license": "Apache-2.0",
   "type": "module",
