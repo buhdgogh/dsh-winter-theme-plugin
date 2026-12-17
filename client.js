@@ -153,8 +153,23 @@ window.__ModuleLoader__.load({
         --winter-red: #b82136;
         --winter-red-bright: #d54355;
         --winter-red-focus: #9c1731;
-        --winter-red-panel: #fff2f3;
         --winter-red-wash: #ffdce2;
+        --winter-glass-fill: rgb(200 230 249 / .5);
+        --winter-glass-pool: rgb(138 186 234 / .5);
+        --winter-glass-aurora: rgb(184 186 240 / .4);
+        --winter-glass-sheen: rgb(255 255 255 / .82);
+        --winter-glass-rim: rgb(255 255 255 / .95);
+        --winter-glass-inner: rgb(255 255 255 / .45);
+        --winter-glass-edge: rgb(255 255 255 / .78);
+        --winter-glass-edge-focus: rgb(255 255 255 / .95);
+        --winter-glass-liquid: rgb(188 221 248 / .38);
+        --winter-glass-shade: rgb(42 92 138 / .55);
+        --winter-glass-shadow: rgb(40 88 132 / .4);
+        --winter-glass-glow: rgb(108 178 230 / .42);
+        --winter-glass-chip: rgb(255 255 255 / .55);
+        --winter-glass-chip-hover: rgb(255 255 255 / .85);
+        --winter-glass-chip-edge: rgb(255 255 255 / .75);
+        --winter-glass-blur: 20px;
         --winter-knit-stripe: #fff4f1;
         --winter-candy-stripe: repeating-linear-gradient(135deg,
           var(--winter-red) 0 5px, var(--winter-knit-stripe) 5px 10px);
@@ -183,8 +198,22 @@ window.__ModuleLoader__.load({
         --winter-coal: #172c42;
         --winter-red-bright: #fb8798;
         --winter-red-focus: #ffacb8;
-        --winter-red-panel: #371e2c;
         --winter-red-wash: #57273a;
+        --winter-glass-fill: rgb(10 20 36 / .46);
+        --winter-glass-pool: rgb(56 132 194 / .4);
+        --winter-glass-aurora: rgb(112 112 222 / .26);
+        --winter-glass-sheen: rgb(184 230 255 / .3);
+        --winter-glass-rim: rgb(206 240 255 / .3);
+        --winter-glass-inner: rgb(150 210 245 / .16);
+        --winter-glass-edge: rgb(138 196 238 / .38);
+        --winter-glass-edge-focus: rgb(176 224 255 / .6);
+        --winter-glass-liquid: rgb(58 128 190 / .3);
+        --winter-glass-shade: rgb(0 0 0 / .55);
+        --winter-glass-shadow: rgb(0 0 0 / .6);
+        --winter-glass-glow: rgb(94 192 240 / .36);
+        --winter-glass-chip: rgb(255 255 255 / .1);
+        --winter-glass-chip-hover: rgb(255 255 255 / .18);
+        --winter-glass-chip-edge: rgb(180 224 255 / .2);
       }
 
       /* Use DSH's layout marker and CSS module names without their build hashes. */
@@ -213,17 +242,83 @@ window.__ModuleLoader__.load({
         --winter-ground: 105px;
       }
 
+      /* A pane of frozen glass instead of a solid card: the landscape shows
+         through the blur, and slow liquid pools drift across the surface. */
       body [data-composer-card] {
-        background-color: var(--winter-red-panel);
-        background-image: linear-gradient(156deg, var(--winter-red-wash), transparent 55%);
-        border: 1px solid var(--winter-red-bright);
-        border-block-start-width: 3px;
+        background-color: var(--winter-glass-fill);
+        background-image:
+          radial-gradient(ellipse 96% 76% at 50% -18%, var(--winter-glass-sheen), transparent 64%),
+          radial-gradient(ellipse 58% 122% at 0% 122%, var(--winter-glass-pool), transparent 72%),
+          radial-gradient(ellipse 62% 130% at 104% 116%, var(--winter-glass-aurora), transparent 74%),
+          linear-gradient(170deg, transparent 40%, var(--winter-glass-liquid));
+        background-repeat: no-repeat;
+        border: 1px solid var(--winter-glass-edge);
+        border-block-start: 3px solid var(--winter-red-bright);
+        backdrop-filter: blur(var(--winter-glass-blur)) saturate(1.8) brightness(1.03);
+        -webkit-backdrop-filter: blur(var(--winter-glass-blur)) saturate(1.8) brightness(1.03);
+        box-shadow:
+          inset 0 1px 0 var(--winter-glass-rim),
+          inset 0 0 0 1px var(--winter-glass-inner),
+          inset 0 -1px 0 var(--winter-glass-inner),
+          inset 0 -30px 40px -30px var(--winter-glass-shade),
+          0 22px 44px -26px var(--winter-glass-shadow);
+      }
+      /* The drifting light sits under the text, so it never washes out a word. */
+      body [data-composer-card]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background-image:
+          radial-gradient(ellipse 30% 170% at 50% 50%, var(--winter-glass-sheen), transparent 68%),
+          radial-gradient(ellipse 26% 150% at 50% 50%, var(--winter-glass-pool), transparent 70%),
+          radial-gradient(ellipse 24% 140% at 50% 50%, var(--winter-glass-aurora), transparent 72%),
+          linear-gradient(106deg, transparent 49.2%,
+            var(--winter-glass-sheen) 50%, transparent 50.8%),
+          linear-gradient(104deg, transparent 40%,
+            var(--winter-glass-sheen) 50%, transparent 60%);
+        background-size: 200% 100%, 240% 100%, 280% 100%, 260% 100%, 340% 100%;
+        background-repeat: no-repeat;
+        opacity: .9;
+        mix-blend-mode: soft-light;
+        animation: winter-glass-flow 23s ease-in-out infinite;
+      }
+      @keyframes winter-glass-flow {
+        0% { background-position: 4% 0, 96% 0, 8% 0, 130% 0, 150% 0; }
+        50% { background-position: 96% 0, 4% 0, 88% 0, -30% 0, -50% 0; }
+        100% { background-position: 4% 0, 96% 0, 8% 0, 130% 0, 150% 0; }
       }
       body [data-composer-card]:focus-within {
-        border-color: var(--winter-red-focus);
+        border-color: var(--winter-glass-edge-focus);
+        border-block-start-color: var(--winter-red-focus);
+        box-shadow:
+          inset 0 1px 0 var(--winter-glass-rim),
+          inset 0 0 0 1px var(--winter-glass-inner),
+          inset 0 -1px 0 var(--winter-glass-inner),
+          inset 0 -30px 40px -30px var(--winter-glass-shade),
+          inset 0 0 26px -12px var(--winter-glass-glow),
+          0 22px 44px -26px var(--winter-glass-shadow),
+          0 0 30px -10px var(--winter-glass-glow);
+      }
+      body [data-composer-card] [data-composer-placeholder] {
+        color: var(--dsw-alias-label-tertiary);
+      }
+      body [data-composer-card] button[class$="_add"] {
+        background-color: var(--winter-glass-chip);
+        border: 1px solid var(--winter-glass-chip-edge);
+        box-shadow: inset 0 1px 0 var(--winter-glass-rim);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+      body [data-composer-card] button[class$="_add"]:hover {
+        background-color: var(--winter-glass-chip-hover);
       }
       body [data-composer-card] button[class$="_primary"]:not(:disabled) {
         background-color: var(--winter-red);
+        background-image: linear-gradient(158deg, rgb(255 255 255 / .3), transparent 56%);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 3px 10px -4px rgb(58 18 28 / .4);
       }
       body [data-composer-card] button[class$="_primary"]:not(:disabled):hover {
         background-color: #92172d;
@@ -388,15 +483,30 @@ window.__ModuleLoader__.load({
       @media (max-width: 640px) {
         #dsh-winter-snow .winter-crystal { scale: .64; }
         body [data-composer-card]::before { scale: .8; transform-origin: top right; }
+        body [data-composer-card] {
+          --winter-glass-blur: 10px;
+        }
+        body [data-composer-card]::after { opacity: .72; }
         body :has(> [data-shell-overlay]) > [class$="_centerCol"],
         body [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
           background: var(--winter-landscape) var(--dsw-alias-bg-base);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body [data-composer-card]::after {
+          animation: none;
+          background-position: 18% 0, 82% 0, 24% 0, 60% 0, 60% 0;
         }
       }
       @media (forced-colors: active) {
         #dsh-winter-snow { display: none; }
         #dsh-winter-snowman-layer { display: none; }
         body [data-composer-card]::before { display: none; }
+        body [data-composer-card] {
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+        }
+        body [data-composer-card]::after { display: none; }
       }
       /* The snowman is a DOM figure so pointer input can reach it. */
       #dsh-winter-snowman-layer {
