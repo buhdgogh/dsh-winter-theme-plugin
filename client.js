@@ -53,6 +53,27 @@ window.__ModuleLoader__.load({
       [6, 91, 3], [4, 99, 2], [16, 87, 2], [17, 96, 4], [91, 91, 2],
     ]
 
+    // Stack the branches from the crown down so the lighter snow stays on top.
+    const pineGrove = [
+      [5, 24, 1], [9, 30, 1.35], [14, 24, 0.8],
+    ].flatMap(([right, bottom, scale]) => [
+      [15, 19, 28], [25, 24, 15], [34, 29, 4],
+    ].map(([width, height, rise]) => `
+      conic-gradient(from 153deg at 50% 0%,
+        var(--winter-pine) 0 27deg, var(--winter-pine-snow) 27deg 54deg, transparent 55deg)
+        right ${right}% bottom ${bottom + rise * scale}px / ${width * scale}px ${height * scale}px no-repeat
+    `)).join(',')
+    const snowman = [
+      'circle at 41% 25%, var(--winter-coal) 1px, transparent 1.5px',
+      'circle at 59% 25%, var(--winter-coal) 1px, transparent 1.5px',
+      'ellipse 12% 4% at 57% 34%, #e17b53 75%, transparent',
+      'ellipse 32% 7% at 50% 46%, var(--winter-red) 86%, transparent',
+      'circle at 50% 67%, var(--winter-coal) 1px, transparent 1.5px',
+      'circle at 50% 78%, var(--winter-coal) 1px, transparent 1.5px',
+      'circle at 50% 28%, var(--winter-snowman) 8px, var(--winter-snowman-edge) 10px, transparent 10.5px',
+      'circle at 50% 71%, var(--winter-snowman) 12px, var(--winter-snowman-edge) 14px, transparent 14.5px',
+    ].map(gradient => `radial-gradient(${gradient}) left 7% bottom 17px / 32px 48px no-repeat`).join(',')
+
     const styles = `
       body {
         --winter-sky: #e5f2fa;
@@ -62,13 +83,19 @@ window.__ModuleLoader__.load({
         --winter-snowcap: #f2f8fd;
         --winter-snowbank: #e8f3fb;
         --winter-ice: #a0cae5;
+        --winter-pine: #83afa9;
+        --winter-pine-snow: #bdd9d7;
+        --winter-snowman: #fcfdff;
+        --winter-snowman-edge: #b8cfdf;
+        --winter-coal: #374e63;
+        --winter-red: #b82136;
         --winter-knit: #28778c;
         --winter-knit-shade: #205469;
         --winter-knit-stripe: #c0f0ed;
         --winter-hat:
-          radial-gradient(circle closest-side, var(--winter-knit-stripe) 86%, transparent) 50% 4% / 29% 29%,
-          radial-gradient(ellipse 50% 48% at center, var(--winter-knit-stripe) 88%, transparent) 50% 91% / 96% 27%,
-          radial-gradient(ellipse 49% 94% at 50% 100%, var(--winter-knit) 94%, transparent) 50% 53% / 83% 67%;
+          radial-gradient(circle closest-side, #fff 61%, #c9d1de 86%, transparent) 50% 4% / 29% 29%,
+          radial-gradient(ellipse 50% 48% at center, #fff 66%, #c9d1de 88%, transparent) 50% 91% / 96% 27%,
+          radial-gradient(ellipse 49% 94% at 50% 100%, #df3b4a 50%, #b82136 94%, transparent) 50% 53% / 83% 67%;
       }
       body[data-ds-dark-theme] {
         --winter-sky: #12283f;
@@ -78,6 +105,11 @@ window.__ModuleLoader__.load({
         --winter-snowcap: #2a4b65;
         --winter-snowbank: #172a42;
         --winter-ice: #4d819e;
+        --winter-pine: #3b6b70;
+        --winter-pine-snow: #57858e;
+        --winter-snowman: #dcebf5;
+        --winter-snowman-edge: #7695ac;
+        --winter-coal: #172c42;
         --winter-knit: #398a9f;
         --winter-knit-shade: #245a74;
         --winter-knit-stripe: #b9ebeb;
@@ -86,24 +118,22 @@ window.__ModuleLoader__.load({
       /* Use DSH's layout marker and CSS module names without their build hashes. */
       body :has(> [data-shell-overlay]) > [class$="_centerCol"],
       body [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
-        background-image:
+        --winter-landscape:
+          ${pineGrove},
           radial-gradient(ellipse 92% 16% at 90% 108%, var(--winter-snowbank) 96%, transparent 100%),
           radial-gradient(ellipse 62% 11% at 7% 104%, var(--winter-snowcap) 96%, transparent 100%),
           conic-gradient(from 132deg at 60% 0%,
-            var(--winter-snowcap) 0 38deg, var(--winter-snowbank) 38deg 96deg, transparent 97deg),
+            var(--winter-snowcap) 0 38deg, var(--winter-snowbank) 38deg 96deg, transparent 97deg)
+            right 0 bottom clamp(84px, 20vh, 191px) / 56% clamp(24px, 5vh, 44px) no-repeat,
           conic-gradient(from 132deg at 60% 0%,
-            var(--winter-mountain) 0 38deg, var(--winter-mountain-shade) 38deg 96deg, transparent 97deg),
+            var(--winter-mountain) 0 38deg, var(--winter-mountain-shade) 38deg 96deg, transparent 97deg)
+            right bottom / 56% clamp(108px, 25vh, 235px) no-repeat,
           conic-gradient(from 130deg at 38% 0%,
-            var(--winter-snowcap) 0 54deg, var(--winter-mountain) 54deg 100deg, transparent 101deg),
+            var(--winter-snowcap) 0 54deg, var(--winter-mountain) 54deg 100deg, transparent 101deg)
+            left bottom / 52% clamp(76px, 17vh, 168px) no-repeat,
           radial-gradient(ellipse at 92% 3%, var(--winter-sky), transparent 57%),
           radial-gradient(ellipse at 7% 58%, var(--winter-violet-sky), transparent 58%);
-        background-position:
-          center, center, right 0 bottom clamp(84px, 20vh, 191px),
-          right bottom, left bottom, center, center;
-        background-size:
-          auto, auto, 56% clamp(24px, 5vh, 44px),
-          56% clamp(108px, 25vh, 235px), 52% clamp(76px, 17vh, 168px), auto, auto;
-        background-repeat: no-repeat;
+        background: ${snowman}, var(--winter-landscape) var(--dsw-alias-bg-base);
       }
 
       body [data-composer-card] {
@@ -241,6 +271,10 @@ window.__ModuleLoader__.load({
       @media (max-width: 640px) {
         #dsh-winter-snow .winter-crystal { scale: .64; }
         body [data-composer-card]::before { scale: .8; transform-origin: top right; }
+        body :has(> [data-shell-overlay]) > [class$="_centerCol"],
+        body [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
+          background: var(--winter-landscape) var(--dsw-alias-bg-base);
+        }
       }
       @media (forced-colors: active) {
         #dsh-winter-snow { display: none; }
@@ -262,7 +296,10 @@ window.__ModuleLoader__.load({
         padding: 3px;
         border: 1px solid var(--dsw-alias-border-l1);
         border-radius: 11px;
-        background: var(--dsw-alias-bg-module-platform);
+        background:
+          repeating-linear-gradient(135deg, var(--winter-red) 0 3px,
+            var(--winter-snowman) 3px 6px) center bottom / calc(100% - 20px) 2px no-repeat,
+          var(--dsw-alias-bg-module-platform);
       }
       .dsh-winter-snow-options button {
         display: inline-flex;
