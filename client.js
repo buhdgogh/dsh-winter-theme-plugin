@@ -61,7 +61,8 @@ window.__ModuleLoader__.load({
     ].map(([width, height, rise]) => `
       conic-gradient(from 153deg at 50% 0%,
         var(--winter-pine) 0 27deg, var(--winter-pine-snow) 27deg 54deg, transparent 55deg)
-        right ${right}% bottom ${bottom + rise * scale}px / ${width * scale}px ${height * scale}px no-repeat
+        right ${right}% bottom calc(var(--winter-ground, 0px) + ${bottom + rise * scale}px)
+        / ${width * scale}px ${height * scale}px no-repeat
     `)).join(',')
     const snowman = [
       'circle at 41% 25%, var(--winter-coal) 1px, transparent 1.5px',
@@ -72,7 +73,10 @@ window.__ModuleLoader__.load({
       'circle at 50% 78%, var(--winter-coal) 1px, transparent 1.5px',
       'circle at 50% 28%, var(--winter-snowman) 8px, var(--winter-snowman-edge) 10px, transparent 10.5px',
       'circle at 50% 71%, var(--winter-snowman) 12px, var(--winter-snowman-edge) 14px, transparent 14.5px',
-    ].map(gradient => `radial-gradient(${gradient}) left 7% bottom 17px / 32px 48px no-repeat`).join(',')
+    ].map(gradient => `
+      radial-gradient(${gradient}) left 7% bottom calc(var(--winter-ground, 0px) + 17px)
+      / 32px 48px no-repeat
+    `).join(',')
 
     const styles = `
       body {
@@ -82,16 +86,21 @@ window.__ModuleLoader__.load({
         --winter-mountain-shade: #c3dbea;
         --winter-snowcap: #f2f8fd;
         --winter-snowbank: #e8f3fb;
-        --winter-ice: #a0cae5;
         --winter-pine: #83afa9;
         --winter-pine-snow: #bdd9d7;
         --winter-snowman: #fcfdff;
         --winter-snowman-edge: #b8cfdf;
         --winter-coal: #374e63;
         --winter-red: #b82136;
-        --winter-knit: #28778c;
-        --winter-knit-shade: #205469;
-        --winter-knit-stripe: #c0f0ed;
+        --winter-red-bright: #d54355;
+        --winter-red-focus: #9c1731;
+        --winter-red-panel: #fff2f3;
+        --winter-red-wash: #ffdce2;
+        --winter-knit-stripe: #fff4f1;
+        --winter-candy-stripe: repeating-linear-gradient(135deg,
+          var(--winter-red) 0 5px, var(--winter-knit-stripe) 5px 10px);
+        --winter-red-glow: linear-gradient(115deg,
+          var(--winter-red-wash), transparent 74%);
         --winter-hat:
           radial-gradient(circle closest-side, #fff 61%, #c9d1de 86%, transparent) 50% 4% / 29% 29%,
           radial-gradient(ellipse 50% 48% at center, #fff 66%, #c9d1de 88%, transparent) 50% 91% / 96% 27%,
@@ -104,15 +113,15 @@ window.__ModuleLoader__.load({
         --winter-mountain-shade: #162c46;
         --winter-snowcap: #2a4b65;
         --winter-snowbank: #172a42;
-        --winter-ice: #4d819e;
         --winter-pine: #3b6b70;
         --winter-pine-snow: #57858e;
         --winter-snowman: #dcebf5;
         --winter-snowman-edge: #7695ac;
         --winter-coal: #172c42;
-        --winter-knit: #398a9f;
-        --winter-knit-shade: #245a74;
-        --winter-knit-stripe: #b9ebeb;
+        --winter-red-bright: #fb8798;
+        --winter-red-focus: #ffacb8;
+        --winter-red-panel: #371e2c;
+        --winter-red-wash: #57273a;
       }
 
       /* Use DSH's layout marker and CSS module names without their build hashes. */
@@ -120,6 +129,8 @@ window.__ModuleLoader__.load({
       body [class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card]) {
         --winter-landscape:
           ${pineGrove},
+          radial-gradient(ellipse 24% 18px at 86% calc(100% - var(--winter-ground, 0px) - 25px),
+            var(--winter-snowcap), transparent),
           radial-gradient(ellipse 92% 16% at 90% 108%, var(--winter-snowbank) 96%, transparent 100%),
           radial-gradient(ellipse 62% 11% at 7% 104%, var(--winter-snowcap) 96%, transparent 100%),
           conic-gradient(from 132deg at 60% 0%,
@@ -135,14 +146,24 @@ window.__ModuleLoader__.load({
           radial-gradient(ellipse at 7% 58%, var(--winter-violet-sky), transparent 58%);
         background: ${snowman}, var(--winter-landscape) var(--dsw-alias-bg-base);
       }
+      body [class$="_centerCol"] [class$="_root"][data-phase="active"]:has([data-composer-card]) {
+        --winter-ground: 105px;
+      }
 
       body [data-composer-card] {
-        background-image: linear-gradient(172deg,
-          color-mix(in srgb, var(--winter-ice) 20%, transparent), transparent 42px);
-        border-block-start: 1px solid var(--winter-ice);
+        background-color: var(--winter-red-panel);
+        background-image: linear-gradient(156deg, var(--winter-red-wash), transparent 55%);
+        border: 1px solid var(--winter-red-bright);
+        border-block-start-width: 3px;
       }
       body [data-composer-card]:focus-within {
-        border-block-start-color: var(--dsw-alias-state-business-primary);
+        border-color: var(--winter-red-focus);
+      }
+      body [data-composer-card] button[class$="_primary"]:not(:disabled) {
+        background-color: var(--winter-red);
+      }
+      body [data-composer-card] button[class$="_primary"]:not(:disabled):hover {
+        background-color: #92172d;
       }
       body [data-composer-card]::before {
         content: "";
@@ -162,7 +183,7 @@ window.__ModuleLoader__.load({
           repeating-linear-gradient(90deg, transparent 0 12px,
             var(--winter-knit-stripe) 12px 14px, transparent 14px 16px,
             var(--winter-knit-stripe) 16px 17px, transparent 17px 23px),
-          linear-gradient(var(--winter-knit), var(--winter-knit-shade));
+          linear-gradient(#e64557, #a51d35);
       }
 
       body :has(> [data-shell-overlay]):not([data-sidebar-collapsed])
@@ -187,8 +208,40 @@ window.__ModuleLoader__.load({
         height: 15px;
       }
       body [class$="_userStack"] > [class$="_bubble"] {
-        background-image: linear-gradient(175deg,
-          color-mix(in srgb, var(--winter-ice) 45%, transparent), transparent 24px);
+        background-color: #982039;
+        background-image: linear-gradient(154deg, #b52d46, #831b33 85%);
+        color: #fff6f7;
+        box-shadow: inset 0 1px 0 rgb(255 220 225 / .54);
+      }
+
+      /* Each decoration is painted on the host surface so it follows its page. */
+      body :has(> [data-shell-overlay]):not([data-sidebar-collapsed])
+        > [class$="_sidebarCol"] > :is([class$="_root"], [class*="_root "]):has(> [data-window-drag]) {
+        background-image:
+          var(--winter-candy-stripe),
+          linear-gradient(to top, var(--winter-red-wash), transparent);
+        background-position: center bottom, center bottom;
+        background-size: calc(100% - 24px) 3px, 100% 96px;
+        background-repeat: no-repeat;
+      }
+      body [class$="_root"][data-phase] > [class$="_header"],
+      body [data-plugin-page-header] {
+        background-image: var(--winter-candy-stripe), var(--winter-red-glow);
+        background-position: left 20px bottom, center;
+        background-size: 72px 3px, 100% 100%;
+        background-repeat: no-repeat;
+      }
+      body [data-plugin-panel] {
+        background-image:
+          radial-gradient(circle at 34% 32%, #fff7ee 0 1px, transparent 2px),
+          radial-gradient(circle, #db425a 0 6px, #a7223d 7px, transparent 8px),
+          radial-gradient(circle, #fff5dc 0 4px, #d69b5e 5px, transparent 6px),
+          radial-gradient(ellipse at 100% 100%, var(--winter-red-wash), transparent 45%),
+          radial-gradient(ellipse at 100% 10%, var(--winter-sky), transparent 58%);
+        background-position: right 24px bottom 24px, right 24px bottom 24px,
+          right 45px bottom 31px, center, center;
+        background-size: 16px 16px, 16px 16px, 12px 12px, auto, auto;
+        background-repeat: no-repeat;
       }
 
       #dsh-winter-snow {
@@ -286,7 +339,10 @@ window.__ModuleLoader__.load({
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 8px 16px;
-        padding: 10px 0;
+        padding: 10px 12px;
+        border-inline-start: 3px solid var(--winter-red-bright);
+        border-radius: 8px;
+        background: var(--winter-red-glow);
         font-weight: 500;
         color: var(--dsw-alias-label-primary);
       }
