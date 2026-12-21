@@ -18,11 +18,11 @@
 
 ## 安装
 
-插件支持 DSH `0.2.1-rc.2` 起的 0.2 系列，以及 `0.3.0-rc.1` 起的 0.3 系列，包含 `0.3.0-rc.3`。仓库快照使用 Git 标签 `v0.1.1`，当前插件包版本为 `0.9.1`。
+插件版本为 `0.1.1`，对应 Git 标签 `v0.1.1`。支持 DSH `0.2.1-rc.2` 起的 0.2 系列，以及 `0.3.0-rc.1` 起的 0.3 系列，包含 `0.3.0-rc.3`。
 
 ### 从 GitHub 源码安装
 
-**桌面版**。下载或克隆仓库，在仓库目录运行 `npm pack` 生成 `dsh-winter-theme-plugin-0.9.1.tgz`。打开「插件 → 已安装 → 添加插件」，在「包名或地址」粘贴 `.tgz` 的绝对路径，再确认安装并启用主题。
+**桌面版**。下载或克隆仓库，在仓库目录运行 `npm pack` 生成 `dsh-winter-theme-plugin-0.1.1.tgz`。打开「插件 → 已安装 → 添加插件」，在「包名或地址」粘贴 `.tgz` 的绝对路径，再确认安装并启用主题。
 
 **Web 版**。可以用 [Awesome DSH Plugin 目录](https://awesome-dsh-plugin.com/p/buhdgogh/dsh-winter-theme-plugin/) 提供的命令直接从 GitHub 安装。使用自定义 DSH 配置时，把 `web` 换成实际使用的配置名。
 
@@ -33,14 +33,14 @@ dsh plugin --profile web add github:buhdgogh/dsh-winter-theme-plugin
 如果已经下载源码并运行了 `npm pack`，也可以在仓库目录安装刚生成的包。
 
 ```sh
-dsh plugin --profile web add ./dsh-winter-theme-plugin-0.9.1.tgz
+dsh plugin --profile web add ./dsh-winter-theme-plugin-0.1.1.tgz
 ```
 
 ### 从插件市场安装
 
 在 `dsh-market` 的「主题」页搜索 `dsh-winter-theme-plugin`，打开详情并点击「安装」。桌面端由应用管理安装，因此详情页的「安装命令」会提示使用「安装」按钮。市场暂时搜不到时，可以使用上面的源码安装方式。
 
-已安装的用户可以先检查更新。如果宿主拒绝直接替换，在原来的 DSH 配置中移除旧版，再安装新打包的 `.tgz`。
+按版本号检查时，已安装的 `0.9.x` 会排在 `0.1.1` 之前。如果宿主没有提示更新或拒绝直接替换，可在原来的 DSH 配置中移除已装版本，再安装 `0.1.1` 的 `.tgz`。
 
 ## 快速上手
 
