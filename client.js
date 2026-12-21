@@ -1,21 +1,125 @@
 window.__ModuleLoader__.load({
   id: 'dsh-winter-theme-plugin',
   factory(require) {
-    const { createElement, useRef, useSyncExternalStore } = require('react')
+    const { createElement, useEffect, useMemo, useRef, useState, useSyncExternalStore } = require('react')
     const name = 'dsh-winter-theme-plugin'
     const inject = ['theme', 'slots', 'locale']
     const storageKey = `${name}:snow-mode`
+    const snowQualityKey = `${name}:snow-quality`
+    const rangeKey = `${name}:snow-range-paused`
     const photoKey = `${name}:background`
     const hintKey = `${name}:snowman-hinted`
     const hatStorageKey = `${name}:snowman-hat`
     const scarfStorageKey = `${name}:snowman-scarf`
     const eggWelcomeKey = `${name}:egg-welcomed`
     const settingsSlot = 'settings.general.item'
+    const projectTab = 'winter-project-overview'
+    const projectSlot = 'sidebar.right.pane.tab'
+    const projectEntrySlot = 'conversation.session.header.actions'
+    const snowModes = ['static', 'animated', 'off']
     const messages = {
       zh: {
+        project: '项目概览',
+        runtime: '运行观测',
+        runtimeView: '会话面板视图',
+        traffic: '会话 Token 流量',
+        usageAndBilling: '用量与计费',
+        trafficEmpty: '等待模型上报用量。',
+        totalTokens: '会话总用量',
+        billing: '费用估算',
+        billingRates: '设置单价',
+        billingGuide: '按当前会话总用量和填写的单价估算。混用模型时，请填写适用的统一或加权单价。实付金额以服务商账单为准。',
+        billingUnit: '每百万 Token 单价',
+        billingCurrency: '币种',
+        billingMissing: '请为有用量的类别填写单价。免费项填 0。',
+        billingUnavailable: '暂无用量可供估算。',
+        privacyLocal: '单价仅保存在当前浏览器的会话配置中。',
+        uncached: '未缓存输入',
+        cacheRead: '缓存读取',
+        cacheWrite: '缓存写入',
+        output: '模型输出',
+        cacheRate: '缓存命中率',
+        contextLoad: '上下文占用估计',
+        contextCold: '低占用',
+        contextWarm: '正在升温',
+        contextHot: '高占用',
+        perf: '运行耗时',
+        modelTime: '模型累计耗时',
+        toolTime: '工具累计耗时',
+        firstToken: '平均首 Token 延迟',
+        decodeRate: '平均输出速度',
+        trace: 'Agent 运行链路',
+        traceScope: '仅统计已加载的事件。条形的起点和长度表示开始时间与持续时间。',
+        traceOlder: '显示更多事件',
+        traceOldest: '最早优先',
+        traceNewest: '最新优先',
+        traceIssues: '异常',
+        traceStart: '开始时间',
+        traceEnd: '结束时间',
+        traceTurn: '回合',
+        traceStep: '步骤',
+        traceParent: '父级工具',
+        traceNoMatch: '没有符合筛选条件的事件。',
+        runSummary: '会话速览',
+        runActive: '正在执行',
+        runSlowest: '耗时最长',
+        runMostOutput: '输出最多',
+        runLatestIssue: '异常事件',
+        runShowTrace: '查看完整链路',
+        traceEmpty: '此会话暂无可显示的运行事件。',
+        traceUnavailable: '当前 Harness 没有提供所选会话的运行链路。',
+        traceAll: '全部',
+        traceModel: '模型请求',
+        traceTool: '工具调用',
+        traceSignal: '状态事件',
+        traceCompaction: '上下文压缩',
+        traceRetry: '模型重试',
+        traceError: '回合异常',
+        tracePreparing: '准备中',
+        traceRunning: '运行中',
+        traceDone: '已完成',
+        traceFailed: '失败',
+        traceStopped: '已中断',
+        traceChild: '子调用',
+        projectTypes: '文件类型',
+        projectEntries: '目录内容',
+        projectFolders: '文件夹',
+        projectFiles: '文件',
+        projectLoading: '正在读取当前目录…',
+        projectError: '无法读取当前目录。请检查工作区是否可访问。',
+        projectPreviewError: 'DSH 暂时无法打开这个文件的预览。',
+        projectNoWorkspace: '此会话没有可用的工作目录。',
+        projectEmpty: '这个目录是空的。',
+        projectTruncated: '目录达到 DSH 的列表上限，统计基于已返回的条目。',
+        projectUp: '上一级',
+        projectRefresh: '刷新',
+        projectShowMore: '显示更多',
+        projectClear: '全部类型',
+        projectNoExtension: '无扩展名',
+        studio: '冬日工作台',
         title: '雪花效果',
         static: '静态雪花',
         animated: '动态飘雪',
+        snowQuality: '性能档位',
+        snowSmooth: '流畅',
+        snowBalanced: '平衡',
+        snowDetailed: '画质优先',
+        snowFrameLimit: '最高',
+        off: '关闭雪花',
+        preview: '雪景预览',
+        hatNone: '无帽',
+        hatBeanie: '红白针织帽',
+        hatEarmuffs: '红耳罩',
+        colorRed: '红色',
+        colorMoss: '松绿',
+        colorBlue: '冰蓝',
+        range: '雪球靶场',
+        rangeToggle: '打靶',
+        rangeOn: '已开启',
+        rangeOff: '已暂停',
+        totalHits: '累计命中',
+        bestStreak: '最高连击',
+        nextMilestone: '下一次里程碑进度',
         background: '背景图片',
         choosePhoto: '选择图片',
         replacePhoto: '换一张',
@@ -59,9 +163,107 @@ window.__ModuleLoader__.load({
         sneeze: '阿嚏——！',
       },
       en: {
+        project: 'Project overview',
+        runtime: 'Run monitor',
+        runtimeView: 'Session panel view',
+        traffic: 'Session token traffic',
+        usageAndBilling: 'Usage and billing',
+        trafficEmpty: 'Waiting for the model to report usage.',
+        totalTokens: 'Total session usage',
+        billing: 'Estimated cost',
+        billingRates: 'Set unit rates',
+        billingGuide: 'Estimate from session totals and your rates. For mixed models, use a shared or weighted rate. The provider invoice determines the actual charge.',
+        billingUnit: 'Price per million tokens',
+        billingCurrency: 'Currency',
+        billingMissing: 'Enter a rate for each bucket with usage. Use 0 for free usage.',
+        billingUnavailable: 'No usage to estimate yet.',
+        privacyLocal: 'Rates are saved for this session in your browser.',
+        uncached: 'Uncached input',
+        cacheRead: 'Cache reads',
+        cacheWrite: 'Cache writes',
+        output: 'Model output',
+        cacheRate: 'Cache hit rate',
+        contextLoad: 'Estimated context usage',
+        contextCold: 'Low usage',
+        contextWarm: 'Warming up',
+        contextHot: 'High usage',
+        perf: 'Run timing',
+        modelTime: 'Cumulative model time',
+        toolTime: 'Cumulative tool time',
+        firstToken: 'Average time to first token',
+        decodeRate: 'Average output rate',
+        trace: 'Agent execution trace',
+        traceScope: 'Loaded events only. Bars share a time axis and show when each event started and how long it ran.',
+        traceOlder: 'Show more events',
+        traceOldest: 'Oldest first',
+        traceNewest: 'Newest first',
+        traceIssues: 'Issues',
+        traceStart: 'Started',
+        traceEnd: 'Ended',
+        traceTurn: 'Turn',
+        traceStep: 'Step',
+        traceParent: 'Parent tool',
+        traceNoMatch: 'No events match this filter.',
+        runSummary: 'Run at a glance',
+        runActive: 'In progress',
+        runSlowest: 'Longest completed step',
+        runMostOutput: 'Most output',
+        runLatestIssue: 'Issues',
+        runShowTrace: 'Show full trace',
+        traceEmpty: 'This session has no execution events to show yet.',
+        traceUnavailable: 'This Harness does not expose a trace for the selected session.',
+        traceAll: 'All',
+        traceModel: 'Model requests',
+        traceTool: 'Tool calls',
+        traceSignal: 'State events',
+        traceCompaction: 'Context compaction',
+        traceRetry: 'Model retry',
+        traceError: 'Turn error',
+        tracePreparing: 'Preparing',
+        traceRunning: 'Running',
+        traceDone: 'Complete',
+        traceFailed: 'Failed',
+        traceStopped: 'Interrupted',
+        traceChild: 'Nested call',
+        projectTypes: 'File types',
+        projectEntries: 'Directory contents',
+        projectFolders: 'Folders',
+        projectFiles: 'Files',
+        projectLoading: 'Reading this directory…',
+        projectError: 'Unable to read this directory. Check workspace access.',
+        projectPreviewError: 'DSH could not open a preview for this file.',
+        projectNoWorkspace: 'This session has no available working directory.',
+        projectEmpty: 'This directory is empty.',
+        projectTruncated: 'Directory listing limit reached. Counts reflect the entries returned by DSH.',
+        projectUp: 'Parent folder',
+        projectRefresh: 'Refresh',
+        projectShowMore: 'Show more',
+        projectClear: 'All types',
+        projectNoExtension: 'No extension',
+        studio: 'Winter studio',
         title: 'Snow effects',
         static: 'Static snow',
         animated: 'Falling snow',
+        snowQuality: 'Performance preset',
+        snowSmooth: 'Smooth',
+        snowBalanced: 'Balanced',
+        snowDetailed: 'High quality',
+        snowFrameLimit: 'Up to',
+        off: 'Snow off',
+        preview: 'Scene preview',
+        hatNone: 'No hat',
+        hatBeanie: 'Red and white beanie',
+        hatEarmuffs: 'Red earmuffs',
+        colorRed: 'Red',
+        colorMoss: 'Moss',
+        colorBlue: 'Ice blue',
+        range: 'Snowball range',
+        rangeToggle: 'Target practice',
+        rangeOn: 'On',
+        rangeOff: 'Paused',
+        totalHits: 'Total hits',
+        bestStreak: 'Best streak',
+        nextMilestone: 'Progress to next milestone',
         background: 'Background image',
         choosePhoto: 'Choose image',
         replacePhoto: 'Replace',
@@ -224,6 +426,22 @@ window.__ModuleLoader__.load({
         --winter-splat-soft: #f7fdff;
         --winter-star-trail: #a8d3ee;
         --winter-star-glow: rgb(120 180 220 / .85);
+        --winter-ice-light: #eefbff;
+        --winter-ice-face: #9cd8f6;
+        --winter-ice-shadow: #468ebf;
+        --winter-ice-edge: #9dcce5;
+        --winter-ice-ink: #245f86;
+        --winter-ice-wash: #e2f4fc;
+        --winter-ice-facet: conic-gradient(from 22deg at 51% 43%,
+          var(--winter-ice-light) 0 58deg, var(--winter-ice-face) 58deg 148deg,
+          var(--winter-ice-shadow) 148deg 215deg, var(--winter-ice-face) 215deg 293deg,
+          var(--winter-ice-light) 293deg);
+        --winter-small-crystal: polygon(50% 0, 94% 29%, 94% 71%, 50% 100%, 6% 71%, 6% 29%);
+        --winter-component-frost: linear-gradient(140deg,
+          color-mix(in srgb, var(--winter-ice-face) 23%, transparent), transparent 74%);
+        --winter-code-heading: #d9effb;
+        --winter-switch-track: #bdd4e3;
+        --winter-switch-on: #2675ad;
         --winter-coal: #374e63;
         --winter-red: #b82136;
         --winter-red-bright: #d54355;
@@ -270,6 +488,15 @@ window.__ModuleLoader__.load({
         --winter-splat-soft: #f2fbff;
         --winter-star-trail: #d8f2ff;
         --winter-star-glow: rgb(188 231 255 / .9);
+        --winter-ice-light: #b1edff;
+        --winter-ice-face: #4f9fc9;
+        --winter-ice-shadow: #255177;
+        --winter-ice-edge: #3c7192;
+        --winter-ice-ink: #b1e7ff;
+        --winter-ice-wash: #162e46;
+        --winter-code-heading: #1d415a;
+        --winter-switch-track: #435f74;
+        --winter-switch-on: #328abf;
         --winter-coal: #172c42;
         --winter-red-bright: #fb8798;
         --winter-red-focus: #ffacb8;
@@ -363,10 +590,15 @@ window.__ModuleLoader__.load({
       body [data-composer-card] {
         background-color: var(--winter-glass-fill);
         background-image:
+          conic-gradient(from 13deg at 0 0, transparent 0 129deg,
+            color-mix(in srgb, var(--winter-ice-face) 48%, transparent) 129deg 149deg,
+            color-mix(in srgb, var(--winter-ice-light) 75%, transparent) 149deg 166deg,
+            transparent 166deg),
           radial-gradient(ellipse 96% 76% at 50% -18%, var(--winter-glass-sheen), transparent 64%),
           radial-gradient(ellipse 58% 122% at 0% 122%, var(--winter-glass-pool), transparent 72%),
           radial-gradient(ellipse 62% 130% at 104% 116%, var(--winter-glass-aurora), transparent 74%),
           linear-gradient(170deg, transparent 40%, var(--winter-glass-liquid));
+        background-size: 35px 26px, auto, auto, auto, auto;
         background-repeat: no-repeat;
         border: 1px solid var(--winter-glass-edge);
         border-block-start: 3px solid var(--winter-red-bright);
@@ -378,13 +610,6 @@ window.__ModuleLoader__.load({
           inset 0 -1px 0 var(--winter-glass-inner),
           inset 0 -30px 40px -30px var(--winter-glass-shade),
           0 22px 44px -26px var(--winter-glass-shadow);
-      }
-      /* Scrolling replaces every pixel behind the card, so the frost would be
-         refilled on each scroll frame. A shorter blur keeps the glass look while
-         it moves and costs a fraction of the work; the full frost returns as soon
-         as the page rests. */
-      body[data-winter-scroll] [data-composer-card] {
-        --winter-glass-blur: 7px;
       }
       /* The drifting light sits under the text, so it never washes out a word. */
       body [data-composer-card]::after {
@@ -408,6 +633,29 @@ window.__ModuleLoader__.load({
         mix-blend-mode: soft-light;
         animation: winter-glass-flow 23s ease-in-out infinite;
       }
+      body:where(:has(> #dsh-winter-snow[data-mode="animated"])) [data-composer-card] {
+        --winter-glass-blur: 11px;
+      }
+      body:where(:has(> #dsh-winter-snow[data-mode="animated"])) [data-composer-card]::after {
+        animation-timing-function: steps(184);
+      }
+      /* The backdrop changes on every scroll frame; shorten the blur and freeze its sheen. */
+      body[data-winter-scroll] [data-composer-card] {
+        --winter-glass-blur: 7px;
+      }
+      body[data-winter-scroll] [data-composer-card]::after {
+        animation-play-state: paused;
+      }
+      body[data-winter-scroll]:where(:has(> #dsh-winter-snow[data-mode="animated"])) [data-composer-card] {
+        /* Use a tinted surface while the transcript moves under the live canvas. */
+        background-color: color-mix(in srgb, var(--winter-glass-fill) 56%, var(--dsw-specific-input-major));
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      body[data-winter-scroll]:where(:has(> #dsh-winter-snow[data-mode="animated"])) [data-composer-card]::after {
+        mix-blend-mode: normal;
+        opacity: .55;
+      }
       @keyframes winter-glass-flow {
         0% { background-position: 4% 0, 96% 0, 8% 0, 130% 0, 150% 0; }
         50% { background-position: 96% 0, 4% 0, 88% 0, -30% 0, -50% 0; }
@@ -430,10 +678,16 @@ window.__ModuleLoader__.load({
       }
       body [data-composer-card] button[class$="_add"] {
         background-color: var(--winter-glass-chip);
+        background-image: var(--winter-component-frost);
         border: 1px solid var(--winter-glass-chip-edge);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--winter-ice-light) 55%, transparent);
         box-shadow: inset 0 1px 0 var(--winter-glass-rim);
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
+      }
+      body[data-winter-scroll]:where(:has(> #dsh-winter-snow[data-mode="animated"])) [data-composer-card] button[class$="_add"] {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
       }
       body [data-composer-card] button[class$="_add"]:hover {
         background-color: var(--winter-glass-chip-hover);
@@ -445,6 +699,10 @@ window.__ModuleLoader__.load({
       }
       body [data-composer-card] button[class$="_primary"]:not(:disabled):hover {
         background-color: #92172d;
+      }
+      body [data-composer-card] [data-composer-chip] {
+        background-image: var(--winter-component-frost);
+        box-shadow: inset 0 0 0 1px var(--winter-ice-edge);
       }
       body [data-composer-card]::before {
         content: "";
@@ -467,13 +725,144 @@ window.__ModuleLoader__.load({
           linear-gradient(#e64557, #a51d35);
       }
 
-      body :has(> [data-shell-overlay]):not([data-sidebar-collapsed])
-        > [class$="_sidebarCol"] button[class$="_newSession"]::before,
-      .dsh-winter-snow-options .winter-hat {
-        background: var(--winter-hat);
-        background-repeat: no-repeat;
-        transform: rotate(-16deg);
+      /* Restyle the host readings in place, including its native occupancy arc. */
+      body [data-composer-dock] {
+        gap: clamp(4px, 1vw, 8px);
+        --winter-stat-glass: #f3faff;
+        --winter-stat-warm: #fff4f5;
+        --winter-stat-ice: #216681;
+        --winter-stat-aurora: #544b9a;
+        --winter-stat-accent: var(--winter-stat-aurora);
+        --winter-stat-surface: var(--winter-stat-glass);
       }
+      body[data-ds-dark-theme] [data-composer-dock] {
+        --winter-stat-glass: #173044;
+        --winter-stat-warm: #392437;
+        --winter-stat-ice: #a4e4fa;
+        --winter-stat-aurora: #d2c8ff;
+      }
+      body [data-composer-dock] :is(
+        [data-composer-stat] [class$="_pill"],
+        button[class$="_trigger"]:has(circle[stroke-dasharray])
+      ) {
+        box-sizing: border-box;
+        gap: 5px;
+        padding: 1px clamp(4px, 1vw, 9px);
+        border-radius: 999px;
+        corner-shape: round;
+        color: var(--winter-stat-accent);
+        background: var(--winter-stat-surface);
+        background-image: linear-gradient(155deg, var(--winter-glass-inner), transparent 72%);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+      }
+      body [data-composer-dock] [data-composer-stat="activity"] [class$="_pill"] {
+        --winter-stat-accent: var(--winter-red-focus);
+        --winter-stat-surface: var(--winter-stat-warm);
+      }
+      body [data-composer-dock] [data-composer-stat="usage"] [class$="_pill"] {
+        --winter-stat-accent: var(--winter-stat-ice);
+      }
+      body [data-composer-dock] :is(
+        [data-composer-stat] button[class$="_pill"],
+        button[class$="_trigger"]:has(circle[stroke-dasharray])
+      ):is(:hover, :focus-visible, [aria-expanded="true"]) {
+        background-color: color-mix(in srgb, currentColor 14%, var(--winter-stat-surface));
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 52%, transparent);
+      }
+      body [data-composer-dock] :is([data-composer-stat="activity"], [data-composer-stat="usage"])
+        [class$="_pill"] > svg[aria-hidden] {
+        display: none;
+      }
+      body [data-composer-dock] :is([data-composer-stat="activity"], [data-composer-stat="usage"])
+        [class$="_pill"]::before {
+        content: "";
+        pointer-events: none;
+        width: 14px;
+        height: 14px;
+        flex: none;
+      }
+      body [data-composer-dock] [data-composer-stat="activity"] [class$="_pill"]::before {
+        background:
+          repeating-linear-gradient(125deg, currentColor 0 3px, #fff4f1 3px 5px) 2px 3px / 10px 2px,
+          linear-gradient(currentColor, currentColor) 0 6px / 14px 2px,
+          linear-gradient(currentColor, currentColor) 4px 9px / 7px 2px;
+        background-repeat: no-repeat;
+        transform: skewX(-17deg);
+      }
+      body [data-composer-dock] [data-composer-stat="usage"] [class$="_pill"]::before {
+        background: conic-gradient(from 31deg, #66c8e2, #2d88b5 25%, #abd9ef 25% 49%,
+          #5a9fcb 49% 68%, #9ee4f1 68% 82%, #f2fcff 82%);
+        clip-path: polygon(50% 0, 96% 28%, 92% 72%, 50% 100%, 8% 72%, 4% 28%);
+        scale: .92;
+      }
+      body [data-composer-dock] button[class$="_trigger"]:has(circle[stroke-dasharray]) > svg {
+        border-radius: 50%;
+        background:
+          conic-gradient(from 146deg at 50% 39%, var(--winter-snowcap) 0 68deg, transparent 68deg),
+          linear-gradient(var(--winter-stat-glass) 54%, var(--winter-mountain) 55%);
+      }
+      body [data-composer-dock] button[class$="_trigger"] circle[class$="_track"] {
+        stroke: color-mix(in srgb, currentColor 22%, transparent);
+      }
+      body [data-composer-dock] button[class$="_trigger"] circle[class$="_fill"] {
+        stroke: currentColor;
+      }
+      [data-winter-context] {
+        --winter-context-ink: #175d7e;
+        --winter-context-surface: #e8f7ff;
+        --winter-context-fill: linear-gradient(90deg, #46a8d5, #7184ec);
+        --winter-context-spark: #8ed6f4;
+      }
+      [data-winter-context="warm"] {
+        --winter-context-ink: #894208;
+        --winter-context-surface: #fff2df;
+        --winter-context-fill: linear-gradient(90deg, #efad48, #db671f);
+        --winter-context-spark: #ffc478;
+      }
+      [data-winter-context="hot"] {
+        --winter-context-ink: #a02b16;
+        --winter-context-surface: #fff0e8;
+        --winter-context-fill: linear-gradient(90deg, #ffae47, #ec6532 48%, #bb2528);
+        --winter-context-spark: #ff9564;
+      }
+      body[data-ds-dark-theme] [data-winter-context] {
+        --winter-context-ink: #b6eaff;
+        --winter-context-surface: #16364a;
+      }
+      body[data-ds-dark-theme] [data-winter-context="warm"] {
+        --winter-context-ink: #ffd38d;
+        --winter-context-surface: #402c1e;
+      }
+      body[data-ds-dark-theme] [data-winter-context="hot"] {
+        --winter-context-ink: #ffc0a7;
+        --winter-context-surface: #4b241f;
+      }
+      body [data-composer-dock] button[class$="_trigger"][data-winter-context] {
+        --winter-stat-accent: var(--winter-context-ink);
+        --winter-stat-surface: var(--winter-context-surface);
+      }
+      body [data-composer-dock] button[class$="_trigger"][data-winter-context]:has(circle[stroke-dasharray]) > svg {
+        background:
+          conic-gradient(from 146deg at 50% 35%, var(--winter-context-spark) 0 68deg, transparent 68deg),
+          var(--winter-context-surface);
+      }
+      body [data-composer-dock] button[class$="_trigger"][data-winter-context="hot"]:has(circle[stroke-dasharray]) > svg {
+        background: radial-gradient(ellipse at 55% 84%, #fff0ae 0 15%, #ff9b4e 18% 33%, transparent 42%),
+          conic-gradient(from 149deg at 44% 28%, #ef6336 0 67deg, transparent 67deg), var(--winter-context-surface);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body [data-composer-dock] [data-composer-stat="activity"] [class$="_pill"]::before,
+        body [data-composer-dock] [data-composer-stat="usage"] [class$="_pill"]::before {
+          transition: transform 180ms ease-out;
+        }
+        body [data-composer-dock] [data-composer-stat="activity"] [class$="_pill"]:is(:hover, :focus-visible)::before {
+          transform: translateX(2px) skewX(-22deg);
+        }
+        body [data-composer-dock] [data-composer-stat="usage"] [class$="_pill"]:is(:hover, :focus-visible)::before {
+          transform: rotate(22deg);
+        }
+      }
+
       body :has(> [data-shell-overlay]):not([data-sidebar-collapsed])
         > [class$="_sidebarCol"] button[class$="_newSession"]::before {
         content: "";
@@ -483,16 +872,98 @@ window.__ModuleLoader__.load({
         width: 23px;
         height: 24px;
         pointer-events: none;
-      }
-      .dsh-winter-snow-options .winter-hat {
-        width: 15px;
-        height: 15px;
+        background: var(--winter-hat);
+        background-repeat: no-repeat;
+        transform: rotate(-16deg);
       }
       body [class$="_userStack"] > :is([class$="_bubble"], [data-message-bubble]) {
+        position: relative;
         background-color: #982039;
-        background-image: linear-gradient(154deg, #b52d46, #831b33 85%);
+        background-image:
+          radial-gradient(ellipse 35px 14px at 12px 0, rgb(222 247 255 / .5), transparent 95%),
+          linear-gradient(154deg, #b52d46, #831b33 85%);
         color: #fff6f7;
         box-shadow: inset 0 1px 0 rgb(255 220 225 / .54);
+      }
+      body [class$="_userStack"] > :is([class$="_bubble"], [data-message-bubble])::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: 5px;
+        inset-block-start: -4px;
+        width: 11px;
+        height: 11px;
+        pointer-events: none;
+        clip-path: var(--winter-small-crystal);
+        background: var(--winter-ice-facet);
+      }
+      body :is([data-chat-flow-kind="assistant-step"], [data-chat-flow-kind="assistant"]):not([data-chat-group-part="reasoning"]) {
+        border-radius: 10px;
+        background: var(--winter-component-frost) left top / 118px 38px no-repeat;
+        box-shadow: inset 2px 0 color-mix(in srgb, var(--winter-ice-edge) 48%, transparent);
+        padding-inline-start: 11px;
+      }
+      @media (forced-colors: none) {
+        body :is([data-chat-flow-kind], [data-chat-call-id]) :is([data-inspect-scope][data-tool], [data-program-call]) {
+          --winter-tool-edge: var(--winter-ice-edge);
+          border-radius: 8px;
+          background-image:
+            linear-gradient(142deg, var(--winter-ice-light), transparent 78%),
+            linear-gradient(318deg, var(--winter-ice-face), transparent 76%),
+            var(--winter-component-frost);
+          background-position: left top, right bottom, center;
+          background-size: 21px 9px, 16px 8px, 100% 100%;
+          background-repeat: no-repeat;
+          box-shadow: inset 0 0 0 1px var(--winter-tool-edge);
+        }
+        body :is([data-chat-flow-kind], [data-chat-call-id]) :is([data-inspect-scope][data-tool], [data-program-call])[data-state="running"] {
+          --winter-tool-edge: var(--winter-ice-ink);
+        }
+        body :is([data-chat-flow-kind], [data-chat-call-id]) :is([data-inspect-scope][data-tool], [data-program-call]):is([data-state="error"], [data-state="failed"]) {
+          --winter-tool-edge: var(--dsw-alias-state-error-primary, var(--winter-red-bright));
+        }
+        body :is([data-chat-flow-kind], [data-chat-call-id]) [data-code-block-banner] {
+          background-color: var(--winter-code-heading);
+          background-image: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--winter-ice-light) 55%, transparent), transparent 70%);
+          background-repeat: no-repeat;
+          box-shadow: inset 0 -1px 0 var(--winter-ice-edge);
+        }
+        body [data-shortcut-modal="settings"] button[role="switch"][aria-checked] {
+          background-color: var(--winter-switch-track);
+          background-image:
+            radial-gradient(circle at 28% 27%, rgb(240 252 255 / .65) 0 1px, transparent 1.8px),
+            radial-gradient(circle at 73% 69%, rgb(240 252 255 / .58) 0 1px, transparent 1.8px),
+            linear-gradient(155deg, rgb(225 247 255 / .24), transparent 64%);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--winter-ice-ink) 28%, transparent);
+        }
+        body [data-shortcut-modal="settings"] button[role="switch"][aria-checked="true"] {
+          background-color: var(--winter-switch-on);
+        }
+        body [data-shortcut-modal="settings"] button[role="switch"] > span:only-child {
+          background-image: radial-gradient(circle at 34% 26%, #fff 0 25%, #edf8ff 56%, #b9e0f7);
+          box-shadow: 0 1px 2px rgb(14 44 65 / .34);
+        }
+      }
+
+      body [data-row-key^="workspace:"][role="treeitem"] > :first-child[class*="_folder"] {
+        color: var(--winter-ice-ink);
+        border-radius: 5px;
+        background: var(--winter-component-frost);
+      }
+      body [data-row-key^="workspace:"][role="treeitem"][aria-expanded="true"] {
+        background-image: linear-gradient(90deg, color-mix(in srgb, var(--winter-ice-face) 16%, transparent), transparent 85%);
+      }
+      body [data-row-key^="session:"][role="treeitem"][aria-selected="true"] {
+        background-image: linear-gradient(105deg, var(--winter-ice-wash), transparent 85%);
+        box-shadow: inset 2px 0 0 var(--winter-ice-face);
+      }
+      body [data-row-key^="session:"][role="treeitem"] > [class$="_slot"]:first-child:empty::before {
+        content: "";
+        display: block;
+        width: 8px;
+        height: 11px;
+        pointer-events: none;
+        clip-path: var(--winter-small-crystal);
+        background: var(--winter-ice-facet);
       }
 
       /* Each decoration is painted on the host surface so it follows its page. */
@@ -505,25 +976,39 @@ window.__ModuleLoader__.load({
         background-size: calc(100% - 24px) 3px, 100% 96px;
         background-repeat: no-repeat;
       }
-      body [class$="_root"][data-phase] > [class$="_header"],
-      body [data-plugin-page-header],
-      body [data-plugin-panel] :is([class$="_pageHead"], [class$="_detailTop"])[data-window-drag] {
+      body [class$="_root"][data-phase] > [class$="_header"] {
         background-image: var(--winter-candy-stripe), var(--winter-red-glow);
         background-position: left 20px bottom, center;
         background-size: 72px 3px, 100% 100%;
         background-repeat: no-repeat;
       }
       body [data-plugin-panel] {
+        --winter-plugin-surface: linear-gradient(to bottom,
+          color-mix(in srgb, var(--winter-ice-wash) 72%, var(--dsw-alias-bg-base)),
+          var(--dsw-alias-bg-base) 210px);
+        background-color: var(--dsw-alias-bg-base);
         background-image:
           radial-gradient(circle at 34% 32%, #fff7ee 0 1px, transparent 2px),
           radial-gradient(circle, #db425a 0 6px, #a7223d 7px, transparent 8px),
           radial-gradient(circle, #fff5dc 0 4px, #d69b5e 5px, transparent 6px),
-          radial-gradient(ellipse at 100% 100%, var(--winter-red-wash), transparent 45%),
-          radial-gradient(ellipse at 100% 10%, var(--winter-sky), transparent 58%);
+          var(--winter-plugin-surface);
         background-position: right 24px bottom 24px, right 24px bottom 24px,
-          right 45px bottom 31px, center, center;
-        background-size: 16px 16px, 16px 16px, 12px 12px, auto, auto;
+          right 45px bottom 31px, top;
+        background-size: 16px 16px, 16px 16px, 12px 12px, 100% 100%;
         background-repeat: no-repeat;
+      }
+      /* The newer sticky bar paints over scrolling content. Match its surface
+         to the page above the list so the edges stay flush at every bar height. */
+      body [data-plugin-panel] [data-plugin-bar][data-natural]::before {
+        background: var(--winter-plugin-surface);
+      }
+      body [data-plugin-panel] :is([data-plugin-page-header], [class$="_pageHead"],
+        [class$="_detailTop"], [class$="_moreHead"])[data-window-drag] {
+        background: transparent;
+      }
+      body [data-plugin-panel] :is([class$="_cardIcon"], [class$="_rowIcon"]) {
+        background-image: var(--winter-component-frost);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--winter-ice-edge) 55%, transparent);
       }
 
       #dsh-winter-snow {
@@ -568,6 +1053,7 @@ window.__ModuleLoader__.load({
         mask-image: linear-gradient(90deg, transparent, #000 44%, #000 88%, transparent);
       }
       #dsh-winter-snow > * { position: absolute; }
+      #dsh-winter-snow[data-mode="off"] { display: none; }
       #dsh-winter-snow .winter-crystal {
         width: var(--winter-size);
         height: var(--winter-size);
@@ -589,11 +1075,86 @@ window.__ModuleLoader__.load({
         border-radius: 0;
         transform: rotate(45deg);
       }
+      .winter-ice-corners {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      body:has([data-composer-card]) .winter-ice-corners { display: block; }
+      .winter-ice-corner {
+        position: absolute;
+        width: clamp(48px, 9vw, 126px);
+        height: clamp(44px, 7vw, 92px);
+        opacity: .64;
+      }
+      .winter-ice-corner::before,
+      .winter-ice-corner::after {
+        content: "";
+        position: absolute;
+      }
+      .winter-ice-corner[data-corner="top-left"] {
+        inset: 0 auto auto 0;
+        height: clamp(20px, 2.4vw, 34px);
+      }
+      .winter-ice-corner[data-corner="top-left"]::before {
+        inset: 0 12% 0 0;
+        clip-path: polygon(0 0, 100% 0, 87% 28%, 78% 11%, 67% 66%, 54% 24%,
+          43% 83%, 32% 37%, 23% 62%, 13% 28%, 0 49%);
+        background: linear-gradient(165deg, var(--winter-ice-light), var(--winter-ice-face) 45%, var(--winter-ice-shadow));
+      }
+      .winter-ice-corner[data-corner="top-left"]::after {
+        inset: 15% 47% 8% 11%;
+        clip-path: polygon(0 0, 90% 0, 75% 25%, 54% 97%, 43% 34%, 29% 68%, 19% 30%);
+        background: linear-gradient(120deg, transparent, var(--winter-ice-light));
+      }
+      .winter-ice-corner[data-corner="top-right"] { inset: 0 0 auto auto; }
+      .winter-ice-corner[data-corner="top-right"]::before {
+        inset: 36% -5% 0 15%;
+        background: var(--winter-ice-facet);
+        clip-path: polygon(47% 0, 100% 2%, 100% 72%, 74% 100%, 62% 56%, 29% 70%, 38% 30%, 4% 21%);
+      }
+      .winter-ice-corner[data-corner="top-right"]::after {
+        inset: 55% 42% 5% 6%;
+        background: var(--winter-ice-facet);
+        clip-path: polygon(46% 6%, 89% 30%, 92% 63%, 55% 96%, 15% 63%, 14% 36%);
+        transform: rotate(-16deg);
+      }
+      .winter-ice-corner[data-corner="bottom-left"] { inset: auto auto 0 0; }
+      .winter-ice-corner[data-corner="bottom-left"]::before {
+        inset: 31% -16% 0 46%;
+        clip-path: polygon(0 33%, 22% 12%, 52% 10%, 91% 35%, 100% 61%, 89% 79%, 68% 100%, 0 100%);
+        background: radial-gradient(ellipse at 25% 31%, var(--winter-ice-light), var(--winter-ice-face) 66%, var(--winter-ice-shadow));
+      }
+      .winter-ice-corner[data-corner="bottom-left"]::after {
+        inset: 40% -8% 3% 46%;
+        clip-path: polygon(0 43%, 18% 31%, 42% 40%, 62% 16%, 82% 26%, 63% 20%, 46% 43%,
+          58% 63%, 86% 53%, 59% 67%, 68% 88%, 54% 68%, 37% 78%, 51% 65%, 41% 45%, 18% 36%, 0 49%);
+        background: var(--winter-ice-light);
+      }
+      .winter-ice-corner[data-corner="bottom-right"] { inset: auto 0 0 auto; }
+      .winter-ice-corner[data-corner="bottom-right"]::before {
+        inset: 0 0 0 2%;
+        background: var(--winter-ice-facet);
+        clip-path: polygon(0 100%, 13% 54%, 28% 49%, 37% 68%, 40% 31%, 57% 11%, 72% 30%,
+          78% 56%, 87% 31%, 100% 45%, 100% 100%);
+      }
+      .winter-ice-corner[data-corner="bottom-right"]::after {
+        inset: 32% 0 -10% 42%;
+        background: linear-gradient(130deg, var(--winter-ice-light), var(--winter-ice-face) 63%, var(--winter-ice-shadow) 64%);
+        clip-path: polygon(0 100%, 15% 47%, 34% 35%, 47% 65%, 67% 9%, 100% 28%, 100% 100%);
+      }
+      @media (max-width: 640px) {
+        .winter-ice-corner { opacity: .45; }
+      }
       #dsh-winter-snow .winter-storm {
         display: none;
         inset: 0;
         width: 100%;
         height: 100%;
+        transform: translateZ(0);
       }
       /* No CSS filter here on purpose: the canvas is repainted every frame, and a
          filter would be re-run for all of them (and again for every scroll
@@ -624,6 +1185,8 @@ window.__ModuleLoader__.load({
       }
       @media (forced-colors: active) {
         #dsh-winter-snow { display: none; }
+        body:has([data-composer-card]) .winter-ice-corners { display: none; }
+        body [class$="_userStack"] > :is([class$="_bubble"], [data-message-bubble])::after { display: none; }
         #dsh-winter-snowman-layer { display: none; }
         body [data-composer-card]::before { display: none; }
         body [data-composer-card] {
@@ -1176,27 +1739,160 @@ window.__ModuleLoader__.load({
       .winter-snowman-stage[data-dragging] .winter-snowman { transition: none; }
       }
       .dsh-winter-snow-setting {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 10px;
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 14px;
+        background: var(--winter-candy-stripe) top / 100% 3px no-repeat,
+          var(--dsw-alias-bg-module-platform);
+        color: var(--dsw-alias-label-primary);
+      }
+      .winter-studio-title {
+        grid-column: 1 / -1;
+        margin: 2px 0 0;
+        font-size: 1.08em;
+      }
+      .winter-studio-card {
+        display: grid;
+        align-content: start;
+        justify-items: start;
+        gap: 8px;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 11px;
+        background: var(--dsw-alias-bg-layer-1);
+      }
+      .winter-studio-card h3 {
+        margin: 0;
+        font-size: .95em;
+      }
+      .winter-studio-preview {
+        position: relative;
+        align-self: start;
+        width: 100%;
+        height: 92px;
+        overflow: hidden;
+        border-radius: 8px;
+        background:
+          var(--winter-photo, linear-gradient(transparent, transparent)) center / cover,
+          conic-gradient(from 142deg at 28% 22%, var(--winter-snowcap) 0 36deg,
+            var(--winter-mountain) 36deg 77deg, transparent 77deg),
+          conic-gradient(from 137deg at 68% 36%, var(--winter-snowcap) 0 44deg,
+            var(--winter-mountain-shade) 44deg 84deg, transparent 84deg),
+          radial-gradient(ellipse at 62% 0%, var(--winter-glass-pool), transparent 70%),
+          var(--winter-sky);
+      }
+      .winter-studio-preview::after {
+        content: "";
+        position: absolute;
+        inset: 71% -4% -15%;
+        border-radius: 50% 52% 0 0;
+        background: var(--winter-snowcap);
+      }
+      .winter-studio-preview .winter-snowman {
+        inset: auto 16% 15px auto;
+        width: 32px;
+        height: 48px;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .winter-studio-preview::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background-image: radial-gradient(circle, #fff 0 1px, transparent 1.6px),
+          radial-gradient(circle, #fff9 0 1px, transparent 1.5px);
+        background-size: 31px 29px, 47px 37px;
+        pointer-events: none;
+      }
+      .winter-studio-preview[data-mode="off"]::before { display: none; }
+      .winter-studio-quality {
+        display: grid;
+        justify-items: start;
+        gap: 5px;
+        width: 100%;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .winter-studio-preview[data-mode="animated"]::before {
+          animation: winter-preview-snow 3.6s linear infinite;
+        }
+      }
+      @keyframes winter-preview-snow {
+        to { background-position: 31px 29px, 47px 37px; }
+      }
+      .winter-studio-range { grid-column: 1 / -1; }
+      .winter-range-heading,
+      .winter-range-label {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 8px 16px;
-        padding: 10px 12px;
-        border-inline-start: 3px solid var(--winter-red-bright);
+        gap: 4px 10px;
+        width: 100%;
+      }
+      .winter-range-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        width: 100%;
+        margin: 0;
+      }
+      .winter-range-stats div {
+        padding: 5px 9px;
         border-radius: 8px;
-        background: var(--winter-red-glow);
-        font-weight: 500;
-        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-bg-module-platform);
+      }
+      .winter-range-stats dt,
+      .winter-range-label {
+        color: var(--dsw-alias-label-secondary);
+        font-size: .85em;
+      }
+      .winter-range-stats dd {
+        margin: 0;
+        color: var(--winter-red-focus);
+        font-size: 1.35em;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .winter-range-progress {
+        width: 100%;
+        height: 8px;
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--dsw-alias-bg-module-platform);
+        accent-color: var(--winter-red-bright);
+      }
+      .winter-range-progress::-webkit-progress-bar {
+        background: var(--dsw-alias-bg-module-platform);
+      }
+      .winter-range-progress::-webkit-progress-value {
+        background: linear-gradient(90deg, var(--winter-red-bright), var(--winter-red-focus));
+      }
+      .winter-range-progress::-moz-progress-bar {
+        background: linear-gradient(90deg, var(--winter-red-bright), var(--winter-red-focus));
+      }
+      @media (forced-colors: active) {
+        .winter-range-progress { appearance: auto; }
       }
       .dsh-winter-snow-hint {
-        flex-basis: 100%;
-        margin-block-start: -2px;
+        margin: 0;
         color: var(--dsw-alias-label-tertiary);
         font-size: .85em;
         font-weight: 400;
       }
       .dsh-winter-snow-options {
         display: inline-flex;
+        flex-wrap: wrap;
         gap: 2px;
         padding: 3px;
         border: 1px solid var(--dsw-alias-border-l1);
@@ -1212,7 +1908,7 @@ window.__ModuleLoader__.load({
         gap: 7px;
         border: 1px solid transparent;
         border-radius: 8px;
-        padding: 5px 10px;
+        padding: 5px 7px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
@@ -1240,7 +1936,6 @@ window.__ModuleLoader__.load({
         display: inline-flex;
         align-items: center;
         flex-wrap: wrap;
-        flex-basis: 100%;
         gap: 4px 8px;
       }
       .dsh-winter-bg-label {
@@ -1251,6 +1946,7 @@ window.__ModuleLoader__.load({
       .dsh-winter-bg-actions {
         display: inline-flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 2px;
         padding: 2px;
         border: 1px solid var(--dsw-alias-border-l1);
@@ -1279,14 +1975,6 @@ window.__ModuleLoader__.load({
         cursor: default;
       }
       .dsh-winter-bg-input { display: none; }
-      .dsh-winter-bg-thumb {
-        width: 34px;
-        height: 22px;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 5px;
-        object-fit: cover;
-        box-shadow: 0 1px 2px rgb(10 27 48 / .18);
-      }
       .dsh-winter-bg-note {
         flex-basis: 100%;
         color: var(--dsw-alias-label-tertiary);
@@ -1295,6 +1983,322 @@ window.__ModuleLoader__.load({
       .dsh-winter-bg-note[data-tone="error"] {
         color: var(--winter-red-bright);
       }
+      .winter-project-launch {
+        flex: none;
+        padding: 1px 8px;
+        border: 1px solid var(--winter-ice-edge);
+        border-radius: 999px;
+        background: var(--winter-ice-wash);
+        color: var(--winter-ice-ink);
+        font: inherit;
+        font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .winter-project {
+        box-sizing: border-box;
+        height: 100%;
+        min-height: 0;
+        overflow: auto;
+        padding: 12px;
+        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-bg-base);
+      }
+      .winter-project h2, .winter-project h3, .winter-project p { margin: 0; }
+      .winter-project h2 { font-size: 1.08em; overflow-wrap: anywhere; }
+      .winter-project h3 { font-size: .95em; }
+      .winter-project-header, .winter-project-section {
+        display: grid;
+        gap: 8px;
+        margin-block-end: 10px;
+        padding: 10px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 10px;
+        background: var(--dsw-alias-bg-layer-1);
+      }
+      .winter-project-header {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding-inline-end: 54px;
+        border-color: var(--winter-ice-edge);
+        background: radial-gradient(ellipse at 100% 0%, var(--winter-ice-wash), transparent 75%),
+          var(--dsw-alias-bg-layer-1);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--winter-ice-light) 55%, transparent);
+      }
+      .winter-project-header::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -7px -4px auto auto;
+        width: 72px;
+        height: 72px;
+        pointer-events: none;
+        background: var(--winter-ice-facet);
+        clip-path: polygon(37% 0, 100% 0, 100% 59%, 72% 92%, 42% 69%, 42% 51%, 15% 38%, 18% 15%);
+        opacity: .68;
+      }
+      .winter-project-header .winter-range-stats dd { color: var(--winter-ice-ink); }
+      .winter-project-path, .winter-project p {
+        color: var(--dsw-alias-label-secondary);
+        font-size: .85em;
+        overflow-wrap: anywhere;
+      }
+      .winter-project-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+      .winter-project button {
+        min-width: 0;
+        padding: 4px 7px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 7px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      .winter-project-launch:hover, .winter-project button:hover,
+      .winter-project button[aria-pressed="true"] {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .winter-project-launch:focus-visible, .winter-project button:focus-visible {
+        outline: 2px solid var(--dsw-alias-state-business-primary);
+        outline-offset: 2px;
+      }
+      .winter-project dl, .winter-project ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .winter-project ul { display: grid; gap: 4px; }
+      .winter-project li button { width: 100%; text-align: start; }
+      .winter-project-type {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 8px;
+        align-items: center;
+        overflow-wrap: anywhere;
+      }
+      .winter-type-track {
+        grid-column: 1 / -1;
+        height: 5px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-module-platform);
+      }
+      .winter-type-track > span {
+        display: block;
+        height: 100%;
+        min-width: 2px;
+        background: linear-gradient(90deg, var(--winter-ice-shadow), var(--winter-ice-face));
+      }
+      .winter-project-entry {
+        display: flex;
+        align-items: start;
+        gap: 8px;
+        overflow-wrap: anywhere;
+      }
+      .winter-project-entry-icon {
+        flex: none;
+        width: 13px;
+        height: 14px;
+        margin-block-start: .15em;
+        background: var(--winter-ice-facet);
+        clip-path: var(--winter-small-crystal);
+      }
+      .winter-project-entry[data-entry-kind="directory"] .winter-project-entry-icon {
+        background: linear-gradient(155deg, var(--winter-ice-light), var(--winter-ice-face) 52%, var(--winter-ice-shadow));
+        clip-path: polygon(0 19%, 43% 19%, 54% 33%, 100% 33%, 94% 90%, 5% 90%);
+      }
+      .winter-project-entry[data-entry-kind="file"] .winter-project-entry-icon {
+        clip-path: polygon(18% 2%, 62% 2%, 87% 25%, 87% 98%, 18% 98%);
+      }
+      .winter-project button.winter-project-entry:hover,
+      .winter-project button.winter-project-entry:focus-visible {
+        background-image: var(--winter-component-frost);
+      }
+      .winter-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        height: 100%;
+        background: var(--dsw-alias-bg-base);
+      }
+      .winter-panel .winter-project { flex: 1; height: auto; }
+      .winter-panel-switch {
+        margin: 8px 12px 0;
+        align-self: start;
+        border-color: var(--winter-ice-edge);
+        background: var(--winter-ice-wash);
+      }
+      .winter-panel-switch button[aria-pressed="true"] {
+        border-color: var(--winter-ice-edge);
+        color: var(--winter-ice-ink);
+      }
+      .winter-runtime .winter-range-stats dd { font-size: 1.1em; }
+      .winter-runtime .winter-project-section { margin-block-end: 12px; }
+      .winter-runtime-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin-bottom: 10px;
+        padding: 5px;
+        border-radius: 9px;
+        background: var(--dsw-alias-bg-base);
+      }
+      .winter-runtime-section { scroll-margin-top: 54px; }
+      .winter-run-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .winter-run-summary button {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-content: start;
+        gap: 3px 8px;
+        min-width: 0;
+        padding: 8px 9px;
+        text-align: start;
+        border-block-start: 2px solid var(--run-card-accent);
+        background: linear-gradient(150deg, color-mix(in srgb, var(--run-card-accent) 12%, transparent), transparent 72%),
+          var(--dsw-alias-bg-layer-2);
+        --run-card-accent: var(--dsw-alias-state-business-primary);
+      }
+      .winter-run-summary button[data-summary="slowest"] { --run-card-accent: #b57940; }
+      .winter-run-summary button[data-summary="output"] { --run-card-accent: #8871c9; }
+      .winter-run-summary button[data-summary="issue"] { --run-card-accent: var(--winter-red-bright); }
+      .winter-run-card-title, .winter-run-card-detail {
+        min-width: 0;
+        color: var(--dsw-alias-label-secondary);
+        font-size: .88em;
+        overflow-wrap: anywhere;
+      }
+      .winter-run-card-figure, .winter-run-card-detail { grid-column: 1 / -1; }
+      .winter-run-card-figure { font-size: 1.2em; font-variant-numeric: tabular-nums; }
+      .winter-run-card-arrow { color: var(--dsw-alias-label-secondary); }
+      .winter-runtime-hero {
+        display: grid;
+        gap: 2px;
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: linear-gradient(125deg, var(--winter-sky), var(--dsw-alias-bg-module-platform));
+        font-variant-numeric: tabular-nums;
+      }
+      .winter-runtime-hero strong { font-size: 1.4em; overflow-wrap: anywhere; }
+      .winter-billing summary, .winter-trace-row summary { cursor: pointer; }
+      .winter-billing-fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+        gap: 7px;
+        margin: 7px 0;
+      }
+      .winter-billing-fields label { display: grid; gap: 3px; min-width: 0; }
+      .winter-billing-fields :is(input, select), .winter-trace-sort {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: 4px 6px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 6px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: inherit;
+        font: inherit;
+      }
+      .winter-trace-sort { width: auto; }
+      .winter-traffic-strip {
+        display: flex;
+        width: 100%;
+        height: 9px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-module-platform);
+      }
+      .winter-runtime [data-bucket="uncached"] { --winter-bucket: #599fcb; }
+      .winter-runtime [data-bucket="cacheRead"] { --winter-bucket: #3c9a95; }
+      .winter-runtime [data-bucket="cacheWrite"] { --winter-bucket: #8b79cc; }
+      .winter-runtime [data-bucket="output"] { --winter-bucket: var(--winter-red-bright); }
+      .winter-traffic-strip > span { background: var(--winter-bucket); }
+      .winter-traffic-key dt::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-inline-end: 5px;
+        border-radius: 2px;
+        background: var(--winter-bucket);
+      }
+      .winter-runtime .winter-range-progress { margin: 0; }
+      .winter-context-usage {
+        display: grid;
+        gap: 7px;
+        padding: 9px 10px;
+        border: 1px solid color-mix(in srgb, var(--winter-context-ink) 25%, transparent);
+        border-radius: 8px;
+        color: var(--winter-context-ink);
+        background: radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--winter-context-spark) 46%, transparent), transparent 65%),
+          var(--winter-context-surface);
+      }
+      .winter-context-usage .winter-range-label { color: inherit; }
+      .winter-context-usage .winter-range-label strong { font-variant-numeric: tabular-nums; }
+      .winter-context-usage .winter-range-progress { accent-color: var(--winter-context-ink); }
+      .winter-context-usage .winter-range-progress::-webkit-progress-value { background: var(--winter-context-fill); }
+      .winter-context-usage .winter-range-progress::-moz-progress-bar { background: var(--winter-context-fill); }
+      .winter-trace-list {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .winter-trace-row {
+        display: grid;
+        gap: 4px;
+        padding: 5px 7px 6px 10px;
+        border-inline-start: 3px solid var(--dsw-alias-border-l3);
+        border-radius: 5px;
+        background: var(--dsw-alias-bg-module-platform);
+      }
+      .winter-trace-row[data-event="model"] { border-inline-start-color: var(--dsw-alias-state-business-primary); }
+      .winter-trace-row[data-event="tool"] { border-inline-start-color: #3c9a95; }
+      .winter-trace-row[data-state="failed"] { border-inline-start-color: var(--winter-red-bright); }
+      .winter-trace-row strong { overflow-wrap: anywhere; font-size: .92em; }
+      .winter-trace-row[data-state="failed"] .winter-trace-detail { color: var(--winter-red-focus); }
+      .winter-trace-axis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        color: var(--dsw-alias-label-secondary);
+        font-size: .8em;
+      }
+      .winter-trace-axis span:last-child { justify-self: end; }
+      .winter-trace-meter {
+        display: block;
+        height: 5px;
+        margin-top: 5px;
+        background: var(--dsw-alias-bg-layer-2);
+        border-radius: 999px;
+      }
+      .winter-trace-meter > span {
+        display: block;
+        height: 100%;
+        margin-inline-start: var(--trace-offset);
+        width: var(--trace-span);
+        min-width: 2px;
+        border-radius: 999px;
+        background: var(--dsw-alias-state-business-primary);
+      }
+      .winter-trace-row[data-event="tool"] .winter-trace-meter > span { background: #3c9a95; }
+      .winter-trace-row[data-state="failed"] .winter-trace-meter > span { background: var(--winter-red-bright); }
+      .winter-trace-row[data-state="running"] .winter-trace-meter > span { opacity: .62; }
+      .winter-runtime dl.winter-trace-details {
+        display: grid;
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        gap: 4px 9px;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--dsw-alias-border-l1);
+        font-size: .85em;
+      }
+      .winter-trace-details dt { color: var(--dsw-alias-label-secondary); }
+      .winter-trace-details dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
     `
 
     // The light theme tints the falling snow to a muted blue grey. It used to do
@@ -1307,13 +2311,14 @@ window.__ModuleLoader__.load({
       const sr = r * 0.48
       const sg = g * 0.48
       const sb = b * 0.48
-      const clamp = value => Math.max(0, Math.min(255, Math.round(value)))
       return [
-        clamp(1.787 * sr - 0.715 * sg - 0.072 * sb),
-        clamp(-0.213 * sr + 1.285 * sg - 0.072 * sb),
-        clamp(-0.213 * sr - 0.715 * sg + 1.928 * sb),
-      ]
+        1.787 * sr - 0.715 * sg - 0.072 * sb,
+        -0.213 * sr + 1.285 * sg - 0.072 * sb,
+        -0.213 * sr - 0.715 * sg + 1.928 * sb,
+      ].map(value => clamp(Math.round(value), 0, 255))
     }
+
+    const crystalBranches = [[13, 8], [23, 10], [34, 5]]
 
     function drawCrystal(canvas, size, angle, lineWidth = 0.88, ink = '#e2f6ff') {
       canvas.width = canvas.height = size * 2
@@ -1326,9 +2331,9 @@ window.__ModuleLoader__.load({
       brush.lineWidth = lineWidth
       brush.lineCap = 'round'
       brush.lineJoin = 'round'
+      brush.beginPath()
       for (let arm = 0; arm < 6; arm++) {
         brush.rotate(Math.PI / 3)
-        brush.beginPath()
         brush.moveTo(0, -7)
         brush.lineTo(0, -45)
         brush.moveTo(-3, -39)
@@ -1337,180 +2342,244 @@ window.__ModuleLoader__.load({
         brush.moveTo(-6, -4)
         brush.lineTo(0, -7)
         brush.lineTo(6, -4)
-        for (const [stem, width] of [[13, 8], [23, 10], [34, 5]]) {
+        for (const [stem, width] of crystalBranches) {
           brush.moveTo(-width, -stem - width)
           brush.lineTo(0, -stem)
           brush.lineTo(width, -stem - width)
         }
-        brush.stroke()
       }
+      brush.stroke()
     }
 
     const snowDepths = [
-      { count: 155, minSize: 0.8, maxSize: 2.7, fall: 46, wind: 0.68, opacity: 0.38 },
-      { count: 48, minSize: 4, maxSize: 24, fall: 86, wind: 1.05, opacity: 0.62 },
-      { count: 15, minSize: 25, maxSize: 88, fall: 160, wind: 1.55, opacity: 0.55 },
+      { count: 106, minSize: 0.8, maxSize: 2.7, fall: 46, wind: 0.68, opacity: 0.38 },
+      { count: 36, minSize: 4, maxSize: 24, fall: 86, wind: 1.05, opacity: 0.62 },
+      { count: 12, minSize: 25, maxSize: 88, fall: 160, wind: 1.55, opacity: 0.55 },
     ]
+    const snowTrailWidths = [0.55, 0.87, 1.25]
+    const snowCrystalOpacity = [0.94, 1.0, 1.06]
+    const snowSpriteSize = 96
+    // A snow crystal repeats every 60 degrees.
+    const snowSpriteAngles = 12
+    const snowSpriteRate = snowSpriteAngles * 3 / Math.PI
+    const snowPresets = {
+      smooth: { label: 'snowSmooth', fps: 20, pixels: 650_000, ratio: .75, density: .65 },
+      balanced: { label: 'snowBalanced', fps: 30, pixels: 1_250_000, ratio: 1, density: 1 },
+      detailed: { label: 'snowDetailed', fps: 45, pixels: 2_400_000, ratio: 1.35, density: 1.3 },
+    }
+    const defaultSnowPreset = 'balanced'
 
-    function createSnowstorm(canvas) {
+    function createSnowstorm(canvas, initialPreset = snowPresets[defaultSnowPreset]) {
       const brush = canvas.getContext('2d')
-      if (!brush) return { setMode() {}, dispose() {} }
+      const inactive = { setMode() {}, setPreset() {}, dispose() {} }
+      if (!brush) return inactive
 
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
       const crystal = document.createElement('canvas')
+      const atlas = document.createElement('canvas')
       const haze = document.createElement('canvas')
-      crystal.width = 0
+      const atlasBrush = atlas.getContext('2d')
+      const hazeBrush = haze.getContext('2d')
+      if (!atlasBrush || !hazeBrush) return inactive
+      atlas.width = snowSpriteSize * snowSpriteAngles
+      atlas.height = haze.width = haze.height = snowSpriteSize
+
       let mode = 'static'
+      let preset = initialPreset
+      let drawnPreset = null
       let frame = null
       let previousTime = null
+      let nextPaint = 0
+      let cadence = 0
       let elapsed = 2.5
       let width = 0
       let height = 0
-      let flakes = []
-      let skip = 0
-      let dark = document.body.hasAttribute('data-ds-dark-theme')
-      const ink = { line: '#dcf5ff', crystal: '#e2f6ff', haze: [] }
+      let needsResize = true
+      let trails = []
+      let crystalBands = []
+      let dark = null
+      let lineInk = ''
 
-      function pickInk() {
+      function updateSprites() {
         const next = document.body.hasAttribute('data-ds-dark-theme')
-        if (next === dark && ink.haze.length) return
+        if (next === dark) return
         dark = next
-        const rgb = (values, alpha) => (alpha === undefined
-          ? `rgb(${values.join(' ')})`
-          : `rgb(${values.join(' ')} / ${alpha})`)
-        ink.line = rgb(stormInk([0xdc, 0xf5, 0xff], dark))
-        ink.crystal = rgb(stormInk([0xe2, 0xf6, 0xff], dark))
-        ink.haze = [
-          [0, rgb(stormInk([227, 249, 255], dark), '.7')],
-          [0.28, rgb(stormInk([214, 243, 255], dark), '.26')],
-          [1, rgb(stormInk([206, 238, 255], dark), '0')],
-        ]
-        crystal.width = 0
+        const rgb = (color, alpha = 1) => `rgb(${stormInk(color, dark).join(' ')} / ${alpha})`
+        lineInk = rgb([220, 245, 255])
+        const crystalInk = rgb([226, 246, 255])
+        atlasBrush.clearRect(0, 0, atlas.width, atlas.height)
+        for (let index = 0; index < snowSpriteAngles; index++) {
+          drawCrystal(crystal, snowSpriteSize / 2, index * 60 / snowSpriteAngles, 1.8, crystalInk)
+          atlasBrush.drawImage(crystal, index * snowSpriteSize, 0)
+        }
+        const center = snowSpriteSize / 2
+        const glow = hazeBrush.createRadialGradient(center, center, 2, center, center, center)
+        glow.addColorStop(0, rgb([227, 249, 255], .7))
+        glow.addColorStop(.28, rgb([214, 243, 255], .26))
+        glow.addColorStop(1, rgb([206, 238, 255], 0))
+        hazeBrush.clearRect(0, 0, snowSpriteSize, snowSpriteSize)
+        hazeBrush.fillStyle = glow
+        hazeBrush.fillRect(0, 0, snowSpriteSize, snowSpriteSize)
       }
 
-      function buildSprites() {
-        if (crystal.width) return
-        drawCrystal(crystal, 96, 0, 1.8, ink.crystal)
-        haze.width = haze.height = 96
-        const glow = haze.getContext('2d')
-        const gradient = glow.createRadialGradient(48, 48, 2, 48, 48, 48)
-        for (const [offset, color] of ink.haze) gradient.addColorStop(offset, color)
-        glow.fillStyle = gradient
-        glow.fillRect(0, 0, 96, 96)
+      function flagResize() {
+        needsResize = true
       }
 
       function resize() {
-        if (frame === null) return
-        width = canvas.clientWidth
-        height = canvas.clientHeight
-        if (!width || !height) return
-        // Cap the backing store on large and high-DPI displays.
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(3_500_000 / (width * height)))
-        canvas.width = Math.round(width * ratio)
-        canvas.height = Math.round(height * ratio)
-        brush.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
+        const nextWidth = canvas.clientWidth
+        const nextHeight = canvas.clientHeight
+        if (!nextWidth || !nextHeight) return false
+        needsResize = false
+        const ratio = Math.min(window.devicePixelRatio || 1, preset.ratio, Math.sqrt(preset.pixels / (nextWidth * nextHeight)))
+        const pixelWidth = Math.max(1, Math.floor(nextWidth * ratio))
+        const pixelHeight = Math.max(1, Math.floor(nextHeight * ratio))
+        if (drawnPreset === preset && width === nextWidth && height === nextHeight
+          && canvas.width === pixelWidth && canvas.height === pixelHeight) return true
 
-        const density = Math.min(1.55, Math.max(0.48, width * height / 840_000))
-        flakes = snowDepths.flatMap((depth, layer) => (
-          Array.from({ length: Math.round(depth.count * density) }, (_, index) => ({
-            layer,
-            depth,
-            x: Math.random() * width,
-            y: Math.random() * height,
-            size: depth.minSize + Math.random() ** 1.2 * (depth.maxSize - depth.minSize),
-            speed: 0.72 + Math.random() * 0.68,
-            phase: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 1.5,
-            diffuse: layer === 2 && index % 3 === 0,
-          }))
-        ))
+        drawnPreset = preset
+        width = nextWidth
+        height = nextHeight
+        canvas.width = pixelWidth
+        canvas.height = pixelHeight
+        brush.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0)
+        brush.lineCap = 'round'
+
+        const density = clamp(width * height / 840_000, .45, 1.35) * preset.density
+        trails = snowTrailWidths.map(() => [])
+        crystalBands = snowDepths.slice(1).flatMap(depth => snowCrystalOpacity.map(alpha => ({
+          alpha: depth.opacity * alpha,
+          flakes: [],
+        })))
+        for (const [layer, depth] of snowDepths.entries()) {
+          const count = Math.round(depth.count * density)
+          for (let index = 0; index < count; index++) {
+            const phase = Math.random() * Math.PI * 2
+            const speed = .72 + Math.random() * .68
+            const flake = {
+              x: Math.random() * width,
+              y: Math.random() * height,
+              size: depth.minSize + Math.random() ** 1.2 * (depth.maxSize - depth.minSize),
+              fall: depth.fall * speed,
+              wind: depth.wind * speed,
+              swaySin: Math.sin(phase) * (8 + layer * 12),
+              swayCos: Math.cos(phase) * (8 + layer * 12),
+              rotation: phase * snowSpriteRate,
+              spin: (Math.random() - .5) * 1.5 * snowSpriteRate,
+              diffuse: layer === 2 && index % 3 === 0,
+            }
+            if (layer === 0) trails[index % trails.length].push(flake)
+            else {
+              const bands = snowCrystalOpacity.length
+              const speedBand = Math.min(bands - 1, Math.floor((speed - .72) / .68 * bands))
+              crystalBands[(layer - 1) * bands + speedBand].flakes.push(flake)
+            }
+          }
+        }
+        return true
+      }
+
+      function move(flake, horizontal, vertical, delta) {
+        flake.x += horizontal * delta
+        flake.y += vertical * delta
+        if (flake.x > width + flake.size) flake.x = -flake.size
+        if (flake.y > height + flake.size) {
+          flake.y = -flake.size
+          flake.x = Math.random() * width
+        }
       }
 
       function drawFrame(time) {
-        if (document.body.hasAttribute('data-ds-dark-theme') !== dark) {
-          pickInk()
-          buildSprites()
+        frame = window.requestAnimationFrame(drawFrame)
+        const interval = 1000 / preset.fps
+        if (interval !== cadence) {
+          cadence = interval
+          nextPaint = time
         }
-        // While the page scrolls, repaint the snow at a third of the rate: the
-        // backdrop of the glass card only has to be re-blurred when this layer
-        // changes, and the flakes still move at the same speed (the step is
-        // derived from the elapsed time, not from the frame count).
-        if (document.body.hasAttribute('data-winter-scroll') && skip++ % 3 !== 0) {
-          frame = window.requestAnimationFrame(drawFrame)
-          return
-        }
-        const delta = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05)
+        if (time + 0.9 < nextPaint) return
+        nextPaint = Math.max(nextPaint + interval, time + interval / 2)
+        if (needsResize && !resize()) return
+
+        updateSprites()
+        const delta = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, .12)
         previousTime = time
         elapsed += delta
-        const gust = (0.5 - 0.5 * Math.cos(elapsed * 0.72)) ** 2
-        const wind = 46 + gust * 160 + Math.sin(elapsed * 0.39) * 22
+        const gust = (0.5 - 0.5 * Math.cos(elapsed * .72)) ** 2
+        const wind = 46 + gust * 160 + Math.sin(elapsed * .39) * 22
+        const fall = 1 + gust * .35
+        const swaySin = Math.sin(elapsed * 1.45)
+        const swayCos = Math.cos(elapsed * 1.45)
+        const trail = .012 + gust * .023
         brush.clearRect(0, 0, width, height)
-        brush.fillStyle = ink.line
-        brush.strokeStyle = ink.line
+        brush.strokeStyle = lineInk
 
-        for (const flake of flakes) {
-          const { depth, size, speed, phase, layer } = flake
-          const horizontal = wind * depth.wind * speed + Math.sin(elapsed * 1.45 + phase) * (8 + layer * 12)
-          const vertical = depth.fall * speed * (1 + gust * 0.35)
-          flake.x += horizontal * delta
-          flake.y += vertical * delta
-
-          if (flake.x > width + size) flake.x = -size
-          if (flake.y > height + size) {
-            flake.y = -size
-            flake.x = Math.random() * width
-          }
-
-          brush.globalAlpha = depth.opacity * (0.72 + speed * 0.26)
-          if (layer === 0) {
-            const trail = 0.012 + gust * 0.023
-            brush.lineWidth = size * 0.54
-            brush.lineCap = 'round'
-            brush.beginPath()
+        // Keep the distant screen-wide layer to three strokes per paint.
+        for (let index = 0; index < trails.length; index++) {
+          brush.lineWidth = snowTrailWidths[index]
+          brush.globalAlpha = .27 + index * .045
+          brush.beginPath()
+          for (const flake of trails[index]) {
+            const horizontal = wind * flake.wind + swaySin * flake.swayCos + swayCos * flake.swaySin
+            const vertical = flake.fall * fall
+            move(flake, horizontal, vertical, delta)
             brush.moveTo(flake.x - horizontal * trail, flake.y - vertical * trail)
             brush.lineTo(flake.x, flake.y)
-            brush.stroke()
-          } else {
-            brush.save()
-            brush.translate(flake.x, flake.y)
-            brush.rotate(phase + elapsed * flake.spin)
-            brush.drawImage(flake.diffuse ? haze : crystal, -size / 2, -size / 2, size, size)
-            brush.restore()
+          }
+          brush.stroke()
+        }
+        for (const band of crystalBands) {
+          brush.globalAlpha = band.alpha
+          for (const flake of band.flakes) {
+            const horizontal = wind * flake.wind + swaySin * flake.swayCos + swayCos * flake.swaySin
+            move(flake, horizontal, flake.fall * fall, delta)
+            const { size, x, y } = flake
+            const left = x - size / 2
+            const top = y - size / 2
+            if (flake.diffuse) {
+              brush.drawImage(haze, left, top, size, size)
+            } else {
+              const angle = Math.floor(flake.rotation + flake.spin * elapsed) % snowSpriteAngles
+              const sprite = (angle + snowSpriteAngles) % snowSpriteAngles
+              brush.drawImage(atlas, sprite * snowSpriteSize, 0, snowSpriteSize, snowSpriteSize, left, top, size, size)
+            }
           }
         }
-        frame = window.requestAnimationFrame(drawFrame)
       }
 
       function syncPlayback() {
         if (mode === 'animated' && !motion.matches && !document.hidden) {
           if (frame !== null) return
-          pickInk()
-          buildSprites()
+          flagResize()
           frame = window.requestAnimationFrame(drawFrame)
-          resize()
         } else if (frame !== null) {
           window.cancelAnimationFrame(frame)
           frame = null
           previousTime = null
+          cadence = 0
           brush.clearRect(0, 0, width, height)
         }
       }
 
       motion.addEventListener('change', syncPlayback)
       document.addEventListener('visibilitychange', syncPlayback)
-      window.addEventListener('resize', resize)
+      window.addEventListener('resize', flagResize)
 
       return {
         setMode(value) {
           mode = value
           syncPlayback()
         },
+        setPreset(value) {
+          if (value === preset) return
+          preset = value
+          flagResize()
+        },
         dispose() {
           mode = 'static'
           syncPlayback()
           motion.removeEventListener('change', syncPlayback)
           document.removeEventListener('visibilitychange', syncPlayback)
-          window.removeEventListener('resize', resize)
+          window.removeEventListener('resize', flagResize)
         },
       }
     }
@@ -1543,6 +2612,19 @@ window.__ModuleLoader__.load({
       return layer
     }
 
+    function createIceCorners() {
+      const layer = document.createElement('div')
+      layer.className = 'winter-ice-corners'
+      layer.setAttribute('aria-hidden', 'true')
+      for (const position of ['top-left', 'top-right', 'bottom-left', 'bottom-right']) {
+        const corner = document.createElement('span')
+        corner.className = 'winter-ice-corner'
+        corner.dataset.corner = position
+        layer.append(corner)
+      }
+      return layer
+    }
+
     const quips = ['quip1', 'quip2', 'quip3', 'quip4', 'quip5']
     const hats = ['none', 'beanie', 'earmuffs']
     const scarves = ['red', 'moss', 'blue']
@@ -1553,11 +2635,14 @@ window.__ModuleLoader__.load({
     }
     const hatLines = { none: 'hatOff', beanie: 'hatOn', earmuffs: 'earmuffs' }
     const scarfLines = { red: 'scarfRed', moss: 'scarfMoss', blue: 'scarfBlue' }
+    const hatLabels = { none: 'hatNone', beanie: 'hatBeanie', earmuffs: 'hatEarmuffs' }
+    const scarfLabels = { red: 'colorRed', moss: 'colorMoss', blue: 'colorBlue' }
     const hitLines = ['hit1', 'hit2', 'hit3']
     const restHeight = 17
     const homeDock = { fx: 0.07, fy: restHeight }
     const dockKey = `${name}:snowman-dock`
     const hitsKey = `${name}:snowman-hits`
+    const bestStreakKey = `${name}:snowman-best-streak`
     const targetRadius = 27
 
     function clamp(value, min, max) {
@@ -1586,10 +2671,10 @@ window.__ModuleLoader__.load({
       return { ...homeDock }
     }
 
-    function readHits() {
+    function readScore(key) {
       try {
-        const value = Number.parseInt(window.localStorage.getItem(hitsKey) ?? '', 10)
-        return Number.isFinite(value) && value > 0 ? value : 0
+        const value = Number.parseInt(window.localStorage.getItem(key) ?? '', 10)
+        return Number.isSafeInteger(value) && value > 0 ? value : 0
       } catch {
         return 0
       }
@@ -1604,7 +2689,7 @@ window.__ModuleLoader__.load({
      * fixed layer positioned from the conversation surface, so the host layout
      * is never touched.
      */
-    function createSnowmanPlay(translate) {
+    function createSnowmanPlay(translate, notify) {
       const layer = document.createElement('div')
       layer.id = 'dsh-winter-snowman-layer'
       layer.hidden = true
@@ -1687,7 +2772,9 @@ window.__ModuleLoader__.load({
       let lastEggAt = Number.NEGATIVE_INFINITY
       let welcomeChecked = false
       let dock = readDock()
-      let hits = readHits()
+      let hits = readScore(hitsKey)
+      let bestStreak = readScore(bestStreakKey)
+      let rangeEnabled = readRangeEnabled()
       let streak = 0
       let lastHitAt = Number.NEGATIVE_INFINITY
       let lastMissLine = Number.NEGATIVE_INFINITY
@@ -1771,7 +2858,13 @@ window.__ModuleLoader__.load({
       }
 
       function dressHat(event) {
-        hatIndex = (hatIndex + 1) % hats.length
+        selectHat((hatIndex + 1) % hats.length)
+        if (event?.detail > 0) event.currentTarget.blur()
+      }
+
+      function selectHat(index) {
+        if (hatIndex === index) return
+        hatIndex = index
         const hat = hats[hatIndex]
         figure.dataset.hat = hat
         try {
@@ -1789,11 +2882,17 @@ window.__ModuleLoader__.load({
         }
         speak(hatLines[hat], 2400)
         holdWardrobe()
-        if (event?.detail > 0) event.currentTarget.blur()
+        notify()
       }
 
       function dressScarf(event) {
-        scarfIndex = (scarfIndex + 1) % scarves.length
+        selectScarf((scarfIndex + 1) % scarves.length)
+        if (event?.detail > 0) event.currentTarget.blur()
+      }
+
+      function selectScarf(index) {
+        if (scarfIndex === index) return
+        scarfIndex = index
         const scarf = scarves[scarfIndex]
         figure.dataset.scarf = scarf
         try {
@@ -1811,7 +2910,7 @@ window.__ModuleLoader__.load({
         paintScarfIcon()
         speak(scarfLines[scarf], 2400)
         holdWardrobe()
-        if (event?.detail > 0) event.currentTarget.blur()
+        notify()
       }
 
       function findStage() {
@@ -1976,7 +3075,7 @@ window.__ModuleLoader__.load({
 
       function ensureTarget() {
         targetPending = false
-        if (target || !surface || layer.hidden) return
+        if (!rangeEnabled || target || !surface || layer.hidden) return
         if (document.visibilityState !== 'visible') return
         const spot = pickTargetSpot(surface)
         if (!spot) return
@@ -1996,7 +3095,7 @@ window.__ModuleLoader__.load({
       }
 
       function scheduleTarget(delay = 900) {
-        if (targetPending) return
+        if (!rangeEnabled || targetPending) return
         targetPending = true
         later(() => {
           targetPending = false
@@ -2010,6 +3109,24 @@ window.__ModuleLoader__.load({
         target = null
         node.getAnimations().forEach(animation => animation.cancel())
         node.remove()
+      }
+
+      function toggleRange() {
+        rangeEnabled = !rangeEnabled
+        if (rangeEnabled) {
+          scheduleTarget(150)
+        } else {
+          streak = 0
+          lastHitAt = Number.NEGATIVE_INFINITY
+          clearTarget()
+        }
+        try {
+          if (rangeEnabled) window.localStorage.removeItem(rangeKey)
+          else window.localStorage.setItem(rangeKey, '1')
+        } catch {
+          // Apply the preference for this view even if storage is unavailable.
+        }
+        notify()
       }
 
       function scheduleHint() {
@@ -2254,6 +3371,7 @@ window.__ModuleLoader__.load({
           return
         }
         launch([x, y], (endX, endY) => {
+          if (!rangeEnabled) return
           if (target && Math.hypot(target.x - endX, target.y - endY) <= targetRadius) {
             hitTarget()
           } else {
@@ -2270,12 +3388,15 @@ window.__ModuleLoader__.load({
         hits += 1
         const now = performance.now()
         streak = now - lastHitAt < 3000 ? streak + 1 : 1
+        const newRecord = streak > bestStreak
+        if (newRecord) bestStreak = streak
         lastHitAt = now
         later(() => {
           if (performance.now() - lastHitAt > 3000) streak = 0
         }, 3100)
         try {
           window.localStorage.setItem(hitsKey, String(hits))
+          if (newRecord) window.localStorage.setItem(bestStreakKey, String(bestStreak))
         } catch {
           // The count lasts for this view when storage is unavailable.
         }
@@ -2296,6 +3417,7 @@ window.__ModuleLoader__.load({
         const line = milestone ? 'milestone' : hitLines[Math.min(hitLines.length - 1, streak - 1)]
         speak(line, 2400)
         scheduleTarget(1000 + Math.random() * 800)
+        notify()
         return true
       }
 
@@ -2520,6 +3642,7 @@ window.__ModuleLoader__.load({
       // A click on open snow is an aimed throw. Text, controls, popups and the
       // composer keep their own behaviour, and the host click is never consumed.
       function onSnowClick(event) {
+        if (!rangeEnabled) return
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
         if (!surface || layer.hidden) return
         if (performance.now() < suppressAim) return
@@ -2852,6 +3975,11 @@ window.__ModuleLoader__.load({
       connect()
 
       return {
+        getStatus: () => ({ hatIndex, scarfIndex, hits, bestStreak, rangeEnabled }),
+        selectHat,
+        selectScarf,
+        resetHome,
+        toggleRange,
         dispose() {
           clearTimeout(bubbleTimer)
           clearTimeout(hintTimer)
@@ -2890,9 +4018,28 @@ window.__ModuleLoader__.load({
 
     function readMode() {
       try {
-        return window.localStorage.getItem(storageKey) === 'animated' ? 'animated' : 'static'
+        const mode = window.localStorage.getItem(storageKey)
+        return snowModes.includes(mode) ? mode : 'static'
       } catch {
         return 'static'
+      }
+    }
+
+    function readSnowPreset() {
+      try {
+        const saved = window.localStorage.getItem(snowQualityKey)
+        if (Object.hasOwn(snowPresets, saved)) return saved
+      } catch {
+        // The default also works when browser storage is unavailable.
+      }
+      return defaultSnowPreset
+    }
+
+    function readRangeEnabled() {
+      try {
+        return window.localStorage.getItem(rangeKey) !== '1'
+      } catch {
+        return true
       }
     }
 
@@ -2968,18 +4115,583 @@ window.__ModuleLoader__.load({
       return smallest
     }
 
+    function ChoiceGroup({ label, choices, value, onChange, className = 'dsh-winter-snow-options' }) {
+      return createElement('div', { className, role: 'group', 'aria-label': label },
+        choices.map(([key, title]) => createElement('button', {
+          key, type: 'button', 'aria-pressed': value === key, onClick: () => onChange(key),
+        }, title)))
+    }
+
+    function MetricList({ items, className = 'winter-range-stats' }) {
+      return createElement('dl', { className }, items.filter(Boolean).map(([label, value, bucket]) =>
+        createElement('div', { key: label, 'data-bucket': bucket },
+          createElement('dt', null, label), createElement('dd', null, value))))
+    }
+
+    function projectFileType(name) {
+      const dot = name.lastIndexOf('.')
+      return dot > 0 && dot < name.length - 1 ? name.slice(dot).toLowerCase() : ''
+    }
+
+    function ProjectDirectory({ cwd, sessionId, tab, remote, t }) {
+      const [path, setPath] = useState('')
+      const [revision, setRevision] = useState(0)
+      const [listing, setListing] = useState(null)
+      const [selectedType, setSelectedType] = useState(null)
+      const [limit, setLimit] = useState(20)
+      const [previewError, setPreviewError] = useState(false)
+      const directory = path ? `${cwd.replace(/[\\/]+$/, '')}/${path}` : cwd
+
+      useEffect(() => {
+        const request = new AbortController()
+        async function load() {
+          try {
+            const result = await remote.workspaceFiles.list(sessionId, directory, request.signal)
+            if (!request.signal.aborted) setListing(result.ok ? result.value : false)
+          } catch {
+            if (!request.signal.aborted) setListing(false)
+          }
+        }
+        void load()
+        return () => request.abort()
+      }, [remote, sessionId, directory, revision])
+
+      function changeDirectory(next) {
+        setListing(null)
+        setSelectedType(null)
+        setPreviewError(false)
+        setLimit(20)
+        setPath(next)
+      }
+
+      function selectType(type) {
+        setSelectedType(type === selectedType ? null : type)
+        setLimit(20)
+      }
+
+      function openFile(name) {
+        const absolute = `${directory.replace(/[\\/]+$/, '')}/${name}`.replace(/\\/g, '/')
+        const encoded = absolute.split('/').map(part => encodeURIComponent(part).replace(/%3A/gi, ':')).join('/')
+        try {
+          tab.actions.openResource(`dsh-resource://file/session/${encodeURIComponent(sessionId)}/${encoded}`)
+          setPreviewError(false)
+        } catch {
+          setPreviewError(true)
+        }
+      }
+
+      const entries = listing?.entries ?? []
+      const folders = entries.filter(item => item.type === 'directory')
+      const files = entries.filter(item => item.type === 'file')
+      const typeCounts = new Map()
+      for (const file of files) {
+        const type = projectFileType(file.name)
+        typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1)
+      }
+      const commonTypes = [...typeCounts].sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b)).slice(0, 8)
+      const shown = selectedType === null
+        ? [...folders, ...files, ...entries.filter(item => item.type === 'other')]
+        : files.filter(item => projectFileType(item.name) === selectedType)
+      const rootName = cwd.split(/[\\/]/).filter(Boolean).at(-1) ?? cwd
+
+      return createElement('div', { className: 'winter-project' },
+        createElement('header', { className: 'winter-project-header' },
+          createElement('h2', null, rootName),
+          createElement('p', { className: 'winter-project-path', title: directory }, path || cwd),
+          createElement('div', { className: 'winter-project-actions' },
+            path && createElement('button', {
+              type: 'button',
+              onClick: () => changeDirectory(path.split('/').slice(0, -1).join('/')),
+            }, t('projectUp')),
+            createElement('button', {
+              type: 'button',
+              onClick: () => { setListing(null); setSelectedType(null); setRevision(value => value + 1) },
+            }, t('projectRefresh'))),
+          listing && createElement(MetricList, { items: [[t('projectFolders'), folders.length], [t('projectFiles'), files.length]] })),
+        listing === null && createElement('p', { role: 'status' }, t('projectLoading')),
+        listing === false && createElement('p', { role: 'status' }, t('projectError')),
+        listing && entries.length === 0 && createElement('p', null, t('projectEmpty')),
+        listing?.truncated && createElement('p', { role: 'status' }, t('projectTruncated')),
+        files.length > 0 && createElement('section', { className: 'winter-project-section' },
+          createElement('h3', null, t('projectTypes')),
+          createElement('ul', null, commonTypes.map(([type, count]) => createElement('li', { key: type },
+            createElement('button', {
+              type: 'button', className: 'winter-project-type',
+              'aria-pressed': selectedType === type, onClick: () => selectType(type),
+            }, createElement('span', null, type || t('projectNoExtension')), createElement('span', null, count),
+            createElement('span', { className: 'winter-type-track', 'aria-hidden': 'true' },
+              createElement('span', { style: { width: `${count / files.length * 100}%` } }))))))),
+        shown.length > 0 && createElement('section', { className: 'winter-project-section' },
+          createElement('div', { className: 'winter-range-heading' },
+            createElement('h3', null, t('projectEntries')),
+            selectedType !== null && createElement('button', { type: 'button', onClick: () => selectType(null) }, t('projectClear'))),
+          previewError && createElement('p', { role: 'status' }, t('projectPreviewError')),
+          createElement('ul', null, shown.slice(0, limit).map(item => {
+            const folder = item.type === 'directory'
+            const label = [createElement('span', {
+              key: 'icon', className: 'winter-project-entry-icon', 'aria-hidden': 'true',
+            }), createElement('span', { key: 'name' }, item.name)]
+            return createElement('li', { key: item.name }, item.type === 'other'
+              ? createElement('span', { className: 'winter-project-entry', 'data-entry-kind': item.type }, label)
+              : createElement('button', {
+                type: 'button', className: 'winter-project-entry', 'data-entry-kind': item.type,
+                onClick: () => folder ? changeDirectory(path ? `${path}/${item.name}` : item.name) : openFile(item.name),
+              }, label))
+          })),
+          shown.length > limit && createElement('button', {
+            type: 'button', onClick: () => setLimit(value => value + 20),
+          }, t('projectShowMore'))))
+    }
+
+    function runTraceRows(nodes, requests, runningCalls) {
+      const rows = []
+      const requestedSteps = new Set()
+      const compacted = new Set()
+      for (const request of requests) {
+        const isCompaction = request.purpose === 'compaction'
+        if (isCompaction) compacted.add(request.replacementSeq ?? request.resultSeq)
+        else requestedSteps.add(`${request.turn}:${request.step}`)
+        const route = request.providerMetadata ?? request.requestConfig
+        rows.push({
+          key: `request:${request.startSeq}`, type: 'model', title: isCompaction ? 'traceCompaction' : 'traceModel',
+          name: [route?.provider, route?.model].filter(Boolean).join(' / '),
+          state: request.status === 'error' ? 'failed' : request.status === 'running' ? 'running' : 'done',
+          start: request.startedAt, end: request.completedAt, usage: request.usage,
+          turn: request.turn, step: request.step,
+        })
+      }
+
+      const tools = [...runningCalls]
+      for (const node of nodes) {
+        if (node.kind === 'tool-result') {
+          tools.push(node)
+        } else if (node.kind === 'assistant' && !requestedSteps.has(`${node.turn}:${node.step}`)) {
+          const route = node.providerMetadata ?? node.requestConfig
+          rows.push({
+            key: `assistant:${node.seq}`, type: 'model', title: 'traceModel',
+            name: [route?.provider, route?.model].filter(Boolean).join(' / '),
+            state: node.interrupted ? 'stopped' : 'done',
+            start: node.timing?.stepStartTime, end: node.timing?.completedTime ?? node.time, usage: node.usage,
+            turn: node.turn, step: node.step,
+          })
+        } else if (node.kind === 'model-retry' || node.kind === 'turn-error'
+          || (node.kind === 'compaction' && !compacted.has(node.seq))) {
+          rows.push({
+            key: `event:${node.seq}`, type: 'signal',
+            title: node.kind === 'model-retry' ? 'traceRetry' : node.kind === 'turn-error' ? 'traceError' : 'traceCompaction',
+            state: node.code === 'INTERRUPTED' ? 'stopped' : node.kind === 'turn-error' ? 'failed' : null,
+            end: node.time, turn: node.turn, step: node.step,
+          })
+        }
+      }
+
+      const calls = new Map()
+      const visited = new Set()
+      while (tools.length) {
+        const tool = tools.pop()
+        if (visited.has(tool)) continue
+        visited.add(tool)
+        if (tool.subCalls) tools.push(...tool.subCalls)
+        const settled = tool.kind === 'tool-result'
+        if (!settled && calls.has(tool.callId)) continue
+        calls.set(tool.callId, {
+          key: `tool:${tool.callId}`, type: 'tool', title: 'traceTool', name: tool.name,
+          parentCallId: tool.parentCallId,
+          state: settled ? (tool.isError ? 'failed' : 'done') : tool.phase === 'preparing' ? 'preparing' : 'running',
+          start: settled ? tool.callTime : tool.time, end: settled ? tool.time : null, turn: tool.turn, step: tool.step,
+        })
+      }
+      for (const call of calls.values()) call.parentName = calls.get(call.parentCallId)?.name
+      return rows.concat([...calls.values()]).sort((a, b) => (b.start ?? b.end ?? 0) - (a.start ?? a.end ?? 0))
+    }
+
+    const runBuckets = ['uncached', 'cacheRead', 'cacheWrite', 'output']
+    const rateCurrencies = ['CNY', 'USD', 'EUR']
+    const turnUsageKeys = ['inputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'outputTokens']
+    const traceStates = {
+      preparing: 'tracePreparing', running: 'traceRunning', done: 'traceDone', failed: 'traceFailed', stopped: 'traceStopped',
+    }
+
+    function durationText(ms) {
+      if (ms < 1000) return `${Math.round(ms)} ms`
+      if (ms < 60000) return `${(ms / 1000).toFixed(1)} s`
+      return `${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s`
+    }
+
+    function traceDuration(row, end = row.end) {
+      return Number.isFinite(row.start) && Number.isFinite(end) ? Math.max(0, end - row.start) : null
+    }
+
+    function traceIssue(row) {
+      return row.state === 'failed' || row.state === 'stopped' || row.title === 'traceRetry'
+    }
+
+    function RuntimeSummary({ rows, showEvent, t }) {
+      const cards = useMemo(() => {
+        const active = rows.filter(row => row.state === 'running' || row.state === 'preparing')
+        const issues = rows.filter(traceIssue)
+        let slowest
+        let duration = 0
+        let largest
+        let output = 0
+        for (const row of rows) {
+          const elapsed = traceDuration(row)
+          if (elapsed !== null && elapsed > duration) {
+            slowest = row
+            duration = elapsed
+          }
+          const tokens = row.usage?.outputTokens
+          if (row.type === 'model' && Number.isFinite(tokens) && tokens > output) {
+            largest = row
+            output = tokens
+          }
+        }
+        return [
+          { kind: 'active', label: 'runActive', row: active[0], value: active.length.toLocaleString() },
+          { kind: 'slowest', label: 'runSlowest', row: slowest, value: durationText(duration) },
+          { kind: 'output', label: 'runMostOutput', row: largest, value: `${output.toLocaleString()} Token` },
+          { kind: 'issue', label: 'runLatestIssue', row: issues[0], value: issues.length.toLocaleString() },
+        ].filter(card => card.row)
+      }, [rows])
+
+      if (!cards.length) return null
+      return createElement('section', { className: 'winter-project-section' },
+        createElement('h3', null, t('runSummary')),
+        createElement('div', { className: 'winter-run-summary' }, cards.map(card => createElement('button', {
+          key: card.kind, type: 'button', 'data-summary': card.kind, onClick: () => showEvent(card.row.key),
+        }, createElement('span', { className: 'winter-run-card-title' }, t(card.label)),
+        createElement('span', { className: 'winter-run-card-arrow', 'aria-hidden': 'true' }, '↗'),
+        createElement('strong', { className: 'winter-run-card-figure' }, card.value),
+        createElement('span', { className: 'winter-run-card-detail' }, card.row.name || t(card.row.title))))))
+    }
+
+    function readBillingRates(key) {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+        return {
+          currency: rateCurrencies.includes(saved?.currency) ? saved.currency : 'CNY',
+          rates: runBuckets.map((_, index) => typeof saved?.rates?.[index] === 'string' ? saved.rates[index] : ''),
+        }
+      } catch {
+        return { currency: 'CNY', rates: runBuckets.map(() => '') }
+      }
+    }
+
+    function BillingEstimate({ counts, sessionId, t }) {
+      const storage = `${name}:billing:${sessionId}`
+      const [billing, setBilling] = useState(() => readBillingRates(storage))
+      const costs = counts.map((count, index) => {
+        if (count === 0) return 0
+        const rate = Number(billing.rates[index])
+        return billing.rates[index].trim() && Number.isFinite(rate) && rate >= 0 ? count / 1e6 * rate : NaN
+      })
+      const cost = costs.reduce((sum, value) => sum + value, 0)
+      const hasUsage = counts.some(value => value > 0)
+      const priceFormat = new Intl.NumberFormat(undefined, { style: 'currency', currency: billing.currency, maximumFractionDigits: 6 })
+      const amount = value => value > 0 && value < 0.000001
+        ? `< ${priceFormat.format(0.000001)}` : priceFormat.format(value)
+
+      function update(next) {
+        setBilling(next)
+        try {
+          window.localStorage.setItem(storage, JSON.stringify(next))
+        } catch {
+          // The estimate can still be used for this view when storage is unavailable.
+        }
+      }
+
+      return createElement('div', { className: 'winter-billing' },
+        createElement('div', { className: 'winter-runtime-hero' },
+          createElement('h3', null, t('billing')),
+          createElement('output', { 'aria-label': t('billing') }, hasUsage && Number.isFinite(cost)
+            ? createElement('strong', null, amount(cost))
+            : createElement('span', null, t(hasUsage ? 'billingMissing' : 'billingUnavailable')))),
+        createElement('details', null,
+          createElement('summary', null, t('billingRates')),
+          createElement('p', null, t('billingGuide')),
+          createElement('p', null, t('billingUnit')),
+          createElement('div', { className: 'winter-billing-fields' },
+            ...runBuckets.map((bucket, index) => createElement('label', { key: bucket },
+              createElement('span', null, t(bucket)),
+              createElement('input', {
+                type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: billing.rates[index],
+                onChange: event => update({ ...billing, rates: billing.rates.map((rate, position) =>
+                  position === index ? event.currentTarget.value : rate) }),
+              }),
+              hasUsage && counts[index] > 0 && Number.isFinite(costs[index]) && createElement('small', null, amount(costs[index])))),
+            createElement('label', null, t('billingCurrency'), createElement('select', {
+              value: billing.currency, onChange: event => update({ ...billing, currency: event.currentTarget.value }),
+            }, rateCurrencies.map(currency => createElement('option', { key: currency, value: currency }, currency))))),
+          createElement('p', null, t('privacyLocal'))))
+    }
+
+    function RuntimeTrace({ rows, available, sectionRef, selection, clearSelection, t }) {
+      const [filter, setFilter] = useState('all')
+      const [oldest, setOldest] = useState(false)
+      const [limit, setLimit] = useState(20)
+      const [now, setNow] = useState(() => Date.now())
+      const selectedElement = useRef(null)
+      const selected = selection && rows.find(row => row.key === selection.key)
+      const groupCounts = { all: rows.length, model: 0, tool: 0, signal: 0, issues: 0 }
+      for (const row of rows) {
+        groupCounts[row.type] += 1
+        if (traceIssue(row)) groupCounts.issues += 1
+      }
+      const filtered = rows.filter(row => filter === 'all' || row.type === filter || (filter === 'issues' && traceIssue(row)))
+      if (oldest) filtered.reverse()
+      const visible = selected ? [selected] : filtered.slice(0, limit)
+      const running = visible.some(row => row.state === 'running' && Number.isFinite(row.start))
+      useEffect(() => {
+        if (!running) return
+        setNow(Date.now())
+        const timer = window.setInterval(() => setNow(Date.now()), 1000)
+        return () => window.clearInterval(timer)
+      }, [running])
+
+      useEffect(() => {
+        const element = selectedElement.current
+        if (!selection || !element) return
+        const details = element.querySelector('details')
+        if (details) details.open = true
+        const focusTarget = details?.querySelector('summary') ?? element
+        focusTarget.focus({ preventScroll: true })
+        sectionRef.current?.scrollIntoView({ block: 'start' })
+      }, [selection, sectionRef])
+
+      function showGroup(type) {
+        clearSelection()
+        setFilter(type)
+        setLimit(20)
+      }
+
+      const stop = row => row.state === 'running' && Number.isFinite(row.start) ? Math.max(now, row.start) : row.end
+      const intervals = visible.map(row => {
+        const end = stop(row)
+        const start = row.start ?? row.end
+        return { start, end: end ?? start }
+      })
+      const timed = intervals.filter(interval => Number.isFinite(interval.start) && Number.isFinite(interval.end))
+      const axisStart = timed.reduce((first, span) => Math.min(first, span.start), Infinity)
+      const axisEnd = timed.reduce((last, span) => Math.max(last, span.end, span.start), axisStart)
+      const scale = Math.max(1, axisEnd - axisStart)
+      const clock = timestamp => new Date(timestamp).toLocaleTimeString()
+
+      return createElement('section', { className: 'winter-project-section winter-runtime-section', ref: sectionRef },
+        createElement('div', { className: 'winter-range-heading' },
+          createElement('h3', null, t('trace')),
+          selected ? createElement('button', { type: 'button', onClick: () => showGroup('all') }, t('runShowTrace'))
+            : rows.length > 0 && createElement('select', {
+            className: 'winter-trace-sort', 'aria-label': t('trace'), value: oldest ? 'oldest' : 'newest',
+            onChange: event => { setOldest(event.currentTarget.value === 'oldest'); setLimit(20) },
+          }, createElement('option', { value: 'newest' }, t('traceNewest')),
+          createElement('option', { value: 'oldest' }, t('traceOldest')))),
+        !selected && rows.length > 0 && createElement(ChoiceGroup, {
+          className: 'winter-project-actions', label: t('trace'), value: filter, onChange: showGroup,
+          choices: [['all', 'traceAll'], ['model', 'traceModel'], ['tool', 'traceTool'], ['signal', 'traceSignal'], ['issues', 'traceIssues']]
+            .map(([type, label]) => [type, `${t(label)} ${groupCounts[type]}`]),
+        }),
+        !selected && visible.length > 0 && createElement('p', null, t('traceScope')),
+        !selected && timed.length > 0 && createElement('div', { className: 'winter-trace-axis', 'aria-hidden': 'true' },
+          createElement('span', null, clock(axisStart)), createElement('span', null, clock(axisEnd))),
+        visible.length === 0 ? createElement('p', { role: 'status' }, t(!available ? 'traceUnavailable' : rows.length ? 'traceNoMatch' : 'traceEmpty'))
+          : createElement('ol', { className: 'winter-trace-list' }, visible.map((row, index) => {
+            const interval = intervals[index]
+            const duration = traceDuration(row, stop(row))
+            const detail = [row.state && t(traceStates[row.state]), row.parentCallId && t('traceChild'),
+              duration !== null && durationText(duration), Number.isFinite(interval.start) && clock(interval.start)]
+            const fields = [
+              ['traceTurn', row.turn], ['traceStep', row.step], ['traceParent', row.parentName],
+              ['traceStart', Number.isFinite(row.start) ? clock(row.start) : null],
+              ['traceEnd', Number.isFinite(row.end) ? clock(row.end) : null],
+              ...runBuckets.map((bucket, position) => {
+                const value = row.usage?.[turnUsageKeys[position]]
+                return [bucket, Number.isFinite(value) && value >= 0 ? `${value.toLocaleString()} Token` : null]
+              }),
+            ].filter(([, value]) => value !== undefined && value !== null && value !== '')
+            const title = createElement('strong', null, row.name ? `${t(row.title)} · ${row.name}` : t(row.title))
+            return createElement('li', {
+              key: row.key, className: 'winter-trace-row', 'data-event': row.type, 'data-state': row.state,
+              ref: selected ? selectedElement : undefined, tabIndex: selected ? -1 : undefined,
+            }, fields.length ? createElement('details', null, createElement('summary', null, title),
+              createElement('dl', { className: 'winter-trace-details' }, fields.flatMap(([label, value]) => [
+                createElement('dt', { key: `${label}:label` }, t(label)), createElement('dd', { key: `${label}:value` }, value),
+              ]))) : title,
+            createElement('p', { className: 'winter-trace-detail' }, detail.filter(Boolean).join(' · ')),
+            !selected && Number.isFinite(interval.start) && createElement('span', { className: 'winter-trace-meter', 'aria-hidden': 'true' },
+              createElement('span', { style: {
+                '--trace-offset': `${Math.min(99, (interval.start - axisStart) / scale * 100)}%`,
+                '--trace-span': `${Math.max(0, interval.end - interval.start) / scale * 100}%`,
+              } })))
+          })),
+        !selected && filtered.length > limit && createElement('div', { className: 'winter-project-actions' },
+          createElement('button', { type: 'button', onClick: () => setLimit(value => value + 20) }, t('traceOlder'))))
+    }
+
+    function contextTemperature(used, capacity) {
+      const percent = Math.min(100, Math.round(used / capacity * 100))
+      return { percent, tone: percent >= 85 ? 'hot' : percent >= 70 ? 'warm' : 'cold' }
+    }
+
+    function decorateComposerContext() {
+      const arcSelector = 'circle[stroke-dasharray]'
+      const buttonSelector = '[data-composer-dock] button[class$="_trigger"]'
+
+      function paint(button) {
+        // The native ring encodes its displayed percentage as arc length / circumference.
+        const dash = button.querySelector(arcSelector)?.getAttribute('stroke-dasharray') ?? ''
+        const [used, capacity] = dash.trim().split(/[\s,]+/).map(Number)
+        if (Number.isFinite(used) && used >= 0 && Number.isFinite(capacity) && capacity > 0) {
+          const { tone } = contextTemperature(used, capacity)
+          if (button.dataset.winterContext !== tone) button.dataset.winterContext = tone
+        } else {
+          delete button.dataset.winterContext
+        }
+      }
+
+      const observer = new MutationObserver(records => {
+        const buttons = new Set()
+        for (const record of records) {
+          const target = record.target instanceof Element ? record.target.closest(buttonSelector) : null
+          if (target) buttons.add(target)
+          for (const node of record.addedNodes) {
+            if (!(node instanceof Element)) continue
+            if (node.matches(buttonSelector)) buttons.add(node)
+            for (const button of node.querySelectorAll(buttonSelector)) buttons.add(button)
+          }
+        }
+        for (const button of buttons) paint(button)
+      })
+      document.querySelectorAll(buttonSelector).forEach(paint)
+      observer.observe(document.body, { subtree: true, childList: true, attributeFilter: ['stroke-dasharray'] })
+      return () => {
+        observer.disconnect()
+        document.querySelectorAll(`${buttonSelector}[data-winter-context]`).forEach(button => delete button.dataset.winterContext)
+      }
+    }
+
+    function RuntimePanel({ sessionId, useProjection, useTrajectory, useChat, t }) {
+      const usage = useProjection?.('tokenUsage')
+      const pressure = useProjection?.('contextPressure')
+      const stats = useProjection?.('sessionStats')
+      const requests = useTrajectory?.(snapshot => snapshot.requests)
+      const nodes = useChat?.(snapshot => snapshot.legacy?.nodes)
+      const calls = useChat?.(snapshot => snapshot.legacy?.runningCalls)
+      const trace = useMemo(() => runTraceRows(nodes ?? [], requests ?? [], calls ?? []), [nodes, requests, calls])
+      const usageSection = useRef(null)
+      const traceSection = useRef(null)
+      const [traceSelection, setTraceSelection] = useState(null)
+
+      const count = value => Number.isFinite(value) && value >= 0 ? value : 0
+      const counts = [usage?.uncachedInputTokens, usage?.cacheReadTokens, usage?.cacheWriteTokens, usage?.outputTokens].map(count)
+      const [uncached, read, written] = counts
+      const promptTokens = uncached + read + written
+      const total = counts.reduce((sum, value) => sum + value, 0)
+      const used = pressure?.projectedTokens ?? pressure?.pressureTokens
+      const capacity = pressure?.contextWindow
+      const hasContext = Number.isFinite(used) && used >= 0 && Number.isFinite(capacity) && capacity > 0
+      const context = hasContext ? contextTemperature(used, capacity) : null
+      const contextLabels = { cold: 'contextCold', warm: 'contextWarm', hot: 'contextHot' }
+      const hasTiming = stats && (stats.llmMs > 0 || stats.toolMs > 0 || stats.ttftSteps > 0 || stats.decodeMs > 0)
+
+      return createElement('div', { className: 'winter-project winter-runtime' },
+        createElement('div', { className: 'winter-project-actions winter-runtime-nav' },
+          createElement('button', { type: 'button', onClick: () => usageSection.current?.scrollIntoView({ block: 'start' }) }, t('usageAndBilling')),
+          createElement('button', { type: 'button', onClick: () => traceSection.current?.scrollIntoView({ block: 'start' }) }, t('trace'))),
+        createElement(RuntimeSummary, { rows: trace, showEvent: key => setTraceSelection({ key }), t }),
+        createElement('section', { className: 'winter-project-section winter-runtime-section', ref: usageSection },
+          createElement('h3', null, t('traffic')),
+          total === 0 ? createElement('p', { role: 'status' }, t('trafficEmpty')) : createElement('div', null,
+            createElement('div', { className: 'winter-runtime-hero' },
+              createElement('span', null, t('totalTokens')), createElement('strong', null, `${total.toLocaleString()} Token`)),
+            createElement('div', { className: 'winter-traffic-strip', 'aria-hidden': 'true' },
+              runBuckets.map((bucket, index) => createElement('span', {
+                key: bucket, 'data-bucket': bucket, style: { width: `${counts[index] / total * 100}%` },
+              }))),
+            createElement(MetricList, { className: 'winter-range-stats winter-traffic-key', items: [
+              ...runBuckets.map((bucket, index) => [t(bucket), counts[index].toLocaleString(), bucket]),
+              promptTokens > 0 && [t('cacheRate'), `${(read / promptTokens * 100).toFixed(1)}%`],
+            ] })),
+          context && createElement('div', { className: 'winter-context-usage', 'data-winter-context': context.tone },
+            createElement('div', { className: 'winter-range-label', 'aria-hidden': 'true' },
+              createElement('span', null, t('contextLoad')),
+              createElement('strong', null, `${t(contextLabels[context.tone])} · ${context.percent}%`)),
+            createElement('progress', {
+              className: 'winter-range-progress', value: Math.min(used, capacity), max: capacity,
+              'aria-label': t('contextLoad'),
+              'aria-valuetext': `${t(contextLabels[context.tone])} · ${context.percent}% · ~${used.toLocaleString()} / ${capacity.toLocaleString()} Token`,
+            }),
+            createElement('div', { className: 'winter-range-label', 'aria-hidden': 'true' },
+              `~${used.toLocaleString()} / ${capacity.toLocaleString()} Token`)),
+          createElement(BillingEstimate, { counts, sessionId, t })),
+        hasTiming && createElement('section', { className: 'winter-project-section' },
+          createElement('h3', null, t('perf')),
+          createElement(MetricList, { items: [
+            stats.llmMs > 0 && [t('modelTime'), durationText(stats.llmMs)],
+            stats.toolMs > 0 && [t('toolTime'), durationText(stats.toolMs)],
+            stats.ttftSteps > 0 && [t('firstToken'), durationText(stats.ttftMs / stats.ttftSteps)],
+            stats.decodeMs > 0 && [t('decodeRate'), `${(stats.decodeTokens * 1000 / stats.decodeMs).toFixed(1)} tok/s`],
+          ] })),
+        createElement(RuntimeTrace, {
+          rows: trace, available: Boolean(useChat || useTrajectory), sectionRef: traceSection,
+          selection: traceSelection, clearSelection: () => setTraceSelection(null), t,
+        }))
+    }
+
+    function registerProjectPanel(ctx) {
+      ctx.inject(['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'remote', 'remote.workspaceFiles'], scope => {
+        const title = () => scope.locale.bind(name)('project')
+        scope.effect(() => scope.sidebarRightTabs.register({
+          id: projectTab, kind: projectTab, title,
+          guide: [{ id: projectTab, order: 15, title }],
+        }), 'winter project tab')
+        scope.effect(() => scope.slots.inject(projectSlot, () => scope.slots.register({
+          name: projectSlot, key: projectTab, locale: name,
+        }, function ProjectTab({ sessionId, useTabInfo, useSessions, useProjection, useTrajectory, useChat, t }) {
+          const { tab } = useTabInfo()
+          const [view, setView] = useState('project')
+          const cwd = useSessions(state => state.projectionsBySession?.[sessionId]?.values?.workingDirectory
+            ?? state.byId?.[sessionId]?.projectionValues?.workingDirectory
+            ?? state.byId?.[sessionId]?.cwd)
+          return createElement('div', { className: 'winter-panel' },
+            createElement(ChoiceGroup, {
+              className: 'dsh-winter-snow-options winter-panel-switch', label: t('runtimeView'),
+              choices: [['project', t('project')], ['runtime', t('runtime')]], value: view, onChange: setView,
+            }),
+            view === 'runtime'
+              ? createElement(RuntimePanel, { key: sessionId, sessionId, useProjection, useTrajectory, useChat, t })
+              : typeof cwd === 'string' && cwd
+                ? createElement(ProjectDirectory, { key: `${sessionId}:${cwd}`, cwd, sessionId, tab, remote: scope.remote, t })
+                : createElement('div', { className: 'winter-project' }, createElement('p', null, t('projectNoWorkspace'))))
+        })), 'winter project panel')
+        scope.effect(() => scope.slots.inject(projectEntrySlot, () => scope.slots.register({
+          name: projectEntrySlot, id: projectTab, order: 80, locale: name,
+        }, function ProjectButton({ sessionId, t }) {
+          return createElement('button', {
+            type: 'button', className: 'winter-project-launch',
+            onClick: () => {
+              if (scope.sidebarRight.mounted.getSnapshot() === sessionId) scope.sidebarRight.openTab(projectTab)
+            },
+          }, t('project'))
+        })), 'winter project button')
+      })
+    }
+
     function apply(ctx) {
       ctx.effect(() => ctx.theme.overrideTokens(name, overrides), 'winter theme palette')
       ctx.effect(() => ctx.locale.register(name, messages), 'winter theme translations')
       if (typeof document === 'undefined') return
+      registerProjectPanel(ctx)
+      ctx.effect(decorateComposerContext, 'winter context temperature')
 
       let mode = readMode()
+      let snowPreset = readSnowPreset()
       let photo = readPhoto()
       let photoBusy = false
       let photoNote = ''
       let revision = 0
       const subscribers = new Set()
       const layer = createSnowLayer(mode)
+      const corners = createIceCorners()
       const sheet = document.createElement('style')
       sheet.textContent = styles
       const canvas = document.createElement('canvas')
@@ -2990,14 +4702,15 @@ window.__ModuleLoader__.load({
 
       ctx.effect(() => {
         document.head.append(sheet)
-        document.body.append(layer)
+        document.body.append(corners, layer)
         paintPhoto()
-        storm = createSnowstorm(canvas)
+        storm = createSnowstorm(canvas, snowPresets[snowPreset])
         storm.setMode(mode)
-        playground = createSnowmanPlay(key => ctx.locale.bind(name)(key))
+        playground = createSnowmanPlay(key => ctx.locale.bind(name)(key), notify)
         return () => {
           playground.dispose()
           storm.dispose()
+          corners.remove()
           layer.remove()
           sheet.remove()
           delete document.body?.dataset.winterPhoto
@@ -3056,7 +4769,7 @@ window.__ModuleLoader__.load({
       }
 
       function setMode(value) {
-        if ((value !== 'static' && value !== 'animated') || value === mode) return
+        if (!snowModes.includes(value) || value === mode) return
         mode = value
         layer.dataset.mode = value
         storm.setMode(value)
@@ -3068,66 +4781,118 @@ window.__ModuleLoader__.load({
         notify()
       }
 
-    function SnowSetting({ t }) {
-      const activeMode = useSyncExternalStore(subscribe, () => mode)
-      useSyncExternalStore(subscribe, () => revision)
-      const fileInput = useRef(null)
-      const options = ['static', 'animated']
-      const note = photoBusy ? t('photoReading') : photoNote ? t(photoNote) : ''
-      return createElement('div', { className: 'dsh-winter-snow-setting' },
-        createElement('span', null, t('title')),
-        createElement('div', {
-          className: 'dsh-winter-snow-options',
-          role: 'group',
-          'aria-label': t('title'),
-        }, options.map(value => createElement('button', {
-          key: value,
-          type: 'button',
-          'aria-pressed': activeMode === value,
-          onClick: () => setMode(value),
-        }, value === 'static'
-          ? createElement('span', { className: 'winter-hat', 'aria-hidden': 'true' })
-          : createElement('span', { 'aria-hidden': 'true' }, '✧'), t(value)))),
-        createElement('div', { className: 'dsh-winter-bg-row' },
-          createElement('span', { className: 'dsh-winter-bg-label' }, t('background')),
-          createElement('div', { className: 'dsh-winter-bg-actions' },
-            createElement('button', {
-              type: 'button',
-              disabled: photoBusy,
-              onClick: () => fileInput.current?.click(),
-            }, t(photo ? 'replacePhoto' : 'choosePhoto')),
-            photo && createElement('button', {
-              type: 'button',
-              disabled: photoBusy,
-              onClick: clearPhoto,
-            }, t('clearPhoto'))),
-          photo && createElement('img', {
-            className: 'dsh-winter-bg-thumb',
-            src: photo,
-            alt: '',
-            'aria-hidden': 'true',
-          }),
-          createElement('input', {
-            ref: fileInput,
-            type: 'file',
-            accept: 'image/*',
-            className: 'dsh-winter-bg-input',
-            tabIndex: -1,
-            'aria-hidden': 'true',
-            onChange: event => {
-              const file = event.currentTarget.files?.[0]
-              event.currentTarget.value = ''
-              void choosePhoto(file)
-            },
-          }),
-          note && createElement('span', {
-            className: 'dsh-winter-bg-note',
-            'data-tone': photoBusy || photoNote === 'photoUnsaved' ? 'info' : 'error',
-            role: 'status',
-          }, note)),
-        createElement('span', { className: 'dsh-winter-snow-hint' }, t('hint')),
-      )
-    }
+      function setSnowPreset(value) {
+        if (!Object.hasOwn(snowPresets, value) || value === snowPreset) return
+        snowPreset = value
+        storm.setPreset(snowPresets[value])
+        try {
+          window.localStorage.setItem(snowQualityKey, value)
+        } catch {
+          // The preset still applies for this view when storage is unavailable.
+        }
+        notify()
+      }
+
+      function SnowSetting({ t }) {
+        useSyncExternalStore(subscribe, () => revision)
+        const fileInput = useRef(null)
+        if (!playground) return null
+        const { hatIndex, scarfIndex, hits, bestStreak, rangeEnabled } = playground.getStatus()
+        const progress = hits % 10
+        const preset = snowPresets[snowPreset]
+        const note = photoBusy ? t('photoReading') : photoNote ? t(photoNote) : ''
+
+        return createElement('section', { className: 'dsh-winter-snow-setting', 'aria-label': t('studio') },
+          createElement('h2', { className: 'winter-studio-title' }, t('studio')),
+          createElement('section', { className: 'winter-studio-card' },
+            createElement('h3', null, t('preview')),
+            createElement('div', { className: 'winter-studio-preview', 'data-mode': mode, 'aria-hidden': 'true' },
+              createElement('div', {
+                className: 'winter-snowman',
+                'data-hat': hats[hatIndex],
+                'data-scarf': scarves[scarfIndex],
+              },
+              createElement('div', { className: 'winter-snowman-scarf' }),
+              createElement('div', { className: 'winter-snowman-beanie' }),
+              createElement('div', { className: 'winter-snowman-earmuffs' }))),
+            createElement(ChoiceGroup, { label: t('title'), choices: snowModes.map(option => [option, t(option)]), value: mode, onChange: setMode }),
+            mode === 'animated' && createElement('div', { className: 'winter-studio-quality' },
+              createElement('span', { className: 'dsh-winter-bg-label' }, t('snowQuality')),
+              createElement(ChoiceGroup, {
+                label: t('snowQuality'), choices: Object.entries(snowPresets).map(([key, option]) => [key, t(option.label)]),
+                value: snowPreset, onChange: setSnowPreset,
+              }),
+              createElement('p', { className: 'dsh-winter-snow-hint' },
+                `${t('snowFrameLimit')} ${preset.fps} FPS`)),
+            createElement('div', { className: 'dsh-winter-bg-row' },
+              createElement('span', { className: 'dsh-winter-bg-label' }, t('background')),
+              createElement('div', { className: 'dsh-winter-bg-actions' },
+                createElement('button', {
+                  type: 'button',
+                  disabled: photoBusy,
+                  onClick: () => fileInput.current?.click(),
+                }, t(photo ? 'replacePhoto' : 'choosePhoto')),
+                photo && createElement('button', {
+                  type: 'button',
+                  disabled: photoBusy,
+                  onClick: clearPhoto,
+                }, t('clearPhoto'))),
+              createElement('input', {
+                ref: fileInput,
+                type: 'file',
+                accept: 'image/*',
+                className: 'dsh-winter-bg-input',
+                tabIndex: -1,
+                'aria-hidden': 'true',
+                onChange: event => {
+                  const file = event.currentTarget.files?.[0]
+                  event.currentTarget.value = ''
+                  void choosePhoto(file)
+                },
+              }),
+              note && createElement('span', {
+                className: 'dsh-winter-bg-note',
+                'data-tone': photoBusy || photoNote === 'photoUnsaved' ? 'info' : 'error',
+                role: 'status',
+              }, note))),
+          createElement('section', { className: 'winter-studio-card' },
+            createElement('h3', null, t('wardrobe')),
+            createElement('span', { className: 'dsh-winter-bg-label' }, t('hat')),
+            createElement(ChoiceGroup, {
+              label: t('hat'), choices: hats.map((hat, index) => [index, t(hatLabels[hat])]),
+              value: hatIndex, onChange: playground.selectHat,
+            }),
+            createElement('span', { className: 'dsh-winter-bg-label' }, t('scarf')),
+            createElement(ChoiceGroup, {
+              label: t('scarf'), choices: scarves.map((scarf, index) => [index, t(scarfLabels[scarf])]),
+              value: scarfIndex, onChange: playground.selectScarf,
+            }),
+            createElement('div', { className: 'dsh-winter-bg-actions' },
+              createElement('button', { type: 'button', onClick: () => playground.resetHome() }, t('reset')))),
+          createElement('section', { className: 'winter-studio-card winter-studio-range' },
+            createElement('div', { className: 'winter-range-heading' },
+              createElement('h3', null, t('range')),
+              createElement('div', { className: 'dsh-winter-snow-options' },
+                createElement('button', {
+                  type: 'button',
+                  'aria-label': t('rangeToggle'),
+                  'aria-pressed': rangeEnabled,
+                  onClick: playground.toggleRange,
+                }, t('rangeToggle'), createElement('span', {
+                  'aria-hidden': 'true',
+                }, t(rangeEnabled ? 'rangeOn' : 'rangeOff'))))),
+            createElement(MetricList, { items: [[t('totalHits'), hits], [t('bestStreak'), bestStreak]] }),
+            createElement('div', { className: 'winter-range-label', 'aria-hidden': 'true' },
+              createElement('span', null, t('nextMilestone')),
+              createElement('span', null, `${progress} / 10`)),
+            createElement('progress', {
+              className: 'winter-range-progress',
+              value: progress,
+              max: 10,
+              'aria-label': t('nextMilestone'),
+            }),
+            rangeEnabled && createElement('p', { className: 'dsh-winter-snow-hint' }, t('hint'))))
+      }
 
       ctx.slots.inject(settingsSlot, () => ctx.slots.register({
         name: settingsSlot,
