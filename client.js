@@ -161,6 +161,22 @@ window.__ModuleLoader__.load({
         quip4: '帽子要掉啦！',
         quip5: '雪球存货还多着呢！',
         sneeze: '阿嚏——！',
+        pets: '桌面宠物',
+        petHint: '小家伙们沿着雪地散步。点一下摸摸头，按住还能把它们拎到别处。',
+        petCall: '叫它们一声',
+        petPuppy: '线条小狗',
+        petUsagi: '乌萨其',
+        petShiba: '这狗',
+        petDragTip: '拎起来放到雪地别处',
+        petPuppy1: '汪！',
+        petPuppy2: '一起玩雪吧！',
+        petPuppy3: '尾巴都要摇断啦～',
+        petUsagi1: '呜……',
+        petUsagi2: '耳朵有点冷。',
+        petUsagi3: '蹦、蹦、蹦！',
+        petShiba1: '嗷呜——',
+        petShiba2: '有吃的吗？',
+        petShiba3: '我很乖的。',
       },
       en: {
         project: 'Project overview',
@@ -305,6 +321,22 @@ window.__ModuleLoader__.load({
         quip4: 'My hat is slipping!',
         quip5: 'Plenty more snowballs where that came from!',
         sneeze: 'Achoo!',
+        pets: 'Desk pets',
+        petHint: 'The little ones wander the snow. Click for a pat, or pick one up and drop it somewhere else.',
+        petCall: 'Say hello',
+        petPuppy: 'Line puppy',
+        petUsagi: 'Usagi',
+        petShiba: 'Shiba',
+        petDragTip: 'Pick up and drop anywhere on the snow',
+        petPuppy1: 'Woof!',
+        petPuppy2: 'Let us play in the snow!',
+        petPuppy3: 'My tail cannot wag any faster!',
+        petUsagi1: 'Mmm…',
+        petUsagi2: 'My ears are a bit cold.',
+        petUsagi3: 'Hop, hop, hop!',
+        petShiba1: 'Awoo—',
+        petShiba2: 'Got any snacks?',
+        petShiba3: 'I am a good dog.',
       },
     }
 
@@ -1188,6 +1220,7 @@ window.__ModuleLoader__.load({
         body:has([data-composer-card]) .winter-ice-corners { display: none; }
         body [class$="_userStack"] > :is([class$="_bubble"], [data-message-bubble])::after { display: none; }
         #dsh-winter-snowman-layer { display: none; }
+        #dsh-winter-pet-layer { display: none; }
         body [data-composer-card]::before { display: none; }
         body [data-composer-card] {
           backdrop-filter: none;
@@ -1737,6 +1770,351 @@ window.__ModuleLoader__.load({
         .winter-snowman { transition: none; }
         .winter-snowman-wardrobe { transition: none; }
       .winter-snowman-stage[data-dragging] .winter-snowman { transition: none; }
+      }
+      /* The desk pets are inline SVG figures in one fixed layer. They walk the
+         snowbank under the conversation, rest, blink, and can be picked up. */
+      #dsh-winter-pet-layer {
+        position: fixed;
+        inset: 0;
+        /* Same shelf as the snowman: above the composer seat, below host menus. */
+        z-index: 10;
+        overflow: hidden;
+        pointer-events: none;
+        contain: layout style;
+      }
+      #dsh-winter-pet-layer[hidden] { display: none; }
+      .winter-pet {
+        --winter-pet-ink: #33566f;
+        --winter-pet-paper: #fffdfa;
+        --winter-pet-cream: #fff5e6;
+        --winter-pet-cheek: #ee9aa6;
+        --winter-pet-scarf: #c3263d;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--winter-pet-w, 56px);
+        height: var(--winter-pet-h, 49px);
+        transform: translate3d(var(--winter-pet-x, 0px), var(--winter-pet-y, 0px), 0);
+        transform-origin: 50% 100%;
+        pointer-events: none;
+        touch-action: none;
+        will-change: transform;
+      }
+      .winter-pet[data-pet="usagi"] {
+        --winter-pet-paper: #fff8e9;
+        --winter-pet-cream: #fffdf5;
+        --winter-pet-scarf: #4f8f7b;
+      }
+      .winter-pet[data-pet="shiba"] {
+        --winter-pet-paper: #f4cda2;
+        --winter-pet-cream: #fff1dd;
+        --winter-pet-cheek: #e08f7f;
+        --winter-pet-scarf: #5787b8;
+      }
+      body[data-ds-dark-theme] .winter-pet { --winter-pet-ink: #d7edfb; }
+      body[data-ds-dark-theme] .winter-pet[data-pet="puppy"] {
+        --winter-pet-paper: #e7f4ff;
+        --winter-pet-cream: #f4fbff;
+      }
+      body[data-ds-dark-theme] .winter-pet[data-pet="usagi"] {
+        --winter-pet-paper: #f2e7d5;
+        --winter-pet-cream: #fbf3e6;
+      }
+      body[data-ds-dark-theme] .winter-pet[data-pet="shiba"] {
+        --winter-pet-paper: #c99a6d;
+        --winter-pet-cream: #edd8bf;
+        --winter-pet-cheek: #d98876;
+      }
+      .winter-pet-sprite {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .winter-pet[data-dir="left"] .winter-pet-sprite { transform: scaleX(-1); }
+      .winter-pet-sprite svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+        cursor: grab;
+        filter: drop-shadow(0 2px 2px rgb(22 52 80 / .16));
+      }
+      .winter-pet-sprite svg .wp-hit { pointer-events: all; }
+      .winter-pet[data-drag] .winter-pet-sprite svg {
+        cursor: grabbing;
+        filter: drop-shadow(0 7px 7px rgb(22 52 80 / .26));
+      }
+      .winter-pet:hover .winter-pet-sprite svg {
+        filter: drop-shadow(0 3px 4px rgb(22 52 80 / .22))
+          drop-shadow(0 0 4px rgb(198 232 255 / .8));
+      }
+      body[data-ds-dark-theme] .winter-pet-sprite svg {
+        filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45));
+      }
+      body[data-ds-dark-theme] .winter-pet:hover .winter-pet-sprite svg {
+        filter: drop-shadow(0 3px 4px rgb(0 0 0 / .5))
+          drop-shadow(0 0 5px rgb(126 208 255 / .5));
+      }
+      .winter-pet:focus-visible {
+        outline: 2px solid var(--dsw-alias-state-business-primary);
+        outline-offset: 3px;
+        border-radius: 14px;
+      }
+      .winter-pet-shadow {
+        position: absolute;
+        left: 50%;
+        bottom: -1px;
+        width: calc(var(--winter-pet-w, 56px) * .66);
+        height: calc(var(--winter-pet-h, 49px) * .12);
+        margin-left: calc(var(--winter-pet-w, 56px) * -.33);
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgb(88 128 160 / .3), transparent 72%);
+        opacity: 1;
+        transition: opacity .16s ease-out;
+      }
+      body[data-ds-dark-theme] .winter-pet-shadow {
+        background: radial-gradient(ellipse, rgb(0 0 0 / .4), transparent 72%);
+      }
+      .winter-pet[data-drag] .winter-pet-shadow { opacity: 0; }
+      .winter-pet-bubble {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        bottom: calc(100% + 5px);
+        padding: 4px 8px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 9px 9px 9px 3px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-primary);
+        font-size: 11.5px;
+        line-height: 1.4;
+        white-space: nowrap;
+        box-shadow: 0 6px 14px rgb(12 32 56 / .16);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(-50%) translateY(4px) scale(.9);
+        transform-origin: 50% 100%;
+        transition: opacity .16s ease-out, transform .16s cubic-bezier(.2,.9,.3,1.2);
+        pointer-events: none;
+      }
+      .winter-pet-bubble[data-edge="start"] {
+        left: -6px;
+        transform: translateY(4px) scale(.9);
+        transform-origin: 18px 100%;
+      }
+      .winter-pet-bubble[data-edge="end"] {
+        left: auto;
+        right: -6px;
+        transform: translateY(4px) scale(.9);
+        transform-origin: calc(100% - 18px) 100%;
+      }
+      .winter-pet-bubble[data-visible] {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+      .winter-pet-bubble[data-edge="start"][data-visible],
+      .winter-pet-bubble[data-edge="end"][data-visible] {
+        transform: translateY(0) scale(1);
+      }
+      body[data-ds-dark-theme] .winter-pet-bubble {
+        border-color: var(--dsw-alias-border-l2);
+        box-shadow: 0 8px 18px rgb(0 0 0 / .5);
+      }
+      .winter-pet-heart {
+        position: absolute;
+        z-index: 3;
+        transform: translate(-50%, -50%);
+        color: #ef8ba8;
+        font-size: 10px;
+        line-height: 1;
+        text-shadow: 0 0 5px rgb(255 196 214 / .9);
+        pointer-events: none;
+      }
+      body[data-ds-dark-theme] .winter-pet-heart {
+        color: #ff9fb8;
+        text-shadow: 0 0 6px rgb(255 140 170 / .7);
+      }
+      .winter-pet-puff {
+        position: absolute;
+        z-index: 1;
+        width: 5px;
+        height: 5px;
+        margin: -2.5px 0 0 -2.5px;
+        border-radius: 50%;
+        background: #e2f4ff;
+        box-shadow: 0 0 4px rgb(170 215 245 / .8);
+        transform: translate(-50%, -50%) scale(.6);
+        animation: winter-pet-puff .78s ease-out forwards;
+        pointer-events: none;
+      }
+      body[data-ds-dark-theme] .winter-pet-puff {
+        background: #cfeafd;
+        box-shadow: 0 0 4px rgb(120 190 240 / .6);
+      }
+      @keyframes winter-pet-puff {
+        0% { opacity: .9; transform: translate(-50%, -50%) scale(.6); }
+        100% { opacity: 0; transform: translate(-50%, -50%) translateY(-7px) scale(1.4); }
+      }
+      .winter-pet .wp-leg,
+      .winter-pet .wp-tail,
+      .winter-pet .wp-ear,
+      .winter-pet .wp-eye {
+        transform-box: fill-box;
+      }
+      .winter-pet .wp-leg { transform-origin: 50% 0%; }
+      .winter-pet .wp-tail { transform-origin: 10% 55%; }
+      .winter-pet .wp-ear { transform-origin: 50% 92%; }
+      .winter-pet .wp-eye { transform-origin: 50% 50%; }
+      .winter-pet .wp-eye { animation: winter-pet-blink 6.4s ease-in-out infinite; }
+      .winter-pet[data-pet="usagi"] .wp-eye { animation-delay: -1.4s; }
+      .winter-pet[data-pet="shiba"] .wp-eye { animation-delay: -3.1s; }
+      .winter-pet[data-walking] .wp-leg-b { animation: winter-pet-step .58s ease-in-out infinite; }
+      .winter-pet[data-walking] .wp-leg-f { animation: winter-pet-step .58s ease-in-out infinite -.29s; }
+      .winter-pet[data-walking] .wp-tail { animation: winter-pet-wag .92s ease-in-out infinite; }
+      .winter-pet[data-pet="usagi"] .wp-ear { animation: winter-pet-ear 3.4s ease-in-out infinite; }
+      .winter-pet[data-pet="usagi"] .wp-ear-f { animation-delay: -.9s; }
+      .winter-pet[data-pet="usagi"][data-walking] .winter-pet-sprite {
+        animation: winter-pet-hop .9s cubic-bezier(.32,.7,.4,1) infinite;
+      }
+      .winter-pet[data-idle] .winter-pet-sprite {
+        animation: winter-pet-breathe 3.8s ease-in-out infinite;
+      }
+      @keyframes winter-pet-step {
+        0%, 100% { transform: rotate(17deg); }
+        50% { transform: rotate(-15deg); }
+      }
+      @keyframes winter-pet-wag {
+        0%, 100% { transform: rotate(-7deg); }
+        50% { transform: rotate(9deg); }
+      }
+      @keyframes winter-pet-ear {
+        0%, 100% { transform: rotate(-3deg); }
+        50% { transform: rotate(4deg); }
+      }
+      @keyframes winter-pet-blink {
+        0%, 91%, 100% { transform: scaleY(1); }
+        94%, 96.5% { transform: scaleY(.15); }
+      }
+      @keyframes winter-pet-hop {
+        0%, 100% { translate: 0 0; }
+        26% { translate: 0 -2px; }
+        52% { translate: 0 -8px; }
+        76% { translate: 0 0; }
+      }
+      @keyframes winter-pet-breathe {
+        0%, 100% { translate: 0 0; }
+        50% { translate: 0 -1px; }
+      }
+      .winter-studio-pets { grid-column: 1 / -1; }
+      .winter-pet-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .winter-pet-pick {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        min-width: 0;
+        padding: 7px 4px 6px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 10px;
+        background:
+          linear-gradient(180deg, transparent calc(100% - 12px),
+            var(--winter-snowcap) calc(100% - 12px)),
+          var(--dsw-alias-bg-layer-1);
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: .82em;
+        cursor: pointer;
+        transition: border-color .16s ease, transform .16s ease;
+      }
+      .winter-pet-pick:hover { transform: translateY(-1px); }
+      .winter-pet-pick[data-on] {
+        border-color: var(--dsw-alias-state-business-primary);
+        background-color: var(--dsw-alias-state-business-tertiary);
+        color: var(--dsw-alias-label-primary);
+      }
+      .winter-pet-thumb {
+        --winter-pet-ink: #33566f;
+        --winter-pet-paper: #fffdfa;
+        --winter-pet-cream: #fff5e6;
+        --winter-pet-cheek: #ee9aa6;
+        --winter-pet-scarf: #c3263d;
+        display: block;
+        width: 100%;
+        height: 46px;
+        pointer-events: none;
+      }
+      .winter-pet-thumb[data-pet="usagi"] {
+        --winter-pet-paper: #fff8e9;
+        --winter-pet-cream: #fffdf5;
+        --winter-pet-scarf: #4f8f7b;
+      }
+      .winter-pet-thumb[data-pet="shiba"] {
+        --winter-pet-paper: #f4cda2;
+        --winter-pet-cream: #fff1dd;
+        --winter-pet-cheek: #e08f7f;
+        --winter-pet-scarf: #5787b8;
+      }
+      body[data-ds-dark-theme] .winter-pet-thumb { --winter-pet-ink: #d7edfb; }
+      body[data-ds-dark-theme] .winter-pet-thumb[data-pet="puppy"] {
+        --winter-pet-paper: #e7f4ff;
+        --winter-pet-cream: #f4fbff;
+      }
+      body[data-ds-dark-theme] .winter-pet-thumb[data-pet="usagi"] {
+        --winter-pet-paper: #f2e7d5;
+        --winter-pet-cream: #fbf3e6;
+      }
+      body[data-ds-dark-theme] .winter-pet-thumb[data-pet="shiba"] {
+        --winter-pet-paper: #c99a6d;
+        --winter-pet-cream: #edd8bf;
+      }
+      .winter-pet-thumb svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .winter-pet-pick:not([data-on]) .winter-pet-thumb {
+        opacity: .5;
+        filter: saturate(.45);
+      }
+      .winter-pet-pick:not([data-on]) .winter-pet-thumb svg {
+        transform: translateY(2px) scale(.94);
+      }
+      .winter-pet-name { white-space: nowrap; }
+      .winter-pet-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        flex-wrap: wrap;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .winter-pet-thumb .wp-tail { animation: winter-pet-wag 1.5s ease-in-out infinite; }
+        .winter-pet-thumb .wp-eye { animation: winter-pet-blink 6.4s ease-in-out infinite; }
+        .winter-pet-pick:hover .winter-pet-thumb svg {
+          animation: winter-pet-hop .9s ease-in-out infinite;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .winter-pet,
+        .winter-pet-sprite,
+        .winter-pet .wp-leg,
+        .winter-pet .wp-tail,
+        .winter-pet .wp-ear,
+        .winter-pet .wp-eye,
+        .winter-pet-thumb *,
+        .winter-pet-bubble,
+        .winter-pet-shadow {
+          animation: none !important;
+          transition: none !important;
+        }
       }
       .dsh-winter-snow-setting {
         display: grid;
@@ -2645,6 +3023,86 @@ window.__ModuleLoader__.load({
     const bestStreakKey = `${name}:snowman-best-streak`
     const targetRadius = 27
 
+    // The desk pets are inline SVG figures: every limb keeps its own little
+    // animation, and the strokes follow the palette instead of a bitmap.
+    const petIds = ['puppy', 'usagi', 'shiba']
+    const petNames = { puppy: 'petPuppy', usagi: 'petUsagi', shiba: 'petShiba' }
+    const petLines = {
+      puppy: ['petPuppy1', 'petPuppy2', 'petPuppy3'],
+      usagi: ['petUsagi1', 'petUsagi2', 'petUsagi3'],
+      shiba: ['petShiba1', 'petShiba2', 'petShiba3'],
+    }
+    const petSpeeds = { puppy: 46, usagi: 38, shiba: 33 }
+    const petStorageKey = `${name}:pets`
+    const petArt = {
+      puppy: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
+        <g class="wp-tail"><path d="M45 35c5.5-.6 8.5-4.5 7-8.5" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.6" stroke-linecap="round"/></g>
+        <g class="wp-leg wp-leg-b"><path d="M42 43v12" fill="none" stroke="var(--winter-pet-ink)" stroke-width="3.4" stroke-linecap="round"/></g>
+        <ellipse cx="35" cy="39" rx="12.5" ry="8.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+        <g class="wp-leg wp-leg-f"><path d="M31 44v11" fill="none" stroke="var(--winter-pet-ink)" stroke-width="3.4" stroke-linecap="round"/></g>
+        <g class="wp-head">
+          <path class="wp-ear" d="M16 17c-5-1.5-8 3-7.2 8.6.6 4 4.3 5.4 7 2.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2" stroke-linejoin="round"/>
+          <path class="wp-ear" d="M35 16c4.4-1.4 7 1.4 6.6 5.6-.3 3.4-3.2 5-5.8 3.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="26" cy="27" r="13" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+          <g class="wp-eye"><circle cx="21.5" cy="25.4" r="1.6" fill="var(--winter-pet-ink)"/></g>
+          <g class="wp-eye"><circle cx="30.5" cy="25.4" r="1.6" fill="var(--winter-pet-ink)"/></g>
+          <ellipse cx="26" cy="30.6" rx="2.2" ry="1.5" fill="var(--winter-pet-ink)"/>
+          <path d="M22.4 33c1.7 1.7 4.3 1.7 6 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="16.8" cy="31" r="2.2" fill="var(--winter-pet-cheek)" opacity=".6"/>
+          <circle cx="35.2" cy="30.4" r="1.9" fill="var(--winter-pet-cheek)" opacity=".52"/>
+        </g>
+        <g class="wp-scarf"><rect x="18" y="34.8" width="22" height="5" rx="2.5" fill="var(--winter-pet-scarf)"/><path d="M35.6 39.2l1.8 4.6" fill="none" stroke="var(--winter-pet-scarf)" stroke-width="3.2" stroke-linecap="round"/></g>
+      </svg>`,
+      usagi: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
+        <g class="wp-ear wp-ear-b">
+          <rect x="33" y="1" width="7.5" height="22" rx="3.75" transform="rotate(12 37 12)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+          <rect x="35.5" y="4.5" width="2.6" height="14" rx="1.3" transform="rotate(12 37 12)" fill="var(--winter-pet-cheek)" opacity=".4"/>
+        </g>
+        <ellipse cx="31" cy="42" rx="12.5" ry="10" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+        <circle class="wp-tail" cx="44" cy="45" r="3.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
+        <ellipse class="wp-foot" cx="27" cy="51.4" rx="4.2" ry="2.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
+        <ellipse class="wp-foot" cx="36.5" cy="51.4" rx="4.2" ry="2.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
+        <ellipse class="wp-arm" cx="19" cy="39" rx="3.2" ry="5" transform="rotate(-20 19 39)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
+        <g class="wp-head">
+          <g class="wp-ear wp-ear-f">
+            <rect x="23" y="0.5" width="7.5" height="22" rx="3.75" transform="rotate(-10 26.5 11.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+            <rect x="25.6" y="4" width="2.6" height="14" rx="1.3" transform="rotate(-10 26.5 11.5)" fill="var(--winter-pet-cheek)" opacity=".4"/>
+          </g>
+          <circle cx="32" cy="26" r="12" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+          <g class="wp-eye"><ellipse cx="27" cy="25.4" rx="1.5" ry="1.9" fill="var(--winter-pet-ink)"/></g>
+          <g class="wp-eye"><ellipse cx="37" cy="25.4" rx="1.5" ry="1.9" fill="var(--winter-pet-ink)"/></g>
+          <circle cx="32" cy="29" r=".95" fill="var(--winter-pet-ink)"/>
+          <path d="M29.6 31.2q1.2 1.5 2.4 0q1.2 1.5 2.4 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.6" cy="30.2" r="2.5" fill="var(--winter-pet-cheek)" opacity=".45"/>
+          <circle cx="40.4" cy="30.2" r="2.5" fill="var(--winter-pet-cheek)" opacity=".45"/>
+        </g>
+        <g class="wp-scarf"><rect x="22.5" y="35.2" width="19" height="4.8" rx="2.4" fill="var(--winter-pet-scarf)"/><path d="M40 38.6l2.2 6.4" fill="none" stroke="var(--winter-pet-scarf)" stroke-width="3.2" stroke-linecap="round"/></g>
+      </svg>`,
+      shiba: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
+        <g class="wp-tail"><path d="M47 33c5.5.4 8.4-2.6 7.2-5.8-.9-2.4-4-2.2-3.9.3" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.8" stroke-linecap="round"/></g>
+        <g class="wp-leg wp-leg-b"><rect x="37" y="44" width="5" height="11.5" rx="2.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/></g>
+        <ellipse cx="33" cy="39" rx="16.5" ry="9.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+        <ellipse cx="33" cy="43" rx="8.5" ry="4.6" fill="var(--winter-pet-cream)" opacity=".8"/>
+        <g class="wp-leg wp-leg-f"><rect x="23" y="45" width="5" height="10.5" rx="2.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/></g>
+        <g class="wp-head">
+          <path class="wp-ear" d="M15 18.5l-2.6-8 7.8 4.6z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2" stroke-linejoin="round"/>
+          <path class="wp-ear" d="M31 18l3.6-7.4 3.2 7.6z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="24" cy="26" r="11.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
+          <ellipse cx="18.5" cy="31.5" rx="4.6" ry="3.4" fill="var(--winter-pet-cream)" stroke="var(--winter-pet-ink)" stroke-width="1.3"/>
+          <ellipse cx="17.6" cy="30.4" rx="1.7" ry="1.2" fill="var(--winter-pet-ink)"/>
+          <g class="wp-eye"><circle cx="20" cy="23.6" r="1.5" fill="var(--winter-pet-ink)"/></g>
+          <g class="wp-eye"><circle cx="29" cy="23.6" r="1.5" fill="var(--winter-pet-ink)"/></g>
+          <path d="M15.8 33.6c1.2 1.3 3.1 1.3 4.3 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="12.8" cy="28.8" r="1.9" fill="var(--winter-pet-cheek)" opacity=".5"/>
+          <circle cx="31.2" cy="28.4" r="1.7" fill="var(--winter-pet-cheek)" opacity=".45"/>
+        </g>
+        <g class="wp-scarf"><rect x="13.5" y="37" width="21" height="4.8" rx="2.4" fill="var(--winter-pet-scarf)"/><path d="M32 40.4l2.4 6.6" fill="none" stroke="var(--winter-pet-scarf)" stroke-width="3.2" stroke-linecap="round"/></g>
+      </svg>`,
+    }
+
     function clamp(value, min, max) {
       return value < min ? min : value > max ? max : value
     }
@@ -2677,6 +3135,18 @@ window.__ModuleLoader__.load({
         return Number.isSafeInteger(value) && value > 0 ? value : 0
       } catch {
         return 0
+      }
+    }
+
+    // Every pet is on by default; an empty list means the user sent them home.
+    function readPets() {
+      try {
+        const raw = window.localStorage.getItem(petStorageKey)
+        if (raw === null) return [...petIds]
+        const value = JSON.parse(raw)
+        return Array.isArray(value) ? petIds.filter(id => value.includes(id)) : [...petIds]
+      } catch {
+        return [...petIds]
       }
     }
 
@@ -3655,7 +4125,7 @@ window.__ModuleLoader__.load({
           '[role="dialog"]', '[role="alertdialog"]',
           '[class$="_mask"]', '[class*="_dialog"]',
           '[data-composer-card]', '.winter-snowman-stage', '.winter-bubble',
-          '.dsh-winter-snow-setting',
+          '.winter-pet', '.dsh-winter-snow-setting',
         ].join(','))) return
         const selection = window.getSelection?.()
         if (selection && selection.type === 'Range' && selection.toString().trim()) return
@@ -4011,6 +4481,535 @@ window.__ModuleLoader__.load({
           hatButton.removeEventListener('click', dressHat)
           scarfButton.removeEventListener('click', dressScarf)
           resetButton.removeEventListener('click', resetHome)
+          layer.remove()
+        },
+      }
+    }
+
+    /*
+     * A little parade of line-art pets wanders the snowbank under the
+     * conversation. They live in one fixed layer measured from the conversation
+     * surface, so the host layout is never touched: they walk, rest, blink,
+     * hop, and can be petted, picked up and dropped somewhere else on the snow.
+     */
+    function createPetParade(translate, notify) {
+      const layer = document.createElement('div')
+      layer.id = 'dsh-winter-pet-layer'
+      layer.hidden = true
+      // The pets walk behind the snowman layer, so a visitor never steals a
+      // click meant for the neighbour (or his wardrobe).
+      const snowmanLayer = document.querySelector('#dsh-winter-snowman-layer')
+      if (snowmanLayer?.parentNode) snowmanLayer.before(layer)
+      else document.body.append(layer)
+
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const entries = new Map()
+      const petBase = { w: 56, h: 49 }
+      let enabled = readPets()
+      let stage = null
+      let bounds = null
+      let frame = 0
+      let lastTick = 0
+      let lastMeasure = 0
+      let lastRequest = 0
+      let connecting = false
+      let scrollTimer = 0
+      let drag = null
+      let disposed = false
+
+      function stageRect() {
+        const host = document.querySelector(
+          '[class$="_centerCol"] [class$="_root"][data-phase]:has([data-composer-card])',
+        )
+        if (!host) return null
+        const rect = host.getBoundingClientRect()
+        if (rect.width < 220 || rect.height < 240) return null
+        return { host, rect }
+      }
+
+      function petSize() {
+        return bounds ?? { ...petBase }
+      }
+
+      function refreshLabels(entry) {
+        const label = translate(petNames[entry.id])
+        if (entry.node.getAttribute('aria-label') !== label) entry.node.setAttribute('aria-label', label)
+        const tip = translate('petDragTip')
+        if (entry.node.getAttribute('title') !== tip) entry.node.setAttribute('title', tip)
+      }
+
+      // entry.x is the centre of the figure, entry.y is the sole of its feet.
+      function paint(entry) {
+        const { w, h } = petSize()
+        entry.node.style.setProperty('--winter-pet-x', `${Math.round(entry.x - w / 2)}px`)
+        entry.node.style.setProperty('--winter-pet-y', `${Math.round(entry.y - h)}px`)
+        const direction = entry.dir < 0 ? 'left' : 'right'
+        if (entry.node.dataset.dir !== direction) entry.node.dataset.dir = direction
+        const edge = entry.x < 96 ? 'start' : entry.x > window.innerWidth - 96 ? 'end' : 'center'
+        if (entry.bubble.dataset.edge !== edge) entry.bubble.dataset.edge = edge
+      }
+
+      function measure() {
+        const scene = stageRect()
+        if (!scene) {
+          stage = null
+          bounds = null
+          stop()
+          if (!layer.hidden) layer.hidden = true
+          return false
+        }
+        const rect = scene.rect
+        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+        // The pets shrink to fit the snow that is left under the composer card.
+        const room = (card ? window.innerHeight - card.bottom : window.innerHeight - rect.top)
+        const scale = clamp((room - 8) / petBase.h, 0.64, 0.92)
+        const width = petBase.w * scale
+        const height = petBase.h * scale
+        stage = scene.host
+        bounds = {
+          min: rect.left + width / 2 + 6,
+          max: rect.right - width / 2 - 6,
+          ground: Math.min(rect.bottom, window.innerHeight) - 4,
+          w: width,
+          h: height,
+        }
+        layer.style.setProperty('--winter-pet-w', `${width.toFixed(1)}px`)
+        layer.style.setProperty('--winter-pet-h', `${height.toFixed(1)}px`)
+        if (layer.hidden) layer.hidden = false
+        let index = 0
+        for (const entry of entries.values()) {
+          if (!entry.placed && !entry.dragging) {
+            entry.x = bounds.min + (index + 0.8) / (entries.size + 0.6) * (bounds.max - bounds.min)
+            entry.placed = true
+          }
+          if (!entry.dragging) {
+            entry.x = clamp(entry.x, bounds.min, bounds.max)
+            entry.y = bounds.ground
+          }
+          if (motion.matches) {
+            entry.node.removeAttribute('data-walking')
+            entry.node.dataset.idle = ''
+          }
+          paint(entry)
+          refreshLabels(entry)
+          index += 1
+        }
+        return true
+      }
+
+      function start() {
+        if (frame || disposed || motion.matches) return
+        lastTick = 0
+        frame = window.requestAnimationFrame(tick)
+      }
+
+      function stop() {
+        if (!frame) return
+        window.cancelAnimationFrame(frame)
+        frame = 0
+      }
+
+      function requestMeasure() {
+        const now = performance.now()
+        if (connecting || now - lastRequest < 240) return
+        lastRequest = now
+        connecting = true
+        window.requestAnimationFrame(() => {
+          connecting = false
+          if (disposed) return
+          if (measure()) start()
+        })
+      }
+
+      function footprint(entry) {
+        const { w } = petSize()
+        const puff = document.createElement('span')
+        puff.className = 'winter-pet-puff'
+        puff.style.left = `${Math.round(entry.x + entry.dir * w * 0.22)}px`
+        puff.style.top = `${Math.round(entry.y - 3)}px`
+        layer.append(puff)
+        puff.addEventListener('animationend', () => puff.remove())
+      }
+
+      function hop(entry, strength = 1) {
+        if (motion.matches || !entry.art) return
+        const { h } = petSize()
+        entry.art.animate([
+          { translate: '0 0' },
+          { translate: `0 ${-Math.max(5, Math.round(h * 0.2)) * strength}px`, offset: 0.38 },
+          { translate: '0 0' },
+        ], { duration: 470, easing: 'cubic-bezier(.3,.7,.4,1)' })
+      }
+
+      function say(entry, line, duration = 1900) {
+        entry.bubble.textContent = translate(line)
+        entry.bubble.dataset.visible = ''
+        window.clearTimeout(entry.bubbleTimer)
+        entry.bubbleTimer = window.setTimeout(() => {
+          delete entry.bubble.dataset.visible
+        }, duration)
+      }
+
+      function hearts(entry) {
+        if (motion.matches) return
+        const { w, h } = petSize()
+        for (let index = 0; index < 3; index++) {
+          const node = document.createElement('span')
+          node.className = 'winter-pet-heart'
+          node.textContent = '♥'
+          node.style.left = `${Math.round(entry.x + (Math.random() - 0.5) * w * 0.5)}px`
+          node.style.top = `${Math.round(entry.y - h * 0.36)}px`
+          layer.append(node)
+          const animation = node.animate([
+            { opacity: 0, translate: '0 6px', scale: '.5' },
+            { opacity: 1, translate: `0 ${-6 - index * 3}px`, scale: '1.05', offset: 0.3 },
+            { opacity: 0, translate: `${(Math.random() - 0.5) * 16}px -22px`, scale: '.9' },
+          ], { duration: 900 + index * 140, delay: index * 90, easing: 'cubic-bezier(.2,.7,.3,1)' })
+          animation.addEventListener('finish', () => node.remove())
+          animation.addEventListener('cancel', () => node.remove())
+        }
+      }
+
+      function pat(entry) {
+        const lines = petLines[entry.id]
+        say(entry, lines[entry.line % lines.length])
+        entry.line += 1
+        hop(entry)
+        hearts(entry)
+        if (entry.phase === 'walk') {
+          entry.phase = 'rest'
+          entry.phaseEnd = performance.now() + 1500
+          entry.node.removeAttribute('data-walking')
+          entry.node.dataset.idle = ''
+        }
+      }
+
+      function build(id) {
+        const node = document.createElement('div')
+        node.className = 'winter-pet'
+        node.dataset.pet = id
+        node.setAttribute('role', 'button')
+        node.tabIndex = 0
+        const shadow = document.createElement('span')
+        shadow.className = 'winter-pet-shadow'
+        const sprite = document.createElement('span')
+        sprite.className = 'winter-pet-sprite'
+        sprite.innerHTML = petArt[id]
+        const bubble = document.createElement('span')
+        bubble.className = 'winter-pet-bubble'
+        bubble.setAttribute('aria-hidden', 'true')
+        node.append(shadow, sprite, bubble)
+        layer.append(node)
+
+        const entry = {
+          id,
+          node,
+          sprite,
+          art: sprite.firstElementChild,
+          bubble,
+          x: 0,
+          y: 0,
+          dir: Math.random() < 0.5 ? -1 : 1,
+          speed: petSpeeds[id] ?? 38,
+          phase: 'walk',
+          phaseEnd: performance.now() + 2400 + Math.random() * 3200,
+          hopAt: performance.now() + 4200 + Math.random() * 6000,
+          stepAt: 0,
+          turnAt: Number.NEGATIVE_INFINITY,
+          line: Math.floor(Math.random() * 3),
+          bubbleTimer: 0,
+          dragging: false,
+          placed: false,
+        }
+        refreshLabels(entry)
+        node.dataset.walking = ''
+        node.addEventListener('pointerdown', event => beginDrag(entry, event))
+        node.addEventListener('pointermove', event => moveDrag(entry, event))
+        node.addEventListener('pointerup', event => endDrag(entry, event))
+        node.addEventListener('pointercancel', event => endDrag(entry, event))
+        node.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            pat(entry)
+          }
+        })
+        return entry
+      }
+
+      function pop(entry) {
+        if (motion.matches || !entry.art) return
+        entry.art.animate([
+          { opacity: 0, translate: '0 6px' },
+          { opacity: 1, translate: '0 0' },
+        ], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1.2)' })
+      }
+
+      function beginDrag(entry, event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return
+        if (!stage || !bounds) return
+        drag = {
+          entry,
+          id: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          originX: entry.x,
+          originY: entry.y,
+          moved: false,
+        }
+        entry.dragging = true
+        entry.node.dataset.drag = ''
+        entry.node.removeAttribute('data-walking')
+        entry.phase = 'rest'
+        entry.phaseEnd = Number.POSITIVE_INFINITY
+        try {
+          entry.node.setPointerCapture(event.pointerId)
+        } catch {
+          // Capture is an optimisation; pointerup still ends the drop.
+        }
+        if (event.cancelable) event.preventDefault()
+      }
+
+      function moveDrag(entry, event) {
+        if (!drag || drag.entry !== entry || event.pointerId !== drag.id) return
+        if (!bounds) return
+        const dx = event.clientX - drag.startX
+        const dy = event.clientY - drag.startY
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < 4) return
+          drag.moved = true
+        }
+        if (event.cancelable) event.preventDefault()
+        entry.x = clamp(drag.originX + dx, bounds.min, bounds.max)
+        entry.y = clamp(drag.originY + dy, bounds.ground - 150, bounds.ground)
+        paint(entry)
+      }
+
+      function endDrag(entry, event) {
+        if (!drag || drag.entry !== entry || event.pointerId !== drag.id) return
+        const moved = drag.moved
+        drag = null
+        entry.dragging = false
+        delete entry.node.dataset.drag
+        try {
+          entry.node.releasePointerCapture(event.pointerId)
+        } catch {
+          // The capture is already gone when the pointer left the window.
+        }
+        const fall = bounds ? Math.min(0, entry.y - bounds.ground) : 0
+        if (moved && fall < -3 && !motion.matches) {
+          entry.node.animate([
+            { translate: `0 ${-fall}px` },
+            { translate: '0 0' },
+          ], { duration: 240 + Math.abs(fall) * 0.5, easing: 'cubic-bezier(.4,0,.8,1)' })
+        }
+        if (bounds) entry.y = bounds.ground
+        entry.phase = 'walk'
+        entry.phaseEnd = performance.now() + 2000 + Math.random() * 2600
+        entry.node.dataset.walking = ''
+        delete entry.node.dataset.idle
+        if (moved) {
+          footprint(entry)
+          entry.turnAt = performance.now()
+          hearts(entry)
+        } else {
+          pat(entry)
+        }
+        paint(entry)
+      }
+
+      // Two pets never walk through each other: they notice and turn apart.
+      function separate(list, now) {
+        for (let first = 0; first < list.length; first++) {
+          for (let second = first + 1; second < list.length; second++) {
+            const a = list[first]
+            const b = list[second]
+            if (a.dragging || b.dragging) continue
+            if (Math.abs(a.x - b.x) > 48) continue
+            if (now - a.turnAt < 900 || now - b.turnAt < 900) continue
+            a.turnAt = now
+            b.turnAt = now
+            a.dir = a.x < b.x ? -1 : 1
+            b.dir = b.x < a.x ? -1 : 1
+          }
+        }
+      }
+
+      function advance(now, dt) {
+        const list = [...entries.values()]
+        for (const entry of list) {
+          if (entry.dragging) continue
+          if (now >= entry.phaseEnd) {
+            if (entry.phase === 'walk') {
+              entry.phase = 'rest'
+              entry.phaseEnd = now + 700 + Math.random() * 2400
+              entry.node.removeAttribute('data-walking')
+              entry.node.dataset.idle = ''
+            } else {
+              entry.phase = 'walk'
+              entry.phaseEnd = now + 2400 + Math.random() * 5200
+              if (Math.random() < 0.26) entry.dir = -entry.dir
+              entry.node.dataset.walking = ''
+              delete entry.node.dataset.idle
+            }
+          }
+          if (entry.phase !== 'walk') continue
+          entry.x += entry.dir * entry.speed * dt / 1000
+          if (entry.x <= bounds.min) {
+            entry.x = bounds.min
+            entry.dir = 1
+          } else if (entry.x >= bounds.max) {
+            entry.x = bounds.max
+            entry.dir = -1
+          }
+          if (now - entry.stepAt > 420) {
+            entry.stepAt = now
+            footprint(entry)
+          }
+          if (now >= entry.hopAt) {
+            entry.hopAt = now + 5200 + Math.random() * 8600
+            hop(entry)
+          }
+          paint(entry)
+        }
+        separate(list, now)
+      }
+
+      function tick(now) {
+        frame = 0
+        if (disposed) return
+        if (document.visibilityState !== 'visible') {
+          frame = window.requestAnimationFrame(tick)
+          return
+        }
+        const dt = lastTick ? Math.min(64, now - lastTick) : 0
+        lastTick = now
+        if (now - lastMeasure > 1200) {
+          lastMeasure = now
+          if (!measure()) return
+        }
+        if (stage && bounds && entries.size) {
+          advance(now, dt)
+          frame = window.requestAnimationFrame(tick)
+        }
+      }
+
+      function sync() {
+        for (const [id, entry] of [...entries]) {
+          if (enabled.includes(id)) continue
+          window.clearTimeout(entry.bubbleTimer)
+          entry.node.remove()
+          entries.delete(id)
+        }
+        for (const id of enabled) {
+          if (entries.has(id)) continue
+          const entry = build(id)
+          entries.set(id, entry)
+          pop(entry)
+        }
+        if (!entries.size) {
+          stop()
+          if (!layer.hidden) layer.hidden = true
+          return
+        }
+        if (measure()) start()
+      }
+
+      function toggle(id) {
+        if (!petIds.includes(id)) return
+        const next = new Set(enabled)
+        if (next.has(id)) next.delete(id)
+        else next.add(id)
+        enabled = petIds.filter(value => next.has(value))
+        try {
+          window.localStorage.setItem(petStorageKey, JSON.stringify(enabled))
+        } catch {
+          // The parade still changes for this view when storage is unavailable.
+        }
+        sync()
+        notify()
+      }
+
+      function greet() {
+        for (const entry of entries.values()) {
+          if (entry.dragging) continue
+          pat(entry)
+        }
+      }
+
+      function onScroll() {
+        if (scrollTimer) return
+        scrollTimer = window.setTimeout(() => {
+          scrollTimer = 0
+          requestMeasure()
+        }, 120)
+      }
+
+      // A window that loses focus never sees the pointerup, so the pet is let go.
+      function onBlur() {
+        if (!drag) return
+        const entry = drag.entry
+        drag = null
+        entry.dragging = false
+        delete entry.node.dataset.drag
+        if (bounds) entry.y = bounds.ground
+        entry.phase = 'walk'
+        entry.phaseEnd = performance.now() + 1200
+        entry.node.dataset.walking = ''
+        paint(entry)
+      }
+
+      function onVisibility() {
+        if (document.visibilityState !== 'visible') {
+          stop()
+          return
+        }
+        if (measure()) start()
+      }
+
+      function onMotion() {
+        if (motion.matches) {
+          stop()
+          for (const entry of entries.values()) {
+            entry.node.removeAttribute('data-walking')
+            entry.node.dataset.idle = ''
+          }
+          return
+        }
+        if (measure()) start()
+      }
+
+      const watcher = new MutationObserver(() => {
+        if (!stage || !stage.isConnected) requestMeasure()
+      })
+      watcher.observe(document.body, { childList: true, subtree: true })
+      document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+      window.addEventListener('resize', requestMeasure)
+      window.addEventListener('blur', onBlur)
+      document.addEventListener('visibilitychange', onVisibility)
+      if (motion.addEventListener) motion.addEventListener('change', onMotion)
+
+      sync()
+      requestMeasure()
+
+      return {
+        toggle,
+        greet,
+        getStatus: () => ({ enabled: [...enabled] }),
+        dispose() {
+          disposed = true
+          stop()
+          window.clearTimeout(scrollTimer)
+          watcher.disconnect()
+          window.removeEventListener('resize', requestMeasure)
+          window.removeEventListener('blur', onBlur)
+          document.removeEventListener('scroll', onScroll, { capture: true })
+          document.removeEventListener('visibilitychange', onVisibility)
+          if (motion.removeEventListener) motion.removeEventListener('change', onMotion)
+          for (const entry of entries.values()) {
+            window.clearTimeout(entry.bubbleTimer)
+            entry.node.remove()
+          }
+          entries.clear()
           layer.remove()
         },
       }
@@ -4699,6 +5698,7 @@ window.__ModuleLoader__.load({
       layer.prepend(canvas)
       let storm
       let playground
+      let parade
 
       ctx.effect(() => {
         document.head.append(sheet)
@@ -4707,7 +5707,9 @@ window.__ModuleLoader__.load({
         storm = createSnowstorm(canvas, snowPresets[snowPreset])
         storm.setMode(mode)
         playground = createSnowmanPlay(key => ctx.locale.bind(name)(key), notify)
+        parade = createPetParade(key => ctx.locale.bind(name)(key), notify)
         return () => {
+          parade?.dispose()
           playground.dispose()
           storm.dispose()
           corners.remove()
@@ -4796,8 +5798,9 @@ window.__ModuleLoader__.load({
       function SnowSetting({ t }) {
         useSyncExternalStore(subscribe, () => revision)
         const fileInput = useRef(null)
-        if (!playground) return null
+        if (!playground || !parade) return null
         const { hatIndex, scarfIndex, hits, bestStreak, rangeEnabled } = playground.getStatus()
+        const { enabled: activePets } = parade.getStatus()
         const progress = hits % 10
         const preset = snowPresets[snowPreset]
         const note = photoBusy ? t('photoReading') : photoNote ? t(photoNote) : ''
@@ -4869,6 +5872,30 @@ window.__ModuleLoader__.load({
             }),
             createElement('div', { className: 'dsh-winter-bg-actions' },
               createElement('button', { type: 'button', onClick: () => playground.resetHome() }, t('reset')))),
+          createElement('section', { className: 'winter-studio-card winter-studio-pets' },
+            createElement('h3', null, t('pets')),
+            createElement('div', { className: 'winter-pet-grid' },
+              petIds.map(id => createElement('button', {
+                key: id,
+                type: 'button',
+                className: 'winter-pet-pick',
+                'data-pet': id,
+                'data-on': activePets.includes(id) ? '' : undefined,
+                'aria-pressed': activePets.includes(id),
+                onClick: () => parade.toggle(id),
+              },
+                createElement('span', {
+                  className: 'winter-pet-thumb',
+                  'data-pet': id,
+                  'aria-hidden': 'true',
+                  dangerouslySetInnerHTML: { __html: petArt[id] },
+                }),
+                createElement('span', { className: 'winter-pet-name' }, t(petNames[id]))))),
+            createElement('div', { className: 'winter-pet-actions' },
+              createElement('button', { type: 'button', onClick: () => parade.greet() }, t('petCall')),
+              createElement('span', { className: 'dsh-winter-snow-hint' },
+                `${activePets.length} / ${petIds.length}`)),
+            createElement('p', { className: 'dsh-winter-snow-hint' }, t('petHint'))),
           createElement('section', { className: 'winter-studio-card winter-studio-range' },
             createElement('div', { className: 'winter-range-heading' },
               createElement('h3', null, t('range')),
