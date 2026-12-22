@@ -166,7 +166,7 @@ window.__ModuleLoader__.load({
         petCall: '叫它们一声',
         petPuppy: '线条小狗',
         petUsagi: '乌萨其',
-        petShiba: '这狗',
+        petThisDog: '这狗',
         petDragTip: '拎起来放到雪地别处',
         petPuppy1: '汪！',
         petPuppy2: '一起玩雪吧！',
@@ -174,9 +174,9 @@ window.__ModuleLoader__.load({
         petUsagi1: '呜……',
         petUsagi2: '耳朵有点冷。',
         petUsagi3: '蹦、蹦、蹦！',
-        petShiba1: '嗷呜——',
-        petShiba2: '有吃的吗？',
-        petShiba3: '我很乖的。',
+        petThisDog1: '嗷呜——',
+        petThisDog2: '有吃的吗？',
+        petThisDog3: '我很乖的。',
       },
       en: {
         project: 'Project overview',
@@ -326,7 +326,7 @@ window.__ModuleLoader__.load({
         petCall: 'Say hello',
         petPuppy: 'Line puppy',
         petUsagi: 'Usagi',
-        petShiba: 'Shiba',
+        petThisDog: 'This dog',
         petDragTip: 'Pick up and drop anywhere on the snow',
         petPuppy1: 'Woof!',
         petPuppy2: 'Let us play in the snow!',
@@ -334,9 +334,9 @@ window.__ModuleLoader__.load({
         petUsagi1: 'Mmm…',
         petUsagi2: 'My ears are a bit cold.',
         petUsagi3: 'Hop, hop, hop!',
-        petShiba1: 'Awoo—',
-        petShiba2: 'Got any snacks?',
-        petShiba3: 'I am a good dog.',
+        petThisDog1: 'Awoo—',
+        petThisDog2: 'Got any snacks?',
+        petThisDog3: 'I am a good dog.',
       },
     }
 
@@ -1784,11 +1784,14 @@ window.__ModuleLoader__.load({
       }
       #dsh-winter-pet-layer[hidden] { display: none; }
       .winter-pet {
-        --winter-pet-ink: #33566f;
-        --winter-pet-paper: #fffdfa;
-        --winter-pet-cream: #fff5e6;
-        --winter-pet-cheek: #ee9aa6;
-        --winter-pet-scarf: #c3263d;
+        --winter-pet-ink: #23201c;
+        --winter-pet-paper: #fffefb;
+        --winter-pet-inner: #f6c3ce;
+        --winter-pet-cheek: #f7c2cc;
+        --winter-pet-cheek-line: #e795a4;
+        --winter-pet-eye: #2a2521;
+        --winter-pet-glint: #ffffff;
+        --winter-pet-tear: #a7dcf0;
         position: absolute;
         left: 0;
         top: 0;
@@ -1801,29 +1804,13 @@ window.__ModuleLoader__.load({
         will-change: transform;
       }
       .winter-pet[data-pet="usagi"] {
-        --winter-pet-paper: #fff8e9;
-        --winter-pet-cream: #fffdf5;
-        --winter-pet-scarf: #4f8f7b;
+        --winter-pet-paper: #f8edd8;
+        --winter-pet-inner: #f3b6c4;
+        --winter-pet-cheek: #f5b0c0;
       }
-      .winter-pet[data-pet="shiba"] {
-        --winter-pet-paper: #f4cda2;
-        --winter-pet-cream: #fff1dd;
-        --winter-pet-cheek: #e08f7f;
-        --winter-pet-scarf: #5787b8;
-      }
-      body[data-ds-dark-theme] .winter-pet { --winter-pet-ink: #d7edfb; }
-      body[data-ds-dark-theme] .winter-pet[data-pet="puppy"] {
-        --winter-pet-paper: #e7f4ff;
-        --winter-pet-cream: #f4fbff;
-      }
-      body[data-ds-dark-theme] .winter-pet[data-pet="usagi"] {
-        --winter-pet-paper: #f2e7d5;
-        --winter-pet-cream: #fbf3e6;
-      }
-      body[data-ds-dark-theme] .winter-pet[data-pet="shiba"] {
-        --winter-pet-paper: #c99a6d;
-        --winter-pet-cream: #edd8bf;
-        --winter-pet-cheek: #d98876;
+      .winter-pet[data-pet="thisdog"] {
+        --winter-pet-cheek: #f9c3cb;
+        --winter-pet-cheek-line: #eb9fae;
       }
       .winter-pet-sprite {
         position: absolute;
@@ -1850,7 +1837,7 @@ window.__ModuleLoader__.load({
           drop-shadow(0 0 4px rgb(198 232 255 / .8));
       }
       body[data-ds-dark-theme] .winter-pet-sprite svg {
-        filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45));
+        filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)) drop-shadow(0 0 6px rgb(150 210 245 / .22));
       }
       body[data-ds-dark-theme] .winter-pet:hover .winter-pet-sprite svg {
         filter: drop-shadow(0 3px 4px rgb(0 0 0 / .5))
@@ -1969,7 +1956,7 @@ window.__ModuleLoader__.load({
       .winter-pet .wp-eye { transform-origin: 50% 50%; }
       .winter-pet .wp-eye { animation: winter-pet-blink 6.4s ease-in-out infinite; }
       .winter-pet[data-pet="usagi"] .wp-eye { animation-delay: -1.4s; }
-      .winter-pet[data-pet="shiba"] .wp-eye { animation-delay: -3.1s; }
+      .winter-pet[data-pet="thisdog"] .wp-eye { animation-delay: -3.1s; }
       .winter-pet[data-walking] .wp-leg-b { animation: winter-pet-step .58s ease-in-out infinite; }
       .winter-pet[data-walking] .wp-leg-f { animation: winter-pet-step .58s ease-in-out infinite -.29s; }
       .winter-pet[data-walking] .wp-tail { animation: winter-pet-wag .92s ease-in-out infinite; }
@@ -1977,6 +1964,9 @@ window.__ModuleLoader__.load({
       .winter-pet[data-pet="usagi"] .wp-ear-f { animation-delay: -.9s; }
       .winter-pet[data-pet="usagi"][data-walking] .winter-pet-sprite {
         animation: winter-pet-hop .9s cubic-bezier(.32,.7,.4,1) infinite;
+      }
+      .winter-pet[data-pet="thisdog"][data-walking] .winter-pet-sprite {
+        animation: winter-pet-waddle .52s ease-in-out infinite;
       }
       .winter-pet[data-idle] .winter-pet-sprite {
         animation: winter-pet-breathe 3.8s ease-in-out infinite;
@@ -2002,6 +1992,10 @@ window.__ModuleLoader__.load({
         26% { translate: 0 -2px; }
         52% { translate: 0 -8px; }
         76% { translate: 0 0; }
+      }
+      @keyframes winter-pet-waddle {
+        0%, 100% { rotate: -3deg; translate: 0 0; }
+        50% { rotate: 3deg; translate: 0 -1.5px; }
       }
       @keyframes winter-pet-breathe {
         0%, 100% { translate: 0 0; }
@@ -2039,39 +2033,27 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-label-primary);
       }
       .winter-pet-thumb {
-        --winter-pet-ink: #33566f;
-        --winter-pet-paper: #fffdfa;
-        --winter-pet-cream: #fff5e6;
-        --winter-pet-cheek: #ee9aa6;
-        --winter-pet-scarf: #c3263d;
+        --winter-pet-ink: #23201c;
+        --winter-pet-paper: #fffefb;
+        --winter-pet-inner: #f6c3ce;
+        --winter-pet-cheek: #f7c2cc;
+        --winter-pet-cheek-line: #e795a4;
+        --winter-pet-eye: #2a2521;
+        --winter-pet-glint: #ffffff;
+        --winter-pet-tear: #a7dcf0;
         display: block;
         width: 100%;
         height: 46px;
         pointer-events: none;
       }
       .winter-pet-thumb[data-pet="usagi"] {
-        --winter-pet-paper: #fff8e9;
-        --winter-pet-cream: #fffdf5;
-        --winter-pet-scarf: #4f8f7b;
+        --winter-pet-paper: #f8edd8;
+        --winter-pet-inner: #f3b6c4;
+        --winter-pet-cheek: #f5b0c0;
       }
-      .winter-pet-thumb[data-pet="shiba"] {
-        --winter-pet-paper: #f4cda2;
-        --winter-pet-cream: #fff1dd;
-        --winter-pet-cheek: #e08f7f;
-        --winter-pet-scarf: #5787b8;
-      }
-      body[data-ds-dark-theme] .winter-pet-thumb { --winter-pet-ink: #d7edfb; }
-      body[data-ds-dark-theme] .winter-pet-thumb[data-pet="puppy"] {
-        --winter-pet-paper: #e7f4ff;
-        --winter-pet-cream: #f4fbff;
-      }
-      body[data-ds-dark-theme] .winter-pet-thumb[data-pet="usagi"] {
-        --winter-pet-paper: #f2e7d5;
-        --winter-pet-cream: #fbf3e6;
-      }
-      body[data-ds-dark-theme] .winter-pet-thumb[data-pet="shiba"] {
-        --winter-pet-paper: #c99a6d;
-        --winter-pet-cream: #edd8bf;
+      .winter-pet-thumb[data-pet="thisdog"] {
+        --winter-pet-cheek: #f9c3cb;
+        --winter-pet-cheek-line: #eb9fae;
       }
       .winter-pet-thumb svg {
         display: block;
@@ -3025,81 +3007,86 @@ window.__ModuleLoader__.load({
 
     // The desk pets are inline SVG figures: every limb keeps its own little
     // animation, and the strokes follow the palette instead of a bitmap.
-    const petIds = ['puppy', 'usagi', 'shiba']
-    const petNames = { puppy: 'petPuppy', usagi: 'petUsagi', shiba: 'petShiba' }
+    const petIds = ['puppy', 'usagi', 'thisdog']
+    const petNames = { puppy: 'petPuppy', usagi: 'petUsagi', thisdog: 'petThisDog' }
     const petLines = {
       puppy: ['petPuppy1', 'petPuppy2', 'petPuppy3'],
       usagi: ['petUsagi1', 'petUsagi2', 'petUsagi3'],
-      shiba: ['petShiba1', 'petShiba2', 'petShiba3'],
+      thisdog: ['petThisDog1', 'petThisDog2', 'petThisDog3'],
     }
-    const petSpeeds = { puppy: 46, usagi: 38, shiba: 33 }
+    const petSpeeds = { puppy: 46, usagi: 38, thisdog: 33 }
     const petStorageKey = `${name}:pets`
     const petArt = {
       puppy: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
-        <g class="wp-tail"><path d="M45 35c5.5-.6 8.5-4.5 7-8.5" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.6" stroke-linecap="round"/></g>
-        <g class="wp-leg wp-leg-b"><path d="M42 43v12" fill="none" stroke="var(--winter-pet-ink)" stroke-width="3.4" stroke-linecap="round"/></g>
-        <ellipse cx="35" cy="39" rx="12.5" ry="8.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-        <g class="wp-leg wp-leg-f"><path d="M31 44v11" fill="none" stroke="var(--winter-pet-ink)" stroke-width="3.4" stroke-linecap="round"/></g>
-        <g class="wp-head">
-          <path class="wp-ear" d="M16 17c-5-1.5-8 3-7.2 8.6.6 4 4.3 5.4 7 2.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="wp-ear" d="M35 16c4.4-1.4 7 1.4 6.6 5.6-.3 3.4-3.2 5-5.8 3.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2" stroke-linejoin="round"/>
-          <circle cx="26" cy="27" r="13" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-          <g class="wp-eye"><circle cx="21.5" cy="25.4" r="1.6" fill="var(--winter-pet-ink)"/></g>
-          <g class="wp-eye"><circle cx="30.5" cy="25.4" r="1.6" fill="var(--winter-pet-ink)"/></g>
-          <ellipse cx="26" cy="30.6" rx="2.2" ry="1.5" fill="var(--winter-pet-ink)"/>
-          <path d="M22.4 33c1.7 1.7 4.3 1.7 6 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.6" stroke-linecap="round"/>
-          <circle cx="16.8" cy="31" r="2.2" fill="var(--winter-pet-cheek)" opacity=".6"/>
-          <circle cx="35.2" cy="30.4" r="1.9" fill="var(--winter-pet-cheek)" opacity=".52"/>
-        </g>
-        <g class="wp-scarf"><rect x="18" y="34.8" width="22" height="5" rx="2.5" fill="var(--winter-pet-scarf)"/><path d="M35.6 39.2l1.8 4.6" fill="none" stroke="var(--winter-pet-scarf)" stroke-width="3.2" stroke-linecap="round"/></g>
+        <g class="wp-tail"><path d="M45 44c3.6-1 5.7 1.2 4.7 4" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linecap="round"/></g>
+        <g class="wp-leg wp-leg-b"><rect x="35" y="44" width="7" height="11.5" rx="3.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/></g>
+        <ellipse cx="32" cy="43.5" rx="13" ry="10.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
+        <g class="wp-leg wp-leg-f"><rect x="22" y="45" width="7" height="10.5" rx="3.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/></g>
+        <path class="wp-ear" d="M25 11C20.2 9.8 16.4 13 16.6 18.4c.1 3.6 1.8 5.8 4 5.2" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linejoin="round"/>
+        <path class="wp-ear" d="M39 11C43.8 9.8 47.6 13 47.4 18.4c-.1 3.6-1.8 5.8-4 5.2" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linejoin="round"/>
+        <circle cx="32" cy="22.5" r="13" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
+        <ellipse class="wp-arm" cx="17.5" cy="41.5" rx="3.2" ry="4.6" transform="rotate(-12 17.5 41.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <ellipse class="wp-arm" cx="46.5" cy="41.5" rx="3.2" ry="4.6" transform="rotate(12 46.5 41.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <g class="wp-eye"><circle cx="27" cy="21.8" r="2.3" fill="var(--winter-pet-eye)"/><circle cx="26.3" cy="21" r=".7" fill="var(--winter-pet-glint)"/></g>
+        <g class="wp-eye"><circle cx="37" cy="21.8" r="2.3" fill="var(--winter-pet-eye)"/><circle cx="36.3" cy="21" r=".7" fill="var(--winter-pet-glint)"/></g>
+        <ellipse cx="32" cy="27" rx="1.8" ry="1.3" fill="var(--winter-pet-eye)"/>
+        <path d="M29.5 29.2q2.5 2 5 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
       </svg>`,
       usagi: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
         <g class="wp-ear wp-ear-b">
-          <rect x="33" y="1" width="7.5" height="22" rx="3.75" transform="rotate(12 37 12)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-          <rect x="35.5" y="4.5" width="2.6" height="14" rx="1.3" transform="rotate(12 37 12)" fill="var(--winter-pet-cheek)" opacity=".4"/>
+          <rect x="34" y="1.5" width="8.5" height="22" rx="4.25" transform="rotate(10 38.25 12.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
+          <rect x="36.6" y="4.5" width="3.4" height="15" rx="1.7" transform="rotate(10 38.25 12.5)" fill="var(--winter-pet-inner)"/>
         </g>
-        <ellipse cx="31" cy="42" rx="12.5" ry="10" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-        <circle class="wp-tail" cx="44" cy="45" r="3.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
-        <ellipse class="wp-foot" cx="27" cy="51.4" rx="4.2" ry="2.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
-        <ellipse class="wp-foot" cx="36.5" cy="51.4" rx="4.2" ry="2.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
-        <ellipse class="wp-arm" cx="19" cy="39" rx="3.2" ry="5" transform="rotate(-20 19 39)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8"/>
-        <g class="wp-head">
-          <g class="wp-ear wp-ear-f">
-            <rect x="23" y="0.5" width="7.5" height="22" rx="3.75" transform="rotate(-10 26.5 11.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-            <rect x="25.6" y="4" width="2.6" height="14" rx="1.3" transform="rotate(-10 26.5 11.5)" fill="var(--winter-pet-cheek)" opacity=".4"/>
-          </g>
-          <circle cx="32" cy="26" r="12" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-          <g class="wp-eye"><ellipse cx="27" cy="25.4" rx="1.5" ry="1.9" fill="var(--winter-pet-ink)"/></g>
-          <g class="wp-eye"><ellipse cx="37" cy="25.4" rx="1.5" ry="1.9" fill="var(--winter-pet-ink)"/></g>
-          <circle cx="32" cy="29" r=".95" fill="var(--winter-pet-ink)"/>
-          <path d="M29.6 31.2q1.2 1.5 2.4 0q1.2 1.5 2.4 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
-          <circle cx="23.6" cy="30.2" r="2.5" fill="var(--winter-pet-cheek)" opacity=".45"/>
-          <circle cx="40.4" cy="30.2" r="2.5" fill="var(--winter-pet-cheek)" opacity=".45"/>
+        <g class="wp-ear wp-ear-f">
+          <rect x="21.5" y="2" width="8.5" height="22" rx="4.25" transform="rotate(-10 25.75 13)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
+          <rect x="24.1" y="5" width="3.4" height="15" rx="1.7" transform="rotate(-10 25.75 13)" fill="var(--winter-pet-inner)"/>
         </g>
-        <g class="wp-scarf"><rect x="22.5" y="35.2" width="19" height="4.8" rx="2.4" fill="var(--winter-pet-scarf)"/><path d="M40 38.6l2.2 6.4" fill="none" stroke="var(--winter-pet-scarf)" stroke-width="3.2" stroke-linecap="round"/></g>
+        <ellipse cx="32" cy="37" rx="20.5" ry="18.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
+        <ellipse class="wp-arm" cx="12.6" cy="42.6" rx="3.4" ry="4.4" transform="rotate(-22 12.6 42.6)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <ellipse class="wp-arm" cx="51.4" cy="42.6" rx="3.4" ry="4.4" transform="rotate(22 51.4 42.6)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <ellipse cx="26" cy="53.2" rx="4.6" ry="2.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <ellipse cx="38" cy="53.2" rx="4.6" ry="2.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <path d="M22.2 26.4q3.2-2.1 6.1-.7M41.8 26.4q-3.2-2.1-6.1-.7" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
+        <g class="wp-eye">
+          <ellipse cx="26" cy="31.6" rx="2.3" ry="2.9" fill="var(--winter-pet-eye)"/>
+          <circle cx="25.2" cy="30.4" r=".85" fill="var(--winter-pet-glint)"/>
+        </g>
+        <g class="wp-eye">
+          <ellipse cx="38" cy="31.6" rx="2.3" ry="2.9" fill="var(--winter-pet-eye)"/>
+          <circle cx="37.2" cy="30.4" r=".85" fill="var(--winter-pet-glint)"/>
+        </g>
+        <ellipse cx="32" cy="36.2" rx="1.25" ry=".95" fill="var(--winter-pet-eye)"/>
+        <path d="M32 37.1v1.1M30.2 38.3q1 1.3 1.85 0M32 38.3q1 1.3 1.85 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="18.2" cy="37.6" rx="4.5" ry="3.1" fill="var(--winter-pet-cheek)" opacity=".9"/>
+        <ellipse cx="45.8" cy="37.6" rx="4.5" ry="3.1" fill="var(--winter-pet-cheek)" opacity=".9"/>
+        <path d="M15.8 37.4l-1.7 1.6M17.9 39.7l-1.2 1.4M48.2 37.4l1.7 1.6M46.1 39.7l1.2 1.4" stroke="var(--winter-pet-cheek-line)" stroke-width="1.1" stroke-linecap="round"/>
       </svg>`,
-      shiba: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      thisdog: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
-        <g class="wp-tail"><path d="M47 33c5.5.4 8.4-2.6 7.2-5.8-.9-2.4-4-2.2-3.9.3" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.8" stroke-linecap="round"/></g>
-        <g class="wp-leg wp-leg-b"><rect x="37" y="44" width="5" height="11.5" rx="2.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/></g>
-        <ellipse cx="33" cy="39" rx="16.5" ry="9.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-        <ellipse cx="33" cy="43" rx="8.5" ry="4.6" fill="var(--winter-pet-cream)" opacity=".8"/>
-        <g class="wp-leg wp-leg-f"><rect x="23" y="45" width="5" height="10.5" rx="2.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/></g>
-        <g class="wp-head">
-          <path class="wp-ear" d="M15 18.5l-2.6-8 7.8 4.6z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2" stroke-linejoin="round"/>
-          <path class="wp-ear" d="M31 18l3.6-7.4 3.2 7.6z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="24" cy="26" r="11.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/>
-          <ellipse cx="18.5" cy="31.5" rx="4.6" ry="3.4" fill="var(--winter-pet-cream)" stroke="var(--winter-pet-ink)" stroke-width="1.3"/>
-          <ellipse cx="17.6" cy="30.4" rx="1.7" ry="1.2" fill="var(--winter-pet-ink)"/>
-          <g class="wp-eye"><circle cx="20" cy="23.6" r="1.5" fill="var(--winter-pet-ink)"/></g>
-          <g class="wp-eye"><circle cx="29" cy="23.6" r="1.5" fill="var(--winter-pet-ink)"/></g>
-          <path d="M15.8 33.6c1.2 1.3 3.1 1.3 4.3 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.4" stroke-linecap="round"/>
-          <circle cx="12.8" cy="28.8" r="1.9" fill="var(--winter-pet-cheek)" opacity=".5"/>
-          <circle cx="31.2" cy="28.4" r="1.7" fill="var(--winter-pet-cheek)" opacity=".45"/>
+        <path class="wp-tail" d="M43.5 48.6c3.5-.9 5.6.9 5.2 3.7" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M20 42.8h24c1.8 4.6-1.4 10.2-5.4 10.2H25.4C21.4 53 18.2 47.4 20 42.8z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4" stroke-linejoin="round"/>
+        <ellipse class="wp-paw" cx="25.6" cy="52.4" rx="3.5" ry="2.7" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <ellipse class="wp-paw" cx="38.4" cy="52.4" rx="3.5" ry="2.7" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
+        <path class="wp-ear" d="M14.8 20.6c-3-3.6-2.6-7.6.3-7.1 2.8.5 4.6 3.2 4.9 6.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4" stroke-linejoin="round"/>
+        <path class="wp-ear" d="M49.2 20.6c3-3.6 2.6-7.6-.3-7.1-2.8.5-4.6 3.2-4.9 6.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M10.5 22.5C10.5 15.5 18.5 11.5 32 11.5S53.5 15.5 53.5 22.5v7C53.5 38.5 47 46 32 46S10.5 38.5 10.5 29.5z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
+        <ellipse cx="15" cy="35.2" rx="6.2" ry="4.5" fill="var(--winter-pet-cheek)" opacity=".9"/>
+        <ellipse cx="49" cy="35.2" rx="6.2" ry="4.5" fill="var(--winter-pet-cheek)" opacity=".9"/>
+        <g class="wp-eye">
+          <ellipse cx="23.4" cy="26.6" rx="6" ry="7" fill="var(--winter-pet-eye)" stroke="var(--winter-pet-ink)" stroke-width="1.4"/>
+          <ellipse cx="21" cy="23.6" rx="2.4" ry="3" fill="var(--winter-pet-glint)"/>
+          <ellipse cx="25.4" cy="29.8" rx="1.4" ry=".95" fill="var(--winter-pet-glint)" opacity=".55"/>
         </g>
-        <g class="wp-scarf"><rect x="13.5" y="37" width="21" height="4.8" rx="2.4" fill="var(--winter-pet-scarf)"/><path d="M32 40.4l2.4 6.6" fill="none" stroke="var(--winter-pet-scarf)" stroke-width="3.2" stroke-linecap="round"/></g>
+        <g class="wp-eye">
+          <ellipse cx="40.6" cy="26.6" rx="6" ry="7" fill="var(--winter-pet-eye)" stroke="var(--winter-pet-ink)" stroke-width="1.4"/>
+          <ellipse cx="38.2" cy="23.6" rx="2.4" ry="3" fill="var(--winter-pet-glint)"/>
+          <ellipse cx="42.6" cy="29.8" rx="1.4" ry=".95" fill="var(--winter-pet-glint)" opacity=".55"/>
+        </g>
+        <ellipse cx="32" cy="35.2" rx="1.7" ry="1.15" fill="var(--winter-pet-eye)"/>
+        <path d="M30 37.2q2 1.8 4 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M46.6 31.8c2 2.5 1.6 4.7 0 4.7s-2-2.2 0-4.7z" fill="var(--winter-pet-tear)" opacity=".9"/>
       </svg>`,
     }
 
