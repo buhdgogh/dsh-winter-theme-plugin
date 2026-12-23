@@ -1,6 +1,6 @@
 {
   "name": "dsh-winter-theme-plugin",
-  "version": "0.2.0",
+  "version": "0.1.2",
   "description": "冰雪主题 · Frost and aurora palettes for DeepSeek Harness",
   "license": "Apache-2.0",
   "type": "module",
@@ -13,10 +13,17 @@
   "files": [
     "index.js",
     "client.js",
-    "cordis.patch.yml"
+    "cordis.patch.yml",
+    "desktop-pets/index.js",
+    "desktop-pets/audio-route.js",
+    "desktop-pets/bin/WinterDesktopPets.exe",
+    "desktop-pets/README.md"
   ],
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.5"
   },
   "dsh": {
     "bundle": {

@@ -13,6 +13,11 @@ window.__ModuleLoader__.load({
     const scarfStorageKey = `${name}:snowman-scarf`
     const eggWelcomeKey = `${name}:egg-welcomed`
     const settingsSlot = 'settings.general.item'
+    const themeSettingsId = 'winter-theme'
+    const desktopPetChoices = [
+      ['lulu-capybara-2', 'desktopPetLulu'], ['usagi', 'petUsagi'],
+      ['oiiai', 'desktopPetOiiai'], ['nailong-7', 'desktopPetNailong'],
+    ]
     const projectTab = 'winter-project-overview'
     const projectSlot = 'sidebar.right.pane.tab'
     const projectEntrySlot = 'conversation.session.header.actions'
@@ -107,12 +112,6 @@ window.__ModuleLoader__.load({
         snowFrameLimit: '最高',
         off: '关闭雪花',
         preview: '雪景预览',
-        hatNone: '无帽',
-        hatBeanie: '红白针织帽',
-        hatEarmuffs: '红耳罩',
-        colorRed: '红色',
-        colorMoss: '松绿',
-        colorBlue: '冰蓝',
         range: '雪球靶场',
         rangeToggle: '打靶',
         rangeOn: '已开启',
@@ -120,9 +119,8 @@ window.__ModuleLoader__.load({
         totalHits: '累计命中',
         bestStreak: '最高连击',
         nextMilestone: '下一次里程碑进度',
-        background: '背景图片',
-        choosePhoto: '选择图片',
-        replacePhoto: '换一张',
+        choosePhoto: '选择背景图',
+        replacePhoto: '更换背景图',
         clearPhoto: '还原默认背景',
         photoReading: '正在读取…',
         photoFailed: '这张图片读不出来，换 JPG、PNG 或 WebP 试试。',
@@ -161,16 +159,39 @@ window.__ModuleLoader__.load({
         quip4: '帽子要掉啦！',
         quip5: '雪球存货还多着呢！',
         sneeze: '阿嚏——！',
-        pets: '桌面宠物',
-        petHint: '小家伙们沿着雪地散步。点一下摸摸头，按住还能把它们拎到别处。',
+        pets: '会话雪地伙伴',
+        desktopPets: 'Windows 桌宠',
+        desktopPetLulu: '噜噜',
+        desktopPetOiiai: 'OIIAI 转圈猫',
+        desktopPetNailong: '奶蛙',
+        desktopPetChoice: '选择桌宠',
+        desktopPetHint: '桌面一次显示一只。最小化 DSH 后仍可互动，退出 DSH 后一起关闭。',
+        desktopPetPlatform: '请在 Windows 版 DSH Desktop 打开冬日工作台。',
+        desktopPetOn: '开启桌宠',
+        desktopPetOff: '关闭桌宠',
+        desktopPetLoading: '正在读取桌宠设置…',
+        desktopPetSaving: '正在保存桌宠设置…',
+        desktopPetUnavailable: '当前宿主无法读取冰雪主题的桌宠设置。',
+        desktopPetReadOnly: '当前配置只读。',
+        desktopPetError: '桌宠设置更新失败，请重试。',
+        desktopPetMute: '静音',
+        desktopPetWalk: '自动散步',
+        desktopPetSwitchOff: '已关闭',
+        desktopPetAudioImport: '导入点击音效',
+        desktopPetAudioReset: '恢复默认音效',
+        desktopPetAudioConfirm: '移除已导入的音效副本并恢复默认音效？',
+        desktopPetAudioCount: '已导入音效',
+        desktopPetAudioBusy: '正在更新音效…',
+        desktopPetAudioResult: '本次导入',
+        desktopPetAudioError: '桌宠音效操作失败，请重试。',
+        desktopPetAudioLimit: '支持多选 WAV 或 MP3，每段最多 32 MiB。',
+        desktopPetGreet: '唤回桌宠',
+        desktopPetRetry: '重试加载桌宠',
+        petHint: '点击摸摸头，按住可以把它们拖到雪地的其他位置。',
         petCall: '叫它们一声',
-        petPuppy: '线条小狗',
         petUsagi: '乌萨其',
         petThisDog: '这狗',
         petDragTip: '拎起来放到雪地别处',
-        petPuppy1: '汪！',
-        petPuppy2: '一起玩雪吧！',
-        petPuppy3: '尾巴都要摇断啦～',
         petUsagi1: '呜……',
         petUsagi2: '耳朵有点冷。',
         petUsagi3: '蹦、蹦、蹦！',
@@ -267,12 +288,6 @@ window.__ModuleLoader__.load({
         snowFrameLimit: 'Up to',
         off: 'Snow off',
         preview: 'Scene preview',
-        hatNone: 'No hat',
-        hatBeanie: 'Red and white beanie',
-        hatEarmuffs: 'Red earmuffs',
-        colorRed: 'Red',
-        colorMoss: 'Moss',
-        colorBlue: 'Ice blue',
         range: 'Snowball range',
         rangeToggle: 'Target practice',
         rangeOn: 'On',
@@ -280,9 +295,8 @@ window.__ModuleLoader__.load({
         totalHits: 'Total hits',
         bestStreak: 'Best streak',
         nextMilestone: 'Progress to next milestone',
-        background: 'Background image',
-        choosePhoto: 'Choose image',
-        replacePhoto: 'Replace',
+        choosePhoto: 'Choose background',
+        replacePhoto: 'Replace background',
         clearPhoto: 'Use the default scene',
         photoReading: 'Reading…',
         photoFailed: 'That image could not be read. Try JPG, PNG, or WebP.',
@@ -321,16 +335,39 @@ window.__ModuleLoader__.load({
         quip4: 'My hat is slipping!',
         quip5: 'Plenty more snowballs where that came from!',
         sneeze: 'Achoo!',
-        pets: 'Desk pets',
-        petHint: 'The little ones wander the snow. Click for a pat, or pick one up and drop it somewhere else.',
+        pets: 'Chat companions',
+        desktopPets: 'Windows desktop pets',
+        desktopPetLulu: 'Lulu',
+        desktopPetOiiai: 'OIIAI spinning cat',
+        desktopPetNailong: 'Nailong',
+        desktopPetChoice: 'Choose a desktop pet',
+        desktopPetHint: 'One pet appears at a time. It stays while DSH is minimized and closes when DSH exits.',
+        desktopPetPlatform: 'Open Winter Studio in DSH Desktop for Windows.',
+        desktopPetOn: 'Turn on desktop pet',
+        desktopPetOff: 'Turn off desktop pets',
+        desktopPetLoading: 'Reading desktop pet settings…',
+        desktopPetSaving: 'Saving desktop pet settings…',
+        desktopPetUnavailable: 'This host could not read Winter Theme’s desktop pet settings.',
+        desktopPetReadOnly: 'This configuration is read-only.',
+        desktopPetError: 'Could not update the desktop pet setting. Try again.',
+        desktopPetMute: 'Mute',
+        desktopPetWalk: 'Auto walk',
+        desktopPetSwitchOff: 'Off',
+        desktopPetAudioImport: 'Import click sounds',
+        desktopPetAudioReset: 'Restore default sounds',
+        desktopPetAudioConfirm: 'Remove imported copies and restore the default sounds?',
+        desktopPetAudioCount: 'Imported sounds',
+        desktopPetAudioBusy: 'Updating sounds…',
+        desktopPetAudioResult: 'Imported this time',
+        desktopPetAudioError: 'Could not update desktop pet audio. Try again.',
+        desktopPetAudioLimit: 'Select multiple WAV or MP3 files, up to 32 MiB each.',
+        desktopPetGreet: 'Bring back the desktop pet',
+        desktopPetRetry: 'Retry loading the desktop pet',
+        petHint: 'Click for a pat, or drag them to another spot in the snow.',
         petCall: 'Say hello',
-        petPuppy: 'Line puppy',
         petUsagi: 'Usagi',
         petThisDog: 'This dog',
         petDragTip: 'Pick up and drop anywhere on the snow',
-        petPuppy1: 'Woof!',
-        petPuppy2: 'Let us play in the snow!',
-        petPuppy3: 'My tail cannot wag any faster!',
         petUsagi1: 'Mmm…',
         petUsagi2: 'My ears are a bit cold.',
         petUsagi3: 'Hop, hop, hop!',
@@ -1405,8 +1442,8 @@ window.__ModuleLoader__.load({
         transition: opacity .16s ease-out, transform .16s ease-out;
         pointer-events: none;
       }
-      .winter-snowman-stage:hover .winter-snowman-wardrobe,
-      .winter-snowman-stage:focus-within .winter-snowman-wardrobe,
+      .winter-snowman-wardrobe:hover,
+      .winter-snowman-wardrobe:has(:focus-visible),
       .winter-snowman-stage[data-open] .winter-snowman-wardrobe {
         opacity: 1;
         visibility: visible;
@@ -1783,15 +1820,26 @@ window.__ModuleLoader__.load({
         contain: layout style;
       }
       #dsh-winter-pet-layer[hidden] { display: none; }
-      .winter-pet {
+      :is(.winter-pet, .winter-pet-thumb) {
         --winter-pet-ink: #23201c;
         --winter-pet-paper: #fffefb;
         --winter-pet-inner: #f6c3ce;
         --winter-pet-cheek: #f7c2cc;
-        --winter-pet-cheek-line: #e795a4;
         --winter-pet-eye: #2a2521;
         --winter-pet-glint: #ffffff;
         --winter-pet-tear: #a7dcf0;
+      }
+      :is(.winter-pet, .winter-pet-thumb)[data-pet="usagi"] {
+        --winter-pet-paper: #fff0bc;
+        --winter-pet-inner: #f4b4bf;
+        --winter-pet-cheek: #f4aec0;
+      }
+      :is(.winter-pet, .winter-pet-thumb)[data-pet="thisdog"] {
+        --winter-pet-ink: #534b51;
+        --winter-pet-cheek: #f8c7d2;
+        --winter-pet-tear: #a8e3e7;
+      }
+      .winter-pet {
         position: absolute;
         left: 0;
         top: 0;
@@ -1802,15 +1850,6 @@ window.__ModuleLoader__.load({
         pointer-events: none;
         touch-action: none;
         will-change: transform;
-      }
-      .winter-pet[data-pet="usagi"] {
-        --winter-pet-paper: #f8edd8;
-        --winter-pet-inner: #f3b6c4;
-        --winter-pet-cheek: #f5b0c0;
-      }
-      .winter-pet[data-pet="thisdog"] {
-        --winter-pet-cheek: #f9c3cb;
-        --winter-pet-cheek-line: #eb9fae;
       }
       .winter-pet-sprite {
         position: absolute;
@@ -1944,68 +1983,10 @@ window.__ModuleLoader__.load({
         0% { opacity: .9; transform: translate(-50%, -50%) scale(.6); }
         100% { opacity: 0; transform: translate(-50%, -50%) translateY(-7px) scale(1.4); }
       }
-      .winter-pet .wp-leg,
-      .winter-pet .wp-tail,
-      .winter-pet .wp-ear,
-      .winter-pet .wp-eye {
-        transform-box: fill-box;
-      }
-      .winter-pet .wp-leg { transform-origin: 50% 0%; }
-      .winter-pet .wp-tail { transform-origin: 10% 55%; }
-      .winter-pet .wp-ear { transform-origin: 50% 92%; }
-      .winter-pet .wp-eye { transform-origin: 50% 50%; }
-      .winter-pet .wp-eye { animation: winter-pet-blink 6.4s ease-in-out infinite; }
-      .winter-pet[data-pet="usagi"] .wp-eye { animation-delay: -1.4s; }
-      .winter-pet[data-pet="thisdog"] .wp-eye { animation-delay: -3.1s; }
-      .winter-pet[data-walking] .wp-leg-b { animation: winter-pet-step .58s ease-in-out infinite; }
-      .winter-pet[data-walking] .wp-leg-f { animation: winter-pet-step .58s ease-in-out infinite -.29s; }
-      .winter-pet[data-walking] .wp-tail { animation: winter-pet-wag .92s ease-in-out infinite; }
-      .winter-pet[data-pet="usagi"] .wp-ear { animation: winter-pet-ear 3.4s ease-in-out infinite; }
-      .winter-pet[data-pet="usagi"] .wp-ear-f { animation-delay: -.9s; }
-      .winter-pet[data-pet="usagi"][data-walking] .winter-pet-sprite {
-        animation: winter-pet-hop .9s cubic-bezier(.32,.7,.4,1) infinite;
-      }
-      .winter-pet[data-pet="thisdog"][data-walking] .winter-pet-sprite {
-        animation: winter-pet-waddle .52s ease-in-out infinite;
-      }
-      .winter-pet[data-idle] .winter-pet-sprite {
-        animation: winter-pet-breathe 3.8s ease-in-out infinite;
-      }
-      @keyframes winter-pet-step {
-        0%, 100% { transform: rotate(17deg); }
-        50% { transform: rotate(-15deg); }
-      }
-      @keyframes winter-pet-wag {
-        0%, 100% { transform: rotate(-7deg); }
-        50% { transform: rotate(9deg); }
-      }
-      @keyframes winter-pet-ear {
-        0%, 100% { transform: rotate(-3deg); }
-        50% { transform: rotate(4deg); }
-      }
-      @keyframes winter-pet-blink {
-        0%, 91%, 100% { transform: scaleY(1); }
-        94%, 96.5% { transform: scaleY(.15); }
-      }
-      @keyframes winter-pet-hop {
-        0%, 100% { translate: 0 0; }
-        26% { translate: 0 -2px; }
-        52% { translate: 0 -8px; }
-        76% { translate: 0 0; }
-      }
-      @keyframes winter-pet-waddle {
-        0%, 100% { rotate: -3deg; translate: 0 0; }
-        50% { rotate: 3deg; translate: 0 -1.5px; }
-      }
-      @keyframes winter-pet-breathe {
-        0%, 100% { translate: 0 0; }
-        50% { translate: 0 -1px; }
-      }
-      .winter-studio-pets { grid-column: 1 / -1; }
       .winter-pet-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
         width: 100%;
       }
       .winter-pet-pick {
@@ -2033,27 +2014,10 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-label-primary);
       }
       .winter-pet-thumb {
-        --winter-pet-ink: #23201c;
-        --winter-pet-paper: #fffefb;
-        --winter-pet-inner: #f6c3ce;
-        --winter-pet-cheek: #f7c2cc;
-        --winter-pet-cheek-line: #e795a4;
-        --winter-pet-eye: #2a2521;
-        --winter-pet-glint: #ffffff;
-        --winter-pet-tear: #a7dcf0;
         display: block;
         width: 100%;
-        height: 46px;
+        height: 32px;
         pointer-events: none;
-      }
-      .winter-pet-thumb[data-pet="usagi"] {
-        --winter-pet-paper: #f8edd8;
-        --winter-pet-inner: #f3b6c4;
-        --winter-pet-cheek: #f5b0c0;
-      }
-      .winter-pet-thumb[data-pet="thisdog"] {
-        --winter-pet-cheek: #f9c3cb;
-        --winter-pet-cheek-line: #eb9fae;
       }
       .winter-pet-thumb svg {
         display: block;
@@ -2077,35 +2041,20 @@ window.__ModuleLoader__.load({
         width: 100%;
         flex-wrap: wrap;
       }
-      @media (prefers-reduced-motion: no-preference) {
-        .winter-pet-thumb .wp-tail { animation: winter-pet-wag 1.5s ease-in-out infinite; }
-        .winter-pet-thumb .wp-eye { animation: winter-pet-blink 6.4s ease-in-out infinite; }
-        .winter-pet-pick:hover .winter-pet-thumb svg {
-          animation: winter-pet-hop .9s ease-in-out infinite;
-        }
-      }
       @media (prefers-reduced-motion: reduce) {
-        .winter-pet,
-        .winter-pet-sprite,
-        .winter-pet .wp-leg,
-        .winter-pet .wp-tail,
-        .winter-pet .wp-ear,
-        .winter-pet .wp-eye,
-        .winter-pet-thumb *,
         .winter-pet-bubble,
         .winter-pet-shadow {
-          animation: none !important;
           transition: none !important;
         }
       }
       .dsh-winter-snow-setting {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-        gap: 10px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
         min-width: 0;
         width: 100%;
         box-sizing: border-box;
-        padding: 12px;
+        padding: 8px;
         border: 1px solid var(--dsw-alias-border-l1);
         border-radius: 14px;
         background: var(--winter-candy-stripe) top / 100% 3px no-repeat,
@@ -2113,17 +2062,16 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-label-primary);
       }
       .winter-studio-title {
-        grid-column: 1 / -1;
-        margin: 2px 0 0;
+        margin: 0;
         font-size: 1.08em;
       }
       .winter-studio-card {
         display: grid;
         align-content: start;
         justify-items: start;
-        gap: 8px;
+        gap: 6px;
         min-width: 0;
-        padding: 10px;
+        padding: 8px;
         border: 1px solid var(--dsw-alias-border-l1);
         border-radius: 11px;
         background: var(--dsw-alias-bg-layer-1);
@@ -2132,11 +2080,45 @@ window.__ModuleLoader__.load({
         margin: 0;
         font-size: .95em;
       }
+      .winter-studio-card > summary {
+        display: list-item;
+        justify-self: stretch;
+        cursor: pointer;
+        font-size: .95em;
+        font-weight: 600;
+      }
+      .winter-studio-card > summary h3 {
+        display: inline;
+        font: inherit;
+      }
+      .winter-studio-extras {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+        align-items: start;
+        gap: 6px;
+      }
+      .winter-studio-extras > details { justify-items: stretch; }
+      .winter-studio-extra-content {
+        display: grid;
+        justify-items: start;
+        gap: 6px;
+        padding-top: 6px;
+      }
+      .winter-studio-desktop-pets {
+        border-color: var(--winter-ice-stroke, var(--dsw-alias-border-l1));
+        background: radial-gradient(ellipse at top right, var(--winter-glass-pool), transparent 75%),
+          var(--dsw-alias-bg-layer-1);
+      }
+      .winter-studio-desktop-pets p { margin: 0; }
+      .winter-studio-desktop-pets button[role="switch"][aria-checked="true"] {
+        border-color: var(--dsw-alias-state-business-primary);
+        background: var(--dsw-alias-state-business-tertiary);
+      }
       .winter-studio-preview {
         position: relative;
         align-self: start;
         width: 100%;
-        height: 92px;
+        height: 68px;
         overflow: hidden;
         border-radius: 8px;
         background:
@@ -2156,7 +2138,7 @@ window.__ModuleLoader__.load({
         background: var(--winter-snowcap);
       }
       .winter-studio-preview .winter-snowman {
-        inset: auto 16% 15px auto;
+        inset: auto 16% 10px auto;
         width: 32px;
         height: 48px;
         z-index: 1;
@@ -2173,10 +2155,11 @@ window.__ModuleLoader__.load({
         pointer-events: none;
       }
       .winter-studio-preview[data-mode="off"]::before { display: none; }
-      .winter-studio-quality {
-        display: grid;
-        justify-items: start;
-        gap: 5px;
+      .winter-studio-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 8px;
         width: 100%;
       }
       @media (prefers-reduced-motion: no-preference) {
@@ -2187,7 +2170,6 @@ window.__ModuleLoader__.load({
       @keyframes winter-preview-snow {
         to { background-position: 31px 29px, 47px 37px; }
       }
-      .winter-studio-range { grid-column: 1 / -1; }
       .winter-range-heading,
       .winter-range-label {
         display: flex;
@@ -2292,12 +2274,6 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-state-business-primary);
       }
       /* Background image controls: one hidden file input behind a plain button. */
-      .dsh-winter-bg-row {
-        display: inline-flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 4px 8px;
-      }
       .dsh-winter-bg-label {
         color: var(--dsw-alias-label-secondary);
         font-size: .85em;
@@ -2995,8 +2971,6 @@ window.__ModuleLoader__.load({
     }
     const hatLines = { none: 'hatOff', beanie: 'hatOn', earmuffs: 'earmuffs' }
     const scarfLines = { red: 'scarfRed', moss: 'scarfMoss', blue: 'scarfBlue' }
-    const hatLabels = { none: 'hatNone', beanie: 'hatBeanie', earmuffs: 'hatEarmuffs' }
-    const scarfLabels = { red: 'colorRed', moss: 'colorMoss', blue: 'colorBlue' }
     const hitLines = ['hit1', 'hit2', 'hit3']
     const restHeight = 17
     const homeDock = { fx: 0.07, fy: restHeight }
@@ -3007,86 +2981,58 @@ window.__ModuleLoader__.load({
 
     // The desk pets are inline SVG figures: every limb keeps its own little
     // animation, and the strokes follow the palette instead of a bitmap.
-    const petIds = ['puppy', 'usagi', 'thisdog']
-    const petNames = { puppy: 'petPuppy', usagi: 'petUsagi', thisdog: 'petThisDog' }
+    const petIds = ['usagi', 'thisdog']
+    const petNames = { usagi: 'petUsagi', thisdog: 'petThisDog' }
     const petLines = {
-      puppy: ['petPuppy1', 'petPuppy2', 'petPuppy3'],
       usagi: ['petUsagi1', 'petUsagi2', 'petUsagi3'],
       thisdog: ['petThisDog1', 'petThisDog2', 'petThisDog3'],
     }
-    const petSpeeds = { puppy: 46, usagi: 38, thisdog: 33 }
     const petStorageKey = `${name}:pets`
     const petArt = {
-      puppy: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
-        <g class="wp-tail"><path d="M45 44c3.6-1 5.7 1.2 4.7 4" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linecap="round"/></g>
-        <g class="wp-leg wp-leg-b"><rect x="35" y="44" width="7" height="11.5" rx="3.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/></g>
-        <ellipse cx="32" cy="43.5" rx="13" ry="10.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
-        <g class="wp-leg wp-leg-f"><rect x="22" y="45" width="7" height="10.5" rx="3.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.2"/></g>
-        <path class="wp-ear" d="M25 11C20.2 9.8 16.4 13 16.6 18.4c.1 3.6 1.8 5.8 4 5.2" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linejoin="round"/>
-        <path class="wp-ear" d="M39 11C43.8 9.8 47.6 13 47.4 18.4c-.1 3.6-1.8 5.8-4 5.2" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linejoin="round"/>
-        <circle cx="32" cy="22.5" r="13" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
-        <ellipse class="wp-arm" cx="17.5" cy="41.5" rx="3.2" ry="4.6" transform="rotate(-12 17.5 41.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <ellipse class="wp-arm" cx="46.5" cy="41.5" rx="3.2" ry="4.6" transform="rotate(12 46.5 41.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <g class="wp-eye"><circle cx="27" cy="21.8" r="2.3" fill="var(--winter-pet-eye)"/><circle cx="26.3" cy="21" r=".7" fill="var(--winter-pet-glint)"/></g>
-        <g class="wp-eye"><circle cx="37" cy="21.8" r="2.3" fill="var(--winter-pet-eye)"/><circle cx="36.3" cy="21" r=".7" fill="var(--winter-pet-glint)"/></g>
-        <ellipse cx="32" cy="27" rx="1.8" ry="1.3" fill="var(--winter-pet-eye)"/>
-        <path d="M29.5 29.2q2.5 2 5 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>`,
       usagi: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
-        <g class="wp-ear wp-ear-b">
-          <rect x="34" y="1.5" width="8.5" height="22" rx="4.25" transform="rotate(10 38.25 12.5)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
-          <rect x="36.6" y="4.5" width="3.4" height="15" rx="1.7" transform="rotate(10 38.25 12.5)" fill="var(--winter-pet-inner)"/>
+        <rect class="wp-hit" x="3" y="0" width="58" height="55" fill="transparent"/>
+        <g stroke="var(--winter-pet-ink)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M50 34q8.2-1.2 8.2 4.1 4.1 1.2 2.2 6.2 3.3 2.2.3 4.3-2.6 2.2-6.9 2.6z" fill="var(--winter-pet-paper)"/>
+          <path d="M27.1 17.3c.9-6.7.7-12.6 3.2-15 2.7-2.7 5.1 1.4 5.3 5.6 1-3.2 3.2-6.9 5.4-4.6 3.2 3.2.5 11.4-1.5 14.9C48.4 19.5 54 24.5 55 34c1.2 12.2-7.6 18.7-22.4 19.3-14.5.5-25.2-4.5-26.7-14.7-1.6-10.5 8.8-22 21.2-21.3z" fill="var(--winter-pet-paper)"/>
+          <path d="M12.4 42.1q3.6-2.4 5.3.8 1 2-.4 3.5M51 44q-1.4 2.9.8 3.2" fill="none"/>
+          <path d="M16.7 30.7q1.2-6.5 7.7-8.3m13.2.7q6.6 1 8.1 7.4" fill="none" stroke-width="1.45"/>
         </g>
-        <g class="wp-ear wp-ear-f">
-          <rect x="21.5" y="2" width="8.5" height="22" rx="4.25" transform="rotate(-10 25.75 13)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
-          <rect x="24.1" y="5" width="3.4" height="15" rx="1.7" transform="rotate(-10 25.75 13)" fill="var(--winter-pet-inner)"/>
-        </g>
-        <ellipse cx="32" cy="37" rx="20.5" ry="18.5" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
-        <ellipse class="wp-arm" cx="12.6" cy="42.6" rx="3.4" ry="4.4" transform="rotate(-22 12.6 42.6)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <ellipse class="wp-arm" cx="51.4" cy="42.6" rx="3.4" ry="4.4" transform="rotate(22 51.4 42.6)" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <ellipse cx="26" cy="53.2" rx="4.6" ry="2.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <ellipse cx="38" cy="53.2" rx="4.6" ry="2.6" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <path d="M22.2 26.4q3.2-2.1 6.1-.7M41.8 26.4q-3.2-2.1-6.1-.7" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
-        <g class="wp-eye">
-          <ellipse cx="26" cy="31.6" rx="2.3" ry="2.9" fill="var(--winter-pet-eye)"/>
-          <circle cx="25.2" cy="30.4" r=".85" fill="var(--winter-pet-glint)"/>
-        </g>
-        <g class="wp-eye">
-          <ellipse cx="38" cy="31.6" rx="2.3" ry="2.9" fill="var(--winter-pet-eye)"/>
-          <circle cx="37.2" cy="30.4" r=".85" fill="var(--winter-pet-glint)"/>
-        </g>
-        <ellipse cx="32" cy="36.2" rx="1.25" ry=".95" fill="var(--winter-pet-eye)"/>
-        <path d="M32 37.1v1.1M30.2 38.3q1 1.3 1.85 0M32 38.3q1 1.3 1.85 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.4" stroke-linecap="round"/>
-        <ellipse cx="18.2" cy="37.6" rx="4.5" ry="3.1" fill="var(--winter-pet-cheek)" opacity=".9"/>
-        <ellipse cx="45.8" cy="37.6" rx="4.5" ry="3.1" fill="var(--winter-pet-cheek)" opacity=".9"/>
-        <path d="M15.8 37.4l-1.7 1.6M17.9 39.7l-1.2 1.4M48.2 37.4l1.7 1.6M46.1 39.7l1.2 1.4" stroke="var(--winter-pet-cheek-line)" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M29.8 15.8c.8-4.2.5-10.7 2.1-11.1 2-.5 1.2 7.5-.5 11.6-.4 1.1-1.9.8-1.6-.5zm5.9.1c1.1-4.1 2.5-10.6 4-10.3 1.5.2-.1 7.4-2.3 10.9-.7 1.1-1.9.5-1.7-.6z" fill="var(--winter-pet-inner)"/>
+        <ellipse cx="17.9" cy="38.7" rx="4.8" ry="3.8" fill="var(--winter-pet-cheek)"/>
+        <ellipse cx="44.7" cy="38.3" rx="4.7" ry="3.7" fill="var(--winter-pet-cheek)"/>
+        <path d="M15.4 39.4l.9-1.5m1.1 2 .9-1.5m1.3 1.4.9-1.5m21.9.7.9-1.5m1.1 2 .9-1.5m1.3 1.3.9-1.5" stroke="var(--winter-pet-ink)" stroke-width=".9" stroke-linecap="round"/>
+        <g class="wp-eye"><circle cx="24.7" cy="34.7" r="2.6" fill="var(--winter-pet-eye)"/><path d="M23.6 33.8q.4-1 1.9-.5-.2 1.2-1.1 1.2z" fill="var(--winter-pet-glint)"/></g>
+        <g class="wp-eye"><circle cx="38.2" cy="34.6" r="2.6" fill="var(--winter-pet-eye)"/><path d="M37 33.8q.4-1 1.9-.5-.2 1.2-1.1 1.2z" fill="var(--winter-pet-glint)"/></g>
+        <path d="M27.8 39.6q1.5 2.1 3.3.4l.5-.9q-.8 1.4.4 2.1 1.5.8 2.6-1.5m-2.9 1.2q1.2 1 .7 2.2" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`,
       thisdog: `<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect class="wp-hit" x="2" y="0" width="60" height="56" fill="transparent"/>
-        <path class="wp-tail" d="M43.5 48.6c3.5-.9 5.6.9 5.2 3.7" fill="none" stroke="var(--winter-pet-ink)" stroke-width="2.3" stroke-linecap="round"/>
-        <path d="M20 42.8h24c1.8 4.6-1.4 10.2-5.4 10.2H25.4C21.4 53 18.2 47.4 20 42.8z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4" stroke-linejoin="round"/>
-        <ellipse class="wp-paw" cx="25.6" cy="52.4" rx="3.5" ry="2.7" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <ellipse class="wp-paw" cx="38.4" cy="52.4" rx="3.5" ry="2.7" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2"/>
-        <path class="wp-ear" d="M14.8 20.6c-3-3.6-2.6-7.6.3-7.1 2.8.5 4.6 3.2 4.9 6.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4" stroke-linejoin="round"/>
-        <path class="wp-ear" d="M49.2 20.6c3-3.6 2.6-7.6-.3-7.1-2.8.5-4.6 3.2-4.9 6.4" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M10.5 22.5C10.5 15.5 18.5 11.5 32 11.5S53.5 15.5 53.5 22.5v7C53.5 38.5 47 46 32 46S10.5 38.5 10.5 29.5z" fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="2.4"/>
-        <ellipse cx="15" cy="35.2" rx="6.2" ry="4.5" fill="var(--winter-pet-cheek)" opacity=".9"/>
-        <ellipse cx="49" cy="35.2" rx="6.2" ry="4.5" fill="var(--winter-pet-cheek)" opacity=".9"/>
+        <rect class="wp-hit" x="1" y="1" width="62" height="54" fill="transparent"/>
+        <g fill="var(--winter-pet-paper)" stroke="var(--winter-pet-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path class="wp-tail" d="M42.6 49.8q4.8-.7 5.9-6 3.9 4.4 1.4 7.2 2 .1 2.8-1.4-.2 4.9-6.2 4.3-3.8-.2-3.9-4.1z"/>
+          <path d="M23.4 36.8h17.1q3.7 5.2 4.1 12.6.2 5-5.9 4.4-4 .8-6.6-.2-2.9 1.1-6.5.2-6.6.5-6.1-4.6.7-7.6 3.9-12.4z"/>
+          <path d="M11 8.1q4.3-3 6.3.3 4.2-4.3 7.9.7 6.8-1.1 15.9-.7 2.9-4.9 7.5-.7 3.3-3.5 7.1.2 5.9 5.8 6.6 14.5.5 6.3-3.9 6.8-2.4.3-4.2-2.1 2.9 8.8-2.7 11.9-5.2 2.8-13.9 1.9l-9.9.2q-12.7.3-16.6-1.1-5.3-1.9-2.3-11-2.9 2.4-5.1.7-3.8-2-2.6-8.8Q4.2 13 11 8.1z"/>
+          <path d="M25 47q1.2 4.2 3.6 6.6M32.5 47.7l.1 5.6m6.7-6.4q-1.1 4.4-3.1 6.8" fill="none" stroke-width="1.35"/>
+        </g>
+        <ellipse cx="17.1" cy="33.8" rx="7.6" ry="4.4" fill="var(--winter-pet-cheek)" opacity=".82"/>
+        <ellipse cx="47.2" cy="33.4" rx="7.4" ry="4.5" fill="var(--winter-pet-cheek)" opacity=".82"/>
         <g class="wp-eye">
-          <ellipse cx="23.4" cy="26.6" rx="6" ry="7" fill="var(--winter-pet-eye)" stroke="var(--winter-pet-ink)" stroke-width="1.4"/>
-          <ellipse cx="21" cy="23.6" rx="2.4" ry="3" fill="var(--winter-pet-glint)"/>
-          <ellipse cx="25.4" cy="29.8" rx="1.4" ry=".95" fill="var(--winter-pet-glint)" opacity=".55"/>
+          <ellipse cx="21.5" cy="23.8" rx="8.4" ry="8.9" fill="var(--winter-pet-eye)" stroke="var(--winter-pet-ink)" stroke-width="1.1"/>
+          <ellipse cx="21.3" cy="27.5" rx="6.1" ry="4.5" fill="#777480"/>
+          <ellipse cx="22.8" cy="20" rx="4.4" ry="2.8" fill="var(--winter-pet-glint)" transform="rotate(13 22.8 20)"/>
+          <path d="M15.3 25q1.8-1.6 3.2.4-1.7 1.1-3.2-.4zm8.9-.3q2-1.2 3.3.6-1.9 1-3.3-.6z" fill="var(--winter-pet-glint)"/>
+          <circle cx="20" cy="29.9" r="1" fill="var(--winter-pet-glint)"/>
         </g>
         <g class="wp-eye">
-          <ellipse cx="40.6" cy="26.6" rx="6" ry="7" fill="var(--winter-pet-eye)" stroke="var(--winter-pet-ink)" stroke-width="1.4"/>
-          <ellipse cx="38.2" cy="23.6" rx="2.4" ry="3" fill="var(--winter-pet-glint)"/>
-          <ellipse cx="42.6" cy="29.8" rx="1.4" ry=".95" fill="var(--winter-pet-glint)" opacity=".55"/>
+          <ellipse cx="43" cy="23.3" rx="8.4" ry="8.9" fill="var(--winter-pet-eye)" stroke="var(--winter-pet-ink)" stroke-width="1.1"/>
+          <ellipse cx="43.2" cy="26.9" rx="6.1" ry="4.5" fill="#777480"/>
+          <ellipse cx="41.6" cy="19.5" rx="4.4" ry="2.8" fill="var(--winter-pet-glint)" transform="rotate(-13 41.6 19.5)"/>
+          <path d="M38 24.8q1.8-1.6 3.2.4-1.7 1.1-3.2-.4zm7.4-.5q2-1.2 3.3.6-1.9 1-3.3-.6z" fill="var(--winter-pet-glint)"/>
+          <circle cx="45" cy="29.4" r="1" fill="var(--winter-pet-glint)"/>
         </g>
-        <ellipse cx="32" cy="35.2" rx="1.7" ry="1.15" fill="var(--winter-pet-eye)"/>
-        <path d="M30 37.2q2 1.8 4 0" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M46.6 31.8c2 2.5 1.6 4.7 0 4.7s-2-2.2 0-4.7z" fill="var(--winter-pet-tear)" opacity=".9"/>
+        <path d="M14.7 29.7q4.3 4.1 10.6 2.4m17.3.1q4.8.1 7.7-3.4" fill="none" stroke="var(--winter-pet-tear)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M52.5 26.4q2.2 2.7.5 3.6-1.9.2-.5-3.6z" fill="var(--winter-pet-tear)" stroke="var(--winter-pet-ink)" stroke-width=".65"/>
+        <path d="M30.3 33q2.3-1.1 4.4-.2-.5 1.7-2.2 1.8-1.5.1-2.2-1.6z" fill="var(--winter-pet-ink)"/>
+        <path d="M27.8 36.6q3.7 2.4 8.9-.1" fill="none" stroke="var(--winter-pet-ink)" stroke-width="1.25" stroke-linecap="round"/>
       </svg>`,
     }
 
@@ -3964,7 +3910,7 @@ window.__ModuleLoader__.load({
         paint()
         placeBubble()
         saveDock()
-        holdWardrobe()
+        if (event?.currentTarget === resetButton) holdWardrobe()
         speak('resetHome', 2200)
         const point = figurePoint()
         if (point && !motion.matches) {
@@ -4433,9 +4379,6 @@ window.__ModuleLoader__.load({
 
       return {
         getStatus: () => ({ hatIndex, scarfIndex, hits, bestStreak, rangeEnabled }),
-        selectHat,
-        selectScarf,
-        resetHome,
         toggleRange,
         dispose() {
           clearTimeout(bubbleTimer)
@@ -4473,17 +4416,12 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /*
-     * A little parade of line-art pets wanders the snowbank under the
-     * conversation. They live in one fixed layer measured from the conversation
-     * surface, so the host layout is never touched: they walk, rest, blink,
-     * hop, and can be petted, picked up and dropped somewhere else on the snow.
-     */
+    // Keep the companions in a fixed overlay anchored to the conversation.
     function createPetParade(translate, notify) {
       const layer = document.createElement('div')
       layer.id = 'dsh-winter-pet-layer'
       layer.hidden = true
-      // The pets walk behind the snowman layer, so a visitor never steals a
+      // The companions sit behind the snowman layer, so they never steal a
       // click meant for the neighbour (or his wardrobe).
       const snowmanLayer = document.querySelector('#dsh-winter-snowman-layer')
       if (snowmanLayer?.parentNode) snowmanLayer.before(layer)
@@ -4494,15 +4432,13 @@ window.__ModuleLoader__.load({
       const petBase = { w: 56, h: 49 }
       let enabled = readPets()
       let stage = null
+      let composer = null
       let bounds = null
       let frame = 0
-      let lastTick = 0
-      let lastMeasure = 0
-      let lastRequest = 0
-      let connecting = false
       let scrollTimer = 0
       let drag = null
       let disposed = false
+      const layoutWatcher = typeof ResizeObserver === 'function' ? new ResizeObserver(requestMeasure) : null
 
       function stageRect() {
         const host = document.querySelector(
@@ -4510,7 +4446,6 @@ window.__ModuleLoader__.load({
         )
         if (!host) return null
         const rect = host.getBoundingClientRect()
-        if (rect.width < 220 || rect.height < 240) return null
         return { host, rect }
       }
 
@@ -4537,22 +4472,28 @@ window.__ModuleLoader__.load({
       }
 
       function measure() {
-        const scene = stageRect()
-        if (!scene) {
-          stage = null
+        const scene = entries.size ? stageRect() : null
+        const host = scene?.host ?? null
+        const card = host?.querySelector('[data-composer-card]') ?? null
+        if (host !== stage || card !== composer) {
+          layoutWatcher?.disconnect()
+          stage = host
+          composer = card
+          if (stage) layoutWatcher?.observe(stage)
+          if (composer) layoutWatcher?.observe(composer)
+        }
+        if (!scene || scene.rect.width < 220 || scene.rect.height < 240) {
           bounds = null
-          stop()
           if (!layer.hidden) layer.hidden = true
-          return false
+          return
         }
         const rect = scene.rect
-        const card = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+        const cardRect = composer?.getBoundingClientRect()
         // The pets shrink to fit the snow that is left under the composer card.
-        const room = (card ? window.innerHeight - card.bottom : window.innerHeight - rect.top)
+        const room = window.innerHeight - (cardRect?.bottom ?? rect.top)
         const scale = clamp((room - 8) / petBase.h, 0.64, 0.92)
         const width = petBase.w * scale
         const height = petBase.h * scale
-        stage = scene.host
         bounds = {
           min: rect.left + width / 2 + 6,
           max: rect.right - width / 2 - 6,
@@ -4573,38 +4514,17 @@ window.__ModuleLoader__.load({
             entry.x = clamp(entry.x, bounds.min, bounds.max)
             entry.y = bounds.ground
           }
-          if (motion.matches) {
-            entry.node.removeAttribute('data-walking')
-            entry.node.dataset.idle = ''
-          }
           paint(entry)
           refreshLabels(entry)
           index += 1
         }
-        return true
-      }
-
-      function start() {
-        if (frame || disposed || motion.matches) return
-        lastTick = 0
-        frame = window.requestAnimationFrame(tick)
-      }
-
-      function stop() {
-        if (!frame) return
-        window.cancelAnimationFrame(frame)
-        frame = 0
       }
 
       function requestMeasure() {
-        const now = performance.now()
-        if (connecting || now - lastRequest < 240) return
-        lastRequest = now
-        connecting = true
-        window.requestAnimationFrame(() => {
-          connecting = false
-          if (disposed) return
-          if (measure()) start()
+        if (frame || disposed || !entries.size) return
+        frame = window.requestAnimationFrame(() => {
+          frame = 0
+          measure()
         })
       }
 
@@ -4663,12 +4583,6 @@ window.__ModuleLoader__.load({
         entry.line += 1
         hop(entry)
         hearts(entry)
-        if (entry.phase === 'walk') {
-          entry.phase = 'rest'
-          entry.phaseEnd = performance.now() + 1500
-          entry.node.removeAttribute('data-walking')
-          entry.node.dataset.idle = ''
-        }
       }
 
       function build(id) {
@@ -4691,25 +4605,17 @@ window.__ModuleLoader__.load({
         const entry = {
           id,
           node,
-          sprite,
           art: sprite.firstElementChild,
           bubble,
           x: 0,
           y: 0,
-          dir: Math.random() < 0.5 ? -1 : 1,
-          speed: petSpeeds[id] ?? 38,
-          phase: 'walk',
-          phaseEnd: performance.now() + 2400 + Math.random() * 3200,
-          hopAt: performance.now() + 4200 + Math.random() * 6000,
-          stepAt: 0,
-          turnAt: Number.NEGATIVE_INFINITY,
+          dir: 1,
           line: Math.floor(Math.random() * 3),
           bubbleTimer: 0,
           dragging: false,
           placed: false,
         }
         refreshLabels(entry)
-        node.dataset.walking = ''
         node.addEventListener('pointerdown', event => beginDrag(entry, event))
         node.addEventListener('pointermove', event => moveDrag(entry, event))
         node.addEventListener('pointerup', event => endDrag(entry, event))
@@ -4723,17 +4629,9 @@ window.__ModuleLoader__.load({
         return entry
       }
 
-      function pop(entry) {
-        if (motion.matches || !entry.art) return
-        entry.art.animate([
-          { opacity: 0, translate: '0 6px' },
-          { opacity: 1, translate: '0 0' },
-        ], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1.2)' })
-      }
-
       function beginDrag(entry, event) {
         if (event.pointerType === 'mouse' && event.button !== 0) return
-        if (!stage || !bounds) return
+        if (drag || !bounds) return
         drag = {
           entry,
           id: event.pointerId,
@@ -4745,9 +4643,6 @@ window.__ModuleLoader__.load({
         }
         entry.dragging = true
         entry.node.dataset.drag = ''
-        entry.node.removeAttribute('data-walking')
-        entry.phase = 'rest'
-        entry.phaseEnd = Number.POSITIVE_INFINITY
         try {
           entry.node.setPointerCapture(event.pointerId)
         } catch {
@@ -4766,6 +4661,7 @@ window.__ModuleLoader__.load({
           drag.moved = true
         }
         if (event.cancelable) event.preventDefault()
+        if (dx) entry.dir = dx < 0 ? -1 : 1
         entry.x = clamp(drag.originX + dx, bounds.min, bounds.max)
         entry.y = clamp(drag.originY + dy, bounds.ground - 150, bounds.ground)
         paint(entry)
@@ -4790,115 +4686,28 @@ window.__ModuleLoader__.load({
           ], { duration: 240 + Math.abs(fall) * 0.5, easing: 'cubic-bezier(.4,0,.8,1)' })
         }
         if (bounds) entry.y = bounds.ground
-        entry.phase = 'walk'
-        entry.phaseEnd = performance.now() + 2000 + Math.random() * 2600
-        entry.node.dataset.walking = ''
-        delete entry.node.dataset.idle
         if (moved) {
-          footprint(entry)
-          entry.turnAt = performance.now()
+          if (!motion.matches) footprint(entry)
           hearts(entry)
-        } else {
+        } else if (event.type !== 'pointercancel') {
           pat(entry)
         }
         paint(entry)
       }
 
-      // Two pets never walk through each other: they notice and turn apart.
-      function separate(list, now) {
-        for (let first = 0; first < list.length; first++) {
-          for (let second = first + 1; second < list.length; second++) {
-            const a = list[first]
-            const b = list[second]
-            if (a.dragging || b.dragging) continue
-            if (Math.abs(a.x - b.x) > 48) continue
-            if (now - a.turnAt < 900 || now - b.turnAt < 900) continue
-            a.turnAt = now
-            b.turnAt = now
-            a.dir = a.x < b.x ? -1 : 1
-            b.dir = b.x < a.x ? -1 : 1
-          }
-        }
-      }
-
-      function advance(now, dt) {
-        const list = [...entries.values()]
-        for (const entry of list) {
-          if (entry.dragging) continue
-          if (now >= entry.phaseEnd) {
-            if (entry.phase === 'walk') {
-              entry.phase = 'rest'
-              entry.phaseEnd = now + 700 + Math.random() * 2400
-              entry.node.removeAttribute('data-walking')
-              entry.node.dataset.idle = ''
-            } else {
-              entry.phase = 'walk'
-              entry.phaseEnd = now + 2400 + Math.random() * 5200
-              if (Math.random() < 0.26) entry.dir = -entry.dir
-              entry.node.dataset.walking = ''
-              delete entry.node.dataset.idle
-            }
-          }
-          if (entry.phase !== 'walk') continue
-          entry.x += entry.dir * entry.speed * dt / 1000
-          if (entry.x <= bounds.min) {
-            entry.x = bounds.min
-            entry.dir = 1
-          } else if (entry.x >= bounds.max) {
-            entry.x = bounds.max
-            entry.dir = -1
-          }
-          if (now - entry.stepAt > 420) {
-            entry.stepAt = now
-            footprint(entry)
-          }
-          if (now >= entry.hopAt) {
-            entry.hopAt = now + 5200 + Math.random() * 8600
-            hop(entry)
-          }
-          paint(entry)
-        }
-        separate(list, now)
-      }
-
-      function tick(now) {
-        frame = 0
-        if (disposed) return
-        if (document.visibilityState !== 'visible') {
-          frame = window.requestAnimationFrame(tick)
-          return
-        }
-        const dt = lastTick ? Math.min(64, now - lastTick) : 0
-        lastTick = now
-        if (now - lastMeasure > 1200) {
-          lastMeasure = now
-          if (!measure()) return
-        }
-        if (stage && bounds && entries.size) {
-          advance(now, dt)
-          frame = window.requestAnimationFrame(tick)
-        }
-      }
-
       function sync() {
         for (const [id, entry] of [...entries]) {
           if (enabled.includes(id)) continue
+          if (drag?.entry === entry) onBlur()
           window.clearTimeout(entry.bubbleTimer)
           entry.node.remove()
           entries.delete(id)
         }
         for (const id of enabled) {
           if (entries.has(id)) continue
-          const entry = build(id)
-          entries.set(id, entry)
-          pop(entry)
+          entries.set(id, build(id))
         }
-        if (!entries.size) {
-          stop()
-          if (!layer.hidden) layer.hidden = true
-          return
-        }
-        if (measure()) start()
+        measure()
       }
 
       function toggle(id) {
@@ -4939,44 +4748,22 @@ window.__ModuleLoader__.load({
         entry.dragging = false
         delete entry.node.dataset.drag
         if (bounds) entry.y = bounds.ground
-        entry.phase = 'walk'
-        entry.phaseEnd = performance.now() + 1200
-        entry.node.dataset.walking = ''
         paint(entry)
       }
 
-      function onVisibility() {
-        if (document.visibilityState !== 'visible') {
-          stop()
-          return
+      const watcher = new MutationObserver(records => {
+        if (!stage?.isConnected || !composer?.isConnected || records.some(record => record.attributeName === 'lang')) {
+          requestMeasure()
         }
-        if (measure()) start()
-      }
-
-      function onMotion() {
-        if (motion.matches) {
-          stop()
-          for (const entry of entries.values()) {
-            entry.node.removeAttribute('data-walking')
-            entry.node.dataset.idle = ''
-          }
-          return
-        }
-        if (measure()) start()
-      }
-
-      const watcher = new MutationObserver(() => {
-        if (!stage || !stage.isConnected) requestMeasure()
       })
       watcher.observe(document.body, { childList: true, subtree: true })
+      watcher.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
       document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+      document.addEventListener('visibilitychange', requestMeasure)
       window.addEventListener('resize', requestMeasure)
       window.addEventListener('blur', onBlur)
-      document.addEventListener('visibilitychange', onVisibility)
-      if (motion.addEventListener) motion.addEventListener('change', onMotion)
 
       sync()
-      requestMeasure()
 
       return {
         toggle,
@@ -4984,14 +4771,14 @@ window.__ModuleLoader__.load({
         getStatus: () => ({ enabled: [...enabled] }),
         dispose() {
           disposed = true
-          stop()
+          if (frame) window.cancelAnimationFrame(frame)
           window.clearTimeout(scrollTimer)
           watcher.disconnect()
+          layoutWatcher?.disconnect()
           window.removeEventListener('resize', requestMeasure)
           window.removeEventListener('blur', onBlur)
           document.removeEventListener('scroll', onScroll, { capture: true })
-          document.removeEventListener('visibilitychange', onVisibility)
-          if (motion.removeEventListener) motion.removeEventListener('change', onMotion)
+          document.removeEventListener('visibilitychange', requestMeasure)
           for (const entry of entries.values()) {
             window.clearTimeout(entry.bubbleTimer)
             entry.node.remove()
@@ -5101,10 +4888,10 @@ window.__ModuleLoader__.load({
       return smallest
     }
 
-    function ChoiceGroup({ label, choices, value, onChange, className = 'dsh-winter-snow-options' }) {
+    function ChoiceGroup({ label, choices, value, onChange, disabled = false, className = 'dsh-winter-snow-options' }) {
       return createElement('div', { className, role: 'group', 'aria-label': label },
         choices.map(([key, title]) => createElement('button', {
-          key, type: 'button', 'aria-pressed': value === key, onClick: () => onChange(key),
+          key, type: 'button', disabled, 'aria-pressed': value === key, onClick: () => onChange(key),
         }, title)))
     }
 
@@ -5662,6 +5449,175 @@ window.__ModuleLoader__.load({
       })
     }
 
+    async function readDesktopPetSettings(settings) {
+      const result = await settings.describe()
+      if (!result.ok) throw Error(result.error.message)
+      return {
+        row: result.value.namespaces.find(entry => entry.ns === themeSettingsId),
+        writable: result.value.writable,
+      }
+    }
+
+    async function requestDesktopAudio(options = {}) {
+      const response = await fetch(new URL('winter-theme/desktop-audio', document.baseURI).pathname, {
+        ...options, cache: 'no-store', headers: { 'x-winter-desktop': '1', ...options.headers },
+      })
+      if (!response.ok) throw Error('Desktop pet audio request failed')
+      return response.json()
+    }
+
+    function DesktopPetAudio({ enabled, selected, t }) {
+      const input = useRef(null)
+      const [info, setInfo] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [note, setNote] = useState('')
+      const [refreshId, setRefreshId] = useState(0)
+
+      useEffect(() => {
+        const controller = new AbortController()
+        let timer = 0
+        const deadline = Date.now() + 30000
+        async function refresh() {
+          try {
+            const state = await requestDesktopAudio({ signal: controller.signal })
+            if (controller.signal.aborted) return
+            setInfo(state)
+            if (enabled && Date.now() < deadline && (state.pet === 'loading' || state.pet === 'off')) {
+              timer = window.setTimeout(refresh, 1200)
+            }
+          } catch {
+            if (!controller.signal.aborted) setNote(t('desktopPetAudioError'))
+          }
+        }
+        void refresh()
+        return () => {
+          controller.abort()
+          window.clearTimeout(timer)
+        }
+      }, [enabled, selected, refreshId, t])
+
+      async function importFiles(files) {
+        if (!files.length) return
+        setBusy(true)
+        setNote('')
+        let imported = 0
+        for (const file of files) {
+          const format = file.name.split('.').pop()?.toLowerCase()
+          if (!file.size || file.size > 32 * 1024 * 1024 || (format !== 'wav' && format !== 'mp3')) continue
+          try {
+            const state = await requestDesktopAudio({
+              method: 'POST', body: file,
+              headers: { 'content-type': 'application/octet-stream', 'x-winter-audio-format': format },
+            })
+            setInfo(state)
+            imported++
+          } catch {
+            // Keep tracks already imported when another file in the selection fails.
+          }
+        }
+        setBusy(false)
+        setNote(`${t('desktopPetAudioResult')} ${imported}/${files.length} · ${t('desktopPetAudioLimit')}`)
+      }
+
+      async function run(action) {
+        if (action === 'reset' && !window.confirm(t('desktopPetAudioConfirm'))) return
+        setBusy(true)
+        setNote('')
+        try {
+          const state = await requestDesktopAudio(action === 'reset' ? { method: 'DELETE' }
+            : { method: 'POST', headers: { 'x-winter-action': action } })
+          setInfo(previous => ({ ...previous, ...state }))
+          if (action === 'retry') setRefreshId(id => id + 1)
+        } catch {
+          setNote(t('desktopPetAudioError'))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      return createElement('div', { className: 'winter-studio-controls' },
+        createElement('div', { className: 'dsh-winter-bg-actions' },
+          createElement('button', { type: 'button', disabled: busy, onClick: () => input.current?.click() }, t('desktopPetAudioImport')),
+          info?.count > 0 && createElement('button', { type: 'button', disabled: busy, onClick: () => void run('reset') }, t('desktopPetAudioReset')),
+          enabled && info?.pet === 'ready' && createElement('button', { type: 'button', disabled: busy, onClick: () => void run('greet') }, t('desktopPetGreet')),
+          enabled && info?.pet === 'missing' && createElement('button', { type: 'button', disabled: busy, onClick: () => void run('retry') }, t('desktopPetRetry'))),
+        createElement('input', {
+          ref: input, type: 'file', accept: '.wav,.mp3', multiple: true,
+          className: 'dsh-winter-bg-input', tabIndex: -1, 'aria-hidden': 'true',
+          onChange: event => {
+            const files = Array.from(event.currentTarget.files ?? [])
+            event.currentTarget.value = ''
+            void importFiles(files)
+          },
+        }),
+        createElement('p', { className: 'dsh-winter-snow-hint', role: 'status' },
+          busy ? t('desktopPetAudioBusy') : note || (info ? `${t('desktopPetAudioCount')} ${info.count} · ${t('desktopPetAudioLimit')}` : t('desktopPetAudioLimit'))))
+    }
+
+    function WindowsDesktopPets({ settings, supported, t }) {
+      const [form, setForm] = useState(null)
+      const [status, setStatus] = useState('desktopPetLoading')
+      const row = form?.row
+      const enabled = row?.value.desktopPetEnabled === true
+      const selected = row?.value.desktopPet ?? desktopPetChoices[0][0]
+      const disabled = !form?.writable || status === 'desktopPetSaving'
+
+      useEffect(() => {
+        if (!settings) return
+        let current = true
+        readDesktopPetSettings(settings).then(next => {
+          if (!current) return
+          setForm(next)
+          setStatus(next.row ? '' : 'desktopPetUnavailable')
+        }, () => {
+          if (current) setStatus('desktopPetUnavailable')
+        })
+        return () => { current = false }
+      }, [settings])
+
+      async function update(patch) {
+        setStatus('desktopPetSaving')
+        try {
+          const result = await settings.update(themeSettingsId, patch, row.revision)
+          if (!result.ok) throw Error(result.error.message)
+          setForm({ row: result.value, writable: true })
+          setStatus('')
+        } catch {
+          const latest = await readDesktopPetSettings(settings).catch(() => null)
+          if (latest) setForm(latest)
+          setStatus('desktopPetError')
+        }
+      }
+
+      const label = t(enabled ? 'desktopPetOff' : 'desktopPetOn')
+      const note = !supported ? 'desktopPetPlatform' : !settings ? 'desktopPetUnavailable'
+        : status || (row && !form.writable ? 'desktopPetReadOnly' : '')
+      return createElement('section', { className: 'winter-studio-card winter-studio-desktop-pets', 'aria-label': t('desktopPets') },
+        createElement('h3', null, t('desktopPets')),
+        createElement(ChoiceGroup, {
+          label: t('desktopPetChoice'), choices: desktopPetChoices.map(([key, title]) => [key, t(title)]),
+          value: selected, disabled: !settings || !row || disabled,
+          onChange: desktopPet => { if (desktopPet !== selected) void update({ desktopPet }) },
+        }),
+        settings && row && createElement('div', { className: 'dsh-winter-bg-actions' },
+          [[t('desktopPets'), label, enabled, { desktopPetEnabled: !enabled }],
+            [t('desktopPetMute'), t('desktopPetMute'), row.value.desktopPetMuted, { desktopPetMuted: !row.value.desktopPetMuted }],
+            [t('desktopPetWalk'), t('desktopPetWalk'), row.value.desktopPetWalking, { desktopPetWalking: !row.value.desktopPetWalking }],
+          ].map(([name, text, checked, patch]) => createElement('button', {
+            key: name,
+            type: 'button',
+            role: 'switch',
+            'aria-label': name,
+            'aria-checked': Boolean(checked),
+            disabled,
+            onClick: () => void update(patch),
+          }, name === t('desktopPets') ? text
+            : `${text} · ${t(checked ? 'rangeOn' : 'desktopPetSwitchOff')}`))),
+        supported && row && createElement(DesktopPetAudio, { enabled, selected, t }),
+        supported && createElement('p', { className: 'dsh-winter-snow-hint' }, t('desktopPetHint')),
+        note && createElement('p', { className: 'dsh-winter-snow-hint', role: 'status' }, t(note)))
+    }
+
     function apply(ctx) {
       ctx.effect(() => ctx.theme.overrideTokens(name, overrides), 'winter theme palette')
       ctx.effect(() => ctx.locale.register(name, messages), 'winter theme translations')
@@ -5676,6 +5632,20 @@ window.__ModuleLoader__.load({
       let photoNote = ''
       let revision = 0
       const subscribers = new Set()
+      // Current Desktop channels share desktopNext. Older releases use these legacy preloads.
+      const desktopShell = window.desktopNext || window.dshDesktop || window.dshDesktopActions || window.desktopChrome
+      const desktopPetsSupported = Boolean(desktopShell) && /^Win/i.test(window.navigator.platform)
+      let petSettings = null
+      if (desktopPetsSupported) ctx.inject(['remote', 'remote.settings'], scope => {
+        scope.effect(() => {
+          petSettings = scope.remote.settings
+          notify()
+          return () => {
+            petSettings = null
+            notify()
+          }
+        }, 'winter desktop pet controls')
+      })
       const layer = createSnowLayer(mode)
       const corners = createIceCorners()
       const sheet = document.createElement('style')
@@ -5794,7 +5764,8 @@ window.__ModuleLoader__.load({
 
         return createElement('section', { className: 'dsh-winter-snow-setting', 'aria-label': t('studio') },
           createElement('h2', { className: 'winter-studio-title' }, t('studio')),
-          createElement('section', { className: 'winter-studio-card' },
+          createElement(WindowsDesktopPets, { settings: petSettings, supported: desktopPetsSupported, t }),
+          createElement('section', { className: 'winter-studio-card winter-studio-scene' },
             createElement('h3', null, t('preview')),
             createElement('div', { className: 'winter-studio-preview', 'data-mode': mode, 'aria-hidden': 'true' },
               createElement('div', {
@@ -5805,17 +5776,8 @@ window.__ModuleLoader__.load({
               createElement('div', { className: 'winter-snowman-scarf' }),
               createElement('div', { className: 'winter-snowman-beanie' }),
               createElement('div', { className: 'winter-snowman-earmuffs' }))),
-            createElement(ChoiceGroup, { label: t('title'), choices: snowModes.map(option => [option, t(option)]), value: mode, onChange: setMode }),
-            mode === 'animated' && createElement('div', { className: 'winter-studio-quality' },
-              createElement('span', { className: 'dsh-winter-bg-label' }, t('snowQuality')),
-              createElement(ChoiceGroup, {
-                label: t('snowQuality'), choices: Object.entries(snowPresets).map(([key, option]) => [key, t(option.label)]),
-                value: snowPreset, onChange: setSnowPreset,
-              }),
-              createElement('p', { className: 'dsh-winter-snow-hint' },
-                `${t('snowFrameLimit')} ${preset.fps} FPS`)),
-            createElement('div', { className: 'dsh-winter-bg-row' },
-              createElement('span', { className: 'dsh-winter-bg-label' }, t('background')),
+            createElement('div', { className: 'winter-studio-controls' },
+              createElement(ChoiceGroup, { label: t('title'), choices: snowModes.map(option => [option, t(option)]), value: mode, onChange: setMode }),
               createElement('div', { className: 'dsh-winter-bg-actions' },
                 createElement('button', {
                   type: 'button',
@@ -5844,68 +5806,64 @@ window.__ModuleLoader__.load({
                 className: 'dsh-winter-bg-note',
                 'data-tone': photoBusy || photoNote === 'photoUnsaved' ? 'info' : 'error',
                 role: 'status',
-              }, note))),
-          createElement('section', { className: 'winter-studio-card' },
-            createElement('h3', null, t('wardrobe')),
-            createElement('span', { className: 'dsh-winter-bg-label' }, t('hat')),
-            createElement(ChoiceGroup, {
-              label: t('hat'), choices: hats.map((hat, index) => [index, t(hatLabels[hat])]),
-              value: hatIndex, onChange: playground.selectHat,
-            }),
-            createElement('span', { className: 'dsh-winter-bg-label' }, t('scarf')),
-            createElement(ChoiceGroup, {
-              label: t('scarf'), choices: scarves.map((scarf, index) => [index, t(scarfLabels[scarf])]),
-              value: scarfIndex, onChange: playground.selectScarf,
-            }),
-            createElement('div', { className: 'dsh-winter-bg-actions' },
-              createElement('button', { type: 'button', onClick: () => playground.resetHome() }, t('reset')))),
-          createElement('section', { className: 'winter-studio-card winter-studio-pets' },
-            createElement('h3', null, t('pets')),
-            createElement('div', { className: 'winter-pet-grid' },
-              petIds.map(id => createElement('button', {
-                key: id,
-                type: 'button',
-                className: 'winter-pet-pick',
-                'data-pet': id,
-                'data-on': activePets.includes(id) ? '' : undefined,
-                'aria-pressed': activePets.includes(id),
-                onClick: () => parade.toggle(id),
-              },
-                createElement('span', {
-                  className: 'winter-pet-thumb',
-                  'data-pet': id,
-                  'aria-hidden': 'true',
-                  dangerouslySetInnerHTML: { __html: petArt[id] },
+              }, note)),
+            mode === 'animated' && createElement('div', { className: 'winter-studio-controls' },
+              createElement('span', { className: 'dsh-winter-bg-label' }, t('snowQuality')),
+              createElement(ChoiceGroup, {
+                label: t('snowQuality'), choices: Object.entries(snowPresets).map(([key, option]) => [key, t(option.label)]),
+                value: snowPreset, onChange: setSnowPreset,
+              }),
+              createElement('p', { className: 'dsh-winter-snow-hint' },
+                `${t('snowFrameLimit')} ${preset.fps} FPS`))),
+          createElement('div', { className: 'winter-studio-extras' },
+            createElement('details', { className: 'winter-studio-card winter-studio-pets' },
+              createElement('summary', null, createElement('h3', null, t('pets'))),
+              createElement('div', { className: 'winter-studio-extra-content' },
+                createElement('div', { className: 'winter-pet-grid' },
+                  petIds.map(id => createElement('button', {
+                    key: id,
+                    type: 'button',
+                    className: 'winter-pet-pick',
+                    'data-pet': id,
+                    'data-on': activePets.includes(id) ? '' : undefined,
+                    'aria-pressed': activePets.includes(id),
+                    onClick: () => parade.toggle(id),
+                  },
+                    createElement('span', {
+                      className: 'winter-pet-thumb',
+                      'data-pet': id,
+                      'aria-hidden': 'true',
+                      dangerouslySetInnerHTML: { __html: petArt[id] },
+                    }),
+                    createElement('span', { className: 'winter-pet-name' }, t(petNames[id]))))),
+                createElement('div', { className: 'winter-pet-actions' },
+                  createElement('button', { type: 'button', onClick: () => parade.greet() }, t('petCall')),
+                  createElement('span', { className: 'dsh-winter-snow-hint' },
+                    `${activePets.length} / ${petIds.length}`)),
+                createElement('p', { className: 'dsh-winter-snow-hint' }, t('petHint')))),
+            createElement('details', { className: 'winter-studio-card winter-studio-range' },
+              createElement('summary', null, createElement('h3', null, t('range'))),
+              createElement('div', { className: 'winter-studio-extra-content' },
+                createElement('div', { className: 'dsh-winter-snow-options' },
+                  createElement('button', {
+                    type: 'button',
+                    'aria-label': t('rangeToggle'),
+                    'aria-pressed': rangeEnabled,
+                    onClick: playground.toggleRange,
+                  }, t('rangeToggle'), createElement('span', {
+                    'aria-hidden': 'true',
+                  }, t(rangeEnabled ? 'rangeOn' : 'rangeOff')))),
+                createElement(MetricList, { items: [[t('totalHits'), hits], [t('bestStreak'), bestStreak]] }),
+                createElement('div', { className: 'winter-range-label', 'aria-hidden': 'true' },
+                  createElement('span', null, t('nextMilestone')),
+                  createElement('span', null, `${progress} / 10`)),
+                createElement('progress', {
+                  className: 'winter-range-progress',
+                  value: progress,
+                  max: 10,
+                  'aria-label': t('nextMilestone'),
                 }),
-                createElement('span', { className: 'winter-pet-name' }, t(petNames[id]))))),
-            createElement('div', { className: 'winter-pet-actions' },
-              createElement('button', { type: 'button', onClick: () => parade.greet() }, t('petCall')),
-              createElement('span', { className: 'dsh-winter-snow-hint' },
-                `${activePets.length} / ${petIds.length}`)),
-            createElement('p', { className: 'dsh-winter-snow-hint' }, t('petHint'))),
-          createElement('section', { className: 'winter-studio-card winter-studio-range' },
-            createElement('div', { className: 'winter-range-heading' },
-              createElement('h3', null, t('range')),
-              createElement('div', { className: 'dsh-winter-snow-options' },
-                createElement('button', {
-                  type: 'button',
-                  'aria-label': t('rangeToggle'),
-                  'aria-pressed': rangeEnabled,
-                  onClick: playground.toggleRange,
-                }, t('rangeToggle'), createElement('span', {
-                  'aria-hidden': 'true',
-                }, t(rangeEnabled ? 'rangeOn' : 'rangeOff'))))),
-            createElement(MetricList, { items: [[t('totalHits'), hits], [t('bestStreak'), bestStreak]] }),
-            createElement('div', { className: 'winter-range-label', 'aria-hidden': 'true' },
-              createElement('span', null, t('nextMilestone')),
-              createElement('span', null, `${progress} / 10`)),
-            createElement('progress', {
-              className: 'winter-range-progress',
-              value: progress,
-              max: 10,
-              'aria-label': t('nextMilestone'),
-            }),
-            rangeEnabled && createElement('p', { className: 'dsh-winter-snow-hint' }, t('hint'))))
+                rangeEnabled && createElement('p', { className: 'dsh-winter-snow-hint' }, t('hint'))))))
       }
 
       ctx.slots.inject(settingsSlot, () => ctx.slots.register({
